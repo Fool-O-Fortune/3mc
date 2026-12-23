@@ -1,0 +1,168 @@
+/* 3MC creator data: the words the creator shows that the rules data does not carry yet.
+   1. The background rule and its table of twenty, word for word from the rulebook (1.1.2).
+   2. One plain line for each build type, from the rulebook (1.1.1 and 2.1): what it does in play. No new mechanics.
+   3. One short line for each Ability Score, the same words as the character sheet.
+   4. One sentence for each class, spoken by the class in the first person, drawn from its abilities and requirements. DRAFT.
+   Loaded before creator.js. In node: require('./creator_data.js'). */
+(function (root) {
+'use strict';
+
+var BACKGROUND_RULE = 'A background gives three things and no number: a trade (advantage on rolls of that trade outside a fight), one person who remembers you, and one aim. Alternatively, roll a d20 and let the fates decide.';
+var BACKGROUND_HEAD = ['d20', 'Background', 'Trade', 'An aim to start from'];
+var BACKGROUNDS = [
+  [1, 'Farmhand', 'Land, weather and beasts of burden', 'Own the ground you worked'],
+  [2, 'Soldier', 'Camps, ranks and marching', 'Find the one who gave the order'],
+  [3, 'Acolyte', 'Rites, hymns and holy days', 'See what you were taught to believe'],
+  [4, 'Street child', 'Crowds, alleys and small thefts', 'Never be hungry again'],
+  [5, 'Scholar', 'Libraries and letters', "Finish your teacher's work"],
+  [6, 'Sailor', 'Ropes, tides and ports', 'Reach the edge of the map'],
+  [7, 'Hunter', 'Tracks, hides and snares', 'Bring down the one that got away'],
+  [8, 'Smith', 'Metal, fire and tools', 'Make one thing that outlasts you'],
+  [9, 'Healer', 'Herbs, fevers and bones', 'Cure what took someone from you'],
+  [10, 'Merchant', 'Prices, roads and contracts', 'Open a route nobody holds'],
+  [11, "Noble's ward", 'Courts, manners and names', 'Win back, or escape, your house'],
+  [12, 'Outlaw', 'Hideouts, fences and bribes', 'Clear your name, or earn it'],
+  [13, 'Performer', 'Stages, songs and disguises', 'Be known in every town'],
+  [14, 'Miner', 'Tunnels, ore and bad air', 'Find what the deep is hiding'],
+  [15, 'Herder', 'Flocks, passes and long nights', 'Lead your people to better land'],
+  [16, 'Servant', 'Kitchens, keys and overheard words', 'Hold the keys yourself'],
+  [17, 'Scribe', 'Records, seals and forgeries', 'Read the page that was removed'],
+  [18, 'Exile', 'Borders, strangers and old grudges', 'Go home, on your own terms'],
+  [19, 'Pilgrim', 'Shrines, charity and the road', 'Reach the place, and ask your question'],
+  [20, 'Orphan of war', 'Ruins, scavenging and silence', 'Build what was burned']
+].map(function (r) { return { d20: r[0], name: r[1], trade: r[2], aim: r[3] }; });
+
+// what each build type does in play
+var BUILD_TYPE_LINES = {
+  Calisthenics: '+1 a point on what your own bodyweight does: climbing, jumping, swimming, holding on.',
+  Powerlift: '+1 a point on raw force: lifting, pushing, pulling.',
+  Subterfuge: '+1 a point on Hide and Sneak rolls, and one stealth technique a point.',
+  Reflex: '+1 a point on Evade, your answer to a blow when you have room to move.',
+  Accuracy: 'Each point cancels 1 point of an aiming penalty: a named zone, range or cover. It never adds to a plain roll.',
+  Deceptive: '+1 a point on its own rolls: lies and feints.',
+  Intimidating: '+1 a point on Intimidate rolls: Charisma, to scare.',
+  Persuasive: '+1 a point on Persuade rolls: Charisma, to sway.',
+  Destiny: 'One use a point. A use, declared before the die is rolled, adds +5 to a roll of your main Aspect.',
+  Luck: 'One Fortune Die a point. A die, spent after the d20 shows, rolls it again with advantage.'
+};
+
+// what each score is for, as the sheet says it
+var SCORE_LINES = {
+  Agility: 'Sneak \u00B7 grapple \u00B7 evade', Stamina: 'HP \u00B7 movement', Strength: 'Lift \u00B7 push \u00B7 break free',
+  Awareness: 'Sense \u00B7 how many spells', Insight: 'Search \u00B7 how strong a spell', Resilience: 'Focus \u00B7 the mind\u2019s answers',
+  Charisma: 'Sway \u00B7 lie \u00B7 scare', Conviction: 'Creed \u00B7 miracles', Fortune: 'Fortune rolls'
+};
+
+// one sentence a class, in its own voice. DRAFT: every line waits for the author.
+var VOICE_STATUS = 'DRAFT';
+var VOICES = {
+  // base
+  'Barbarian': 'The more of my blood is on the floor, the harder I hit, and I have never once lied about it.',
+  'Brawler': 'Hand me a chair, a bottle or a wall and I am armed, and after the fight the winner buys.',
+  'Bowmaster': 'I always know the range, and the arrow at your feet was the polite one.',
+  'Gunslinger': 'While my hand rests on the grip we are still talking, so choose your next word with care.',
+  'Hunter': 'I know what you fear and where you will step, because I laid the ground before you came.',
+  'Ranger': 'On my own ground I am never lost, and those who follow me leave no trail unless I want one.',
+  'Rogue': 'Give me an hour in any town and I will find a fence, a rumour and the way out, in the reverse order if need be.',
+  'Warrior': 'I sleep in my armour, I know at a glance who in the room has killed, and I am hardest to finish when I am half dead.',
+  'Alchemist': 'I carry acid, fire or smoke in one hand and a cure for your hangover in the other: you decide which flask you get.',
+  'Transmutation Savant': 'Stone goes soft when I ask, your armour goes brittle when I touch it, and my gold is only as real as your eye is slow.',
+  'Arcanist': 'I can name your spell as you cast it and break it before it lands, and the only one my own power burns is me.',
+  'Artificer': 'Give me parts and ten minutes: the lock opens without a roll, and the device I leave behind does the shooting.',
+  'Loremaster': 'Given an hour I read anything, and once I have named what you are, my friends know where to hit.',
+  'Magus': 'Fighters take me for a fighter and mages for a mage, and my blade carries the spell that proves them both half right.',
+  'Mastermind': 'I wrote down what you would do before you did it, and yes, I packed for this.',
+  'Sorcerer': 'Even, and my spell hits harder; odd, and it also finds whoever stands nearest, friend or foe, so stand somewhere else.',
+  'Witch': 'In every village someone needs a curse lifted and someone else has earned one, and I see to both.',
+  'Wizard': 'Every dawn I name the spell I fear and prepare for it, and whatever else I see cast goes into the margins of my book.',
+  'Bard': 'One hour of playing buys me supper, a bed and the local news, and one cutting word spoils your roll.',
+  'Cleric': 'I bless the birth, the grave and the threshold, and the grandest thing I ever ask for is for someone else.',
+  'Druid': 'Mud, snow and thick growth do not slow me, and when words fail I have fangs and claws for the rest of the talk.',
+  'Kineticist': 'I throw what is loose, and if you are my size or smaller, you are loose.',
+  'Psychic': 'You will feel the blow land before you swing, and I have not moved a finger.',
+  'Shaman': 'Something watches while I sleep and answers when I ask, and now and then it borrows my mouth.',
+  'Warlord': 'When I say now, somebody else moves, and we will cover a day and a half of road by nightfall, out of breath.',
+  // advanced
+  'Warden': 'Get behind me: the blow aimed at you is mine to take, and nothing moves me that I did not agree to.',
+  'Berserker': 'Doors are a suggestion, and everyone who has watched me rage is afraid of me for a day, my friends included.',
+  'Duelist': 'I keep one blade, one free hand, and a standing offer to settle this before witnesses.',
+  'Twofold': 'There are two of me, and the one you just hit was the spare.',
+  'Mindblade': 'Search me all you like: my weapon is a thought, and it leaves no wound to show.',
+  'Ironwrit': 'My arms are written, and they come when I call them, from wherever they lie.',
+  'Assassin': 'I have several names, each with papers and a past, and none of them was in the room when it happened.',
+  'Shadow Walker': 'I step from one shadow to the next without crossing the floor between, and nobody who met me can say what I look like.',
+  'Turnskin': 'I wear the beast into the fight, and I keep my hands and my voice while I do.',
+  'Magic-denier': 'Magic finds no hold on me, which is a fine thing right up to the moment someone tries to heal me.',
+  'Illusionist': 'The one you are aiming at is an image I left behind, and the wall beside it is not a wall either.',
+  'Rune Mage': 'Make your promise with a hand on my rune, and whoever breaks it will learn what the rune was for.',
+  'Necromancer': 'I pay for my spells with my own life, and the dead still owe me an answer or two.',
+  'Psion': 'I heard what you were thinking just now, and I can work the latch from here.',
+  'Monk': 'I wear no armour, I run across water for the length of a breath, and I turn a sword aside with an empty hand.',
+  'Timekeeper': 'If you did not like what I just said, wait a moment: I will take it back and say something better.',
+  'Summoner': 'What I call does my moving and my fighting, and with the clever ones I bargain rather than command.',
+  'Elementalist': 'Fire or frost, it stays where I put it, and I can see the flush of your lie from here.',
+  'Limner': 'What others call up, I paint: a blade in your hand, a bridge over the river, and a likeness kind enough to earn a favour.',
+  'Paladin': 'My word is believed without a roll, and when you are hurt I can take the wound myself.',
+  'Pagan Avatar': 'I serve one god, I work its own miracles, and in the end I let it take the body.',
+  'Avenger': 'I have said your name and your wrong aloud, and I always know which way you ran.',
+  'Fatewright': 'I swap two dice after they fall, and at a blind fork in the road I flip a coin and listen.',
+  'Oracle': 'I see what is coming, and it comes with a burden I chose once and carry always.',
+  'Pactbound': 'My power comes from a patron, at a price, and it hears every word I say in its name.',
+  'Sealkeeper': 'I write my creed down and set it on what must be kept, closed or carried, and I know at once whose hand breaks the seal.',
+  'Beastmaster': 'My beast and I share one turn, and either of us will take the blow meant for the other.',
+  'God-denier': 'I have refused every god and kept the faith for the living.',
+  // apex
+  'Juggernaut': 'Nothing moves me unless I allow it, and when I walk through your line, your line moves.',
+  'Tactician': 'I chose this ground before you saw it, and I have already decided which of your answers you will not be using.',
+  'Blademaster': 'Miss me once and you have my answer at no charge, and if you live, I also teach.',
+  'Swornblade': 'My blade has a name and a cause, and it is back in my hand every dawn wherever I left it.',
+  'Faceless': 'I can wear any face I have studied for a minute, and by tomorrow nobody will recall I was here.',
+  'Harbinger': 'I tell you to your face that I am coming, and the fear arrives before I do.',
+  'Grandmaster': 'If I defeat you and you live, you owe me one honest answer, and that is the whole lesson.',
+  'Thoughtforged': 'My will is my armour and my lifting arm, and it adds its weight to the blow.',
+  'Deathless': 'While my vessel is whole, my death is an overnight matter, so do mind who is holding it.',
+  'Remembrancer': 'I lay the raised dead to rest, I hold the door for the dying, and for one hour I can call back someone who is willing to come.',
+  'Worldmaker': 'Everything I make bears my mark, and I carry the door to a room of my own that is not in this world.',
+  'Worldspeaker': 'I ask the door, the road and the hearth what they saw, and they answer as plainly as a thing can.',
+  'Death Knight': 'The hands that healed now harm, and when I fall I rise again at the next dusk.',
+  'Errant': 'No power holds my word now, so each dawn I swear a small oath of my own and keep it until dark.',
+  'Fatelord': 'Once a day I simply tell you what the die will show before it is rolled.',
+  'Fateborne': 'I had no business surviving any of this, and yet once a day, when I should die, I do not.',
+  'Incarnate': 'The power I served now lives in me, and I no longer need food, drink or sleep.',
+  'Ritualist': 'I wrote the whole book by my own hand, so I know the fine print, and now and then the price goes unpaid.',
+  'Bastion': 'Everyone behind me is covered, and when a blow would drop one of them, it is mine to take.',
+  'Ravager': 'My rage obeys me now: I choose whom I strike, and it lasts until no foe is left standing.',
+  'Spellbane': 'Once a day, for a minute, no magic works anywhere near me, and I find the quiet very restful.',
+  'Champion': 'Take my challenge and your friends only get in the way, and I mean to finish without a mark on me.',
+  'Manifold': 'There are three of us now, and if you do land a blow, it was not on me.',
+  'Bladeless': 'My blade never leaves my hand and never leaves a mark, and it can cut a single fear clean out of your head.',
+  'Panoply': 'My weapons strike from wherever they lie, and once a day five of them arrive together.',
+  'Executioner': 'I need one round to study you, I know all three of your answers, and I rarely need a second stroke.',
+  'Umbral': 'I send my shadow ahead to look and listen, and only light can hurt it.',
+  'Protean': 'Any beast I have touched is a shape I can wear, and changing skins mends what ailed the last one.',
+  'Paragon': 'I own no armour, no weapon and no coin, and my stances have lost their limits.',
+  'Archpsion': 'I read you once a round at no cost, and you will never feel the touch.',
+  'Gravelord': 'One order moves all my dead at once, and a bone of any age will still answer my question.',
+  'Chronarch': 'I take back my last action and do a better one, and the dice are rolled anew.',
+  'Phantast': 'Fail once to see through my illusion and you keep believing it until it harms you or someone shows you proof.',
+  'Runescribe': 'I write runes on nothing at all, and yours I either erase or keep.',
+  'Gatekeeper': 'I hold three leashes at once, and whatever you called, I can send back.',
+  'Cataclyst': 'I hold fire and frost together, neither harms me, and what I leave behind does not go out or melt before dawn.',
+  'Illuminator': 'I paint a place and you may walk into it: the walls stop, the fire burns and the bridge bears, though nothing in it is alive.',
+  'Hallowed': 'For one minute a day every wound near me may be mine instead, and none of them will finish me.',
+  'Justiciar': 'I name the quarry and its wrong, and from then on it flees, hides and lies with a disadvantage.',
+  'Iconoclast': 'No servant of any god may bless or curse me without my leave, and once a day I declare this ground ours for an hour.',
+  'Loomkeeper': 'I keep the dice I catch for later, and once a day I trade a death for something lesser.',
+  'Prophet': 'I kept the gift and put the burden down, and what I say of the coming hour comes true the way I meant it.',
+  'Hierophant': 'Give me an hour of rites and any place is sacred, and once a day I anoint a friend to ask the miracles in my stead.',
+  'Herald': 'My patron\u2019s doors open onto every place I have served it, and I paid for the key with something I loved.',
+  'Lawgiver': 'I write one ban on a stone, a banner or a threshold, and until dawn whoever would break it must get past me first.',
+  'Wildcaller': 'Beasts follow me without being asked, and once a day every one of them within a mile answers.',
+  'Fool of Fortune': 'I owe three debts to luck at any time, and my worst roll, read the other way round, is my best.'
+};
+
+var API = { BACKGROUND_RULE: BACKGROUND_RULE, BACKGROUND_HEAD: BACKGROUND_HEAD, BACKGROUNDS: BACKGROUNDS, BUILD_TYPE_LINES: BUILD_TYPE_LINES,
+  SCORE_LINES: SCORE_LINES, VOICES: VOICES, VOICE_STATUS: VOICE_STATUS };
+root.CREATOR_DATA3MC = API;
+if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);

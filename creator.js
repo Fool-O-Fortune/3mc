@@ -1,185 +1,801 @@
-/* 3MC creator (S3): "A character in six steps", one step per screen. Needs RULES3MC + Engine3MC.
-   Mounts into #creator. Calls window.onCharacterReady(sheetObject) when the player asks for the sheet.
-   v3 (build 2026-12-23 0102): classes from THE MANUAL tab 2.3 rev 50; every class links to its place on classes.html.
-   v4 (build 2026-12-23 0802): same code, classes from tab 2.3 rev 70 (89 classes, three ends for every road).
-   Also: a class that stands in no tree (no road leads to it) has no quick start, and its greyed chip gives its own door line. */
-(function () {
+/* 3MC creator: a character in six steps, one decision at a time.
+   Part 1 is the logic, with no screen: what a class asks, the lowest level at which its label can be held, "choose for me",
+   and every change the page can make to a character. The tests run it in node.
+   Part 2 is the screen. It mounts into #creator and needs RULES3MC, Engine3MC, CREATOR_DATA3MC and Flavour3MC;
+   CAMPAIGN_DATA gives the eras and their peoples.
+   Kept in this browser only: "3mc.character.v1" (the character being made, the same text as the download) and
+   "3mc.characters.v1" (My characters). Nothing is sent anywhere. */
+(function (root) {
 'use strict';
-const E = Engine3MC.make(window.RULES3MC);
-const host = document.getElementById('creator'); if (!host) return;
-let c = E.blank(), step = 0, undo = [];
-const STEPS = ['People and background', 'Main Aspect', 'Score points', 'Abilities and weapon', 'The numbers you roll', 'A curse, if you want one'];
+
+// ================================================================ part 1: the logic
+function makeLogic(E, R, DATA, CAMP, F) {
+  DATA = DATA || {}; CAMP = CAMP || { eras: [], peoples: {} };
+  const CLASS = E.CLASS, ASPECTS = E.ASPECTS, SCORES = E.SCORES, BT = E.BT, BT_LIST = E.BT_LIST, PERK = E.PERK, ASPECT_OF = E.ASPECT_OF;
+  const LABEL_AT = E.LABEL_AT, CAP = E.CAP;
+  const FACTOR = (R.core.main_aspect_factor && R.core.main_aspect_factor.value) || 2;
+  const LEVELS = Object.keys(R.core.budgets.table).map(Number).sort((a, b) => a - b), TOP = LEVELS[LEVELS.length - 1];
+  const STEPS = ['base', 'advanced', 'apex'];
+  const TEXT = ['name', 'player', 'era', 'people', 'size', 'gift', 'giftPick', 'background'];
+  const TECH = (R.core.stealth_techniques && R.core.stealth_techniques.list) || [];
+  const TECH_BT = (() => { const by = R.core.build_types.by_score; for (const s in by) for (const t in (by[s].extra || {})) if (/stealth technique/i.test(by[s].extra[t])) return t; return null; })();
+  const sum = o => { let n = 0; for (const k in o) n += o[k]; return n; };
+  const clone = c => JSON.parse(JSON.stringify(c));
+  const own = (c, cls) => { let n = 0; for (const x of c.classAbilities) if (x.cls === cls) n++; return n; };
+  const apAt = (lv, curse) => E.apBudget({ level: lv, curse: !!curse });
+  const CURSE_AP = apAt(LEVELS[0], true) - apAt(LEVELS[0], false);
+  const yes = (c, note) => ({ ok: true, c, note: note || '' }), no = why => ({ ok: false, why });
+  const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+  // ---------------------------------------------------------------- the character and its text
+  function fresh() { return Object.assign(E.blank(), { era: '', size: '', gift: '', giftPick: '', techniques: [], choices: {}, aim: null }); }
+  function adopt(x) {
+    if (!x || typeof x !== 'object' || !x.aspects || !x.scores) throw new Error('not a character');
+    const c = Object.assign(fresh(), x), num = (v, d) => typeof v === 'number' && isFinite(v) ? Math.trunc(v) : d;
+    c.level = Math.min(TOP, Math.max(LEVELS[0], num(c.level, LEVELS[0])));
+    const a = {}, s = {}, b = {};
+    for (const k of ASPECTS) a[k] = num(x.aspects[k], 0);
+    for (const k of SCORES) s[k] = num(x.scores[k], 0);
+    for (const k of BT_LIST) b[k] = num(x.buildTypes && x.buildTypes[k], 0);
+    c.aspects = a; c.scores = s; c.buildTypes = b;
+    c.perks = Array.isArray(c.perks) ? c.perks.filter(p => typeof p === 'string') : [];
+    c.classAbilities = Array.isArray(c.classAbilities) ? c.classAbilities.filter(q => q && typeof q.cls === 'string' && typeof q.name === 'string').map(q => ({ cls: q.cls, name: q.name, kind: q.kind == null ? '' : String(q.kind) })) : [];
+    const cl = c.classes || {}; c.classes = { base: typeof cl.base === 'string' ? cl.base : null, advanced: typeof cl.advanced === 'string' ? cl.advanced : null, apex: typeof cl.apex === 'string' ? cl.apex : null };
+    for (const f of TEXT) c[f] = c[f] == null ? '' : String(c[f]);
+    c.main = ASPECTS.includes(c.main) ? c.main : null; c.curse = !!c.curse; c.apexDoor = !!c.apexDoor;
+    c.weapon = typeof c.weapon === 'string' ? c.weapon : null; c.armour = typeof c.armour === 'string' ? c.armour : 'None'; c.shield = typeof c.shield === 'string' ? c.shield : null;
+    c.techniques = Array.isArray(c.techniques) ? c.techniques.map(t => t == null ? '' : String(t)) : [];
+    const ch = {}; if (c.choices && typeof c.choices === 'object') for (const k in c.choices) if (c.choices[k] && typeof c.choices[k] === 'object') { ch[k] = {}; for (const n in c.choices[k]) ch[k][n] = String(c.choices[k][n]); }
+    c.choices = ch; c.aim = CLASS[c.aim] ? c.aim : null;
+    return c;
+  }
+  // exactly the text of the file "Download my character" gives
+  const toText = c => JSON.stringify({ game: '3MC \u00C6viternus Edition', version: 1, character: c }, null, 1);
+  function fromText(t) { const d = JSON.parse(String(t)); return adopt(d && (d.character || d)); }
+  const BLANK = toText(fresh()), isBlank = c => toText(c) === BLANK;
+
+  // ---------------------------------------------------------------- era, people, background
+  const peoplesOf = era => (CAMP.peoples && CAMP.peoples[era] && CAMP.peoples[era].peoples) || [];
+  const alsoOf = era => (CAMP.peoples && CAMP.peoples[era] && CAMP.peoples[era].also) || [];
+  const background = name => (DATA.BACKGROUNDS || []).find(b => b.name === name) || null;
+  const splitList = s => String(s).split(/,\s*|\s+or\s+/).map(x => x.trim()).filter(Boolean);
+  // a gift that lets the player take one thing among several: the pool is the list in its own words
+  function giftChoice(gift) {
+    const t = String(gift || '');
+    let m = /may take one weapon Proficiency \(([^)]+)\) at creation/.exec(t);
+    if (m) return { label: 'one weapon Proficiency', options: splitList(m[1]) };
+    m = /may take ([^.()]+?) \(([\d.]+)\) at creation/.exec(t);
+    if (m) { const o = splitList(m[1]); if (o.length > 1) return { label: 'one of these (' + m[2] + ')', options: o }; }
+    return null;
+  }
+  function setEra(c0, era) {
+    if (era !== '' && !(CAMP.eras || []).includes(era)) return no('That era is not in the list.');
+    const c = clone(c0); c.era = era;
+    const p = peoplesOf(era).find(x => x.people === c.people);
+    if (p) { c.size = p.size || ''; c.gift = p.gift || ''; } else { c.people = ''; c.size = ''; c.gift = ''; c.giftPick = ''; }
+    return yes(c, era ? '' : '');
+  }
+  function setPeople(c0, name) {
+    const c = clone(c0); c.giftPick = '';
+    if (name === '') { c.people = ''; c.size = ''; c.gift = ''; return yes(c); }
+    const p = peoplesOf(c.era).find(x => x.people === name); if (!p) return no('That people is not in the list of this era. Choose the era first.');
+    c.people = p.people; c.size = p.size || ''; c.gift = p.gift || ''; return yes(c);
+  }
+  function setGiftPick(c0, v) { const g = giftChoice(c0.gift); if (v !== '' && !(g && g.options.includes(v))) return no('That is not one of the choices of this gift.'); const c = clone(c0); c.giftPick = v; return yes(c); }
+  function setBackground(c0, name) { if (name !== '' && !background(name)) return no('That background is not in the table.'); const c = clone(c0); c.background = name; return yes(c); }
+  function rollBackground(c0, d) { const b = (DATA.BACKGROUNDS || []).find(x => x.d20 === d); if (!b) return no('The die shows ' + d + ': the table has no such line.'); const c = clone(c0); c.background = b.name; return yes(c, 'The d20 shows ' + d + ': ' + b.name + '. Roll again or pick another if you like.'); }
+
+  // ---------------------------------------------------------------- the rules, as one check of the whole character
+  const plain = m => String(m || '').replace(/\bthe WM ticks it\b/g, 'the World Master judges it').replace(/\bWM\b/g, 'World Master')
+    .replace(/needs the base label/, 'needs a base class with three of its abilities').replace(/needs the advanced label/, 'needs an advanced class with three of its abilities');
+  // can the things held have been bought in some order? each asks a number of Ability Points spent before it
+  function orderProblem(c) {
+    const items = [];
+    for (const t of BT_LIST) for (let i = 0; i < (c.buildTypes[t] || 0); i++) items.push({ g: 0, what: t });
+    for (const p of c.perks) items.push({ g: (PERK[p] && PERK[p].needs_AP_spent) || 0, what: p });
+    for (const x of c.classAbilities) { const k = CLASS[x.cls], ab = k && k.abilities.find(a => a.name === x.name); items.push({ g: ab ? E.abilityGate(x.cls, ab) : 0, what: x.name + ' (' + x.cls + ')' }); }
+    items.sort((a, b) => a.g - b.g);
+    for (let i = 0; i < items.length; i++) if (items[i].g > i) return items[i].what + ' needs ' + items[i].g + ' Ability Points spent before it';
+    return '';
+  }
+  function audit(c) {
+    const out = E.validate(c).map(plain), add = m => { if (!out.includes(m)) out.push(m); };
+    const seen = {};
+    for (const x of c.classAbilities) {
+      const k = CLASS[x.cls]; if (!k) { add('unknown class ' + x.cls); continue; }
+      const ab = k.abilities.find(a => a.name === x.name); if (!ab) { add('unknown ability ' + x.name); continue; }
+      if (seen[x.cls + '|' + x.name]) add(x.name + ' is held twice'); seen[x.cls + '|' + x.name] = 1;
+      if (c.classes[k.step] !== x.cls) add(x.name + ': the ' + x.cls + ' is not one of your classes');
+      const u = E.unmet(c, ab.needs); if (u.length) add(x.name + ': ' + u.join(', '));
+    }
+    if (c.classes.apex && CLASS[c.classes.apex]) {
+      if (!E.treeOf(c.classes.apex).some(t => t.advanced === c.classes.advanced)) add(c.classes.apex + ' is not on the tree of your advanced class');
+      if (!c.apexDoor) add(c.classes.apex + ': its door is met in play, and the World Master judges it');
+    }
+    const op = orderProblem(c); if (op) add(op);
+    if (TECH_BT && (c.techniques || []).filter(Boolean).length > (c.buildTypes[TECH_BT] || 0)) add('more stealth techniques than ' + TECH_BT + ' points');
+    return out;
+  }
+  // small housekeeping after a change: a class is yours while you hold one of its abilities; a pick goes with its ability
+  function tidy(c) {
+    for (const st of STEPS) if (c.classes[st] && !own(c, c.classes[st])) c.classes[st] = null;
+    for (const cls of Object.keys(c.choices || {})) { for (const n of Object.keys(c.choices[cls])) if (!c.classAbilities.some(x => x.cls === cls && x.name === n) || c.choices[cls][n] === '') delete c.choices[cls][n]; if (!Object.keys(c.choices[cls]).length) delete c.choices[cls]; }
+    const max = TECH_BT ? (c.buildTypes[TECH_BT] || 0) : 0; c.techniques = (c.techniques || []).slice(0, max);
+    while (c.techniques.length && !c.techniques[c.techniques.length - 1]) c.techniques.pop();
+    return c;
+  }
+  // try a change on a copy; refuse it if it breaks a rule that held before
+  function attempt(c0, fn) {
+    const before = audit(c0), c = clone(c0); fn(c); tidy(c);
+    const bad = audit(c).filter(m => !before.includes(m));
+    return bad.length ? no(bad[0] + '.') : yes(c);
+  }
+  const dropClass = (c, st) => { const nm = c.classes[st]; if (!nm) return; c.classAbilities = c.classAbilities.filter(x => x.cls !== nm); c.classes[st] = null; };
+  // after the level, the curse or the main Aspect changed: hand back whatever no longer fits, the last bought first
+  function repair(c) {
+    for (let guard = 0; guard < 500; guard++) {
+      const B = E.budgets(c.level);
+      if (c.level !== LEVELS[0]) { let f = false; for (const s of SCORES) if (c.scores[s] < 0) { c.scores[s] = 0; f = true; } if (f) continue; }
+      if (sum(c.aspects) > B.aspects) { const a = ASPECTS.filter(x => c.aspects[x] > 0).sort((x, y) => (x === c.main) - (y === c.main) || c.aspects[y] - c.aspects[x])[0]; c.aspects[a]--; continue; }
+      const sc = SCORES.find(s => c.scores[s] > E.scoreCap(c, s)); if (sc) { c.scores[sc]--; continue; }
+      if (sum(c.scores) > B.scores) { const s = SCORES.slice().sort((x, y) => c.scores[y] - c.scores[x])[0]; c.scores[s]--; continue; }
+      const bt = BT_LIST.find(t => c.buildTypes[t] > Math.max(0, c.scores[BT[t]])); if (bt) { c.buildTypes[bt]--; continue; }
+      const pk = c.perks.find(p => !PERK[p] || E.unmet(c, PERK[p].needs).length || (PERK[p].needs_perk && !c.perks.includes(PERK[p].needs_perk))); if (pk) { c.perks.splice(c.perks.indexOf(pk), 1); continue; }
+      const stray = c.classAbilities.findIndex(x => { const k = CLASS[x.cls], ab = k && k.abilities.find(a => a.name === x.name); return !ab || c.classes[k.step] !== x.cls || E.unmet(c, ab.needs).length > 0; });
+      if (stray >= 0) { c.classAbilities.splice(stray, 1); continue; }
+      let dropped = false;
+      for (const st of ['apex', 'advanced', 'base']) { const nm = c.classes[st]; if (!nm) continue; const k = CLASS[nm];
+        const bad = !k || E.unmet(c, k.needs).length || (st === 'advanced' && !E.labelEarned(c, c.classes.base)) ||
+          (st === 'apex' && (!E.labelEarned(c, c.classes.advanced) || !c.apexDoor || !E.treeOf(nm).some(t => t.advanced === c.classes.advanced)));
+        if (bad) { dropClass(c, st); dropped = true; break; } }
+      if (dropped) continue;
+      if (E.left(c).ap < 0 || orderProblem(c)) {
+        if (c.perks.length && (E.left(c).ap < 0 ? true : c.perks.some(p => (PERK[p].needs_AP_spent || 0) > 0))) { c.perks.pop(); continue; }
+        if (c.classAbilities.length) { c.classAbilities.pop(); continue; }
+        if (c.perks.length) { c.perks.pop(); continue; }
+        const t = BT_LIST.slice().reverse().find(x => c.buildTypes[x] > 0); if (t) { c.buildTypes[t]--; continue; }
+      }
+      break;
+    }
+    if (c.weapon) { const w = E.WEAPONS.find(x => x.class === c.weapon); if (!w || !E.canWeapon(c, w).ok) c.weapon = null; }
+    if (c.armour && c.armour !== 'None') { const a = E.ARMOURS.find(x => x.class === c.armour); if (!a || !E.canGear(c, a).ok) c.armour = 'None'; }
+    if (c.shield) { const s = E.SHIELDS.find(x => x.name === c.shield); if (!s || !E.canGear(c, s).ok) c.shield = null; }
+    return tidy(c);
+  }
+  const handedBack = (a, b) => E.apSpent(a) !== E.apSpent(b) || sum(a.aspects) !== sum(b.aspects) || sum(a.scores) !== sum(b.scores) || a.weapon !== b.weapon || a.armour !== b.armour || a.shield !== b.shield;
+
+  // ---------------------------------------------------------------- the lowest level of a class, and "choose for me"
+  const baseNames = R.classes.filter(k => k.step === 'base').map(k => k.name);
+  // every road the engine lets a class be reached by: [base], [base, advanced] or [base, advanced, apex], the usual bases first
+  function chainsFor(name) {
+    const k = CLASS[name]; if (!k) return [];
+    if (k.step === 'base') return [[name]];
+    if (k.step === 'advanced') { const t = E.treeOf(name)[0], usual = t ? t.usual_bases : []; return usual.concat(baseNames.filter(b => !usual.includes(b))).map(b => [b, name]); }
+    const advs = []; for (const t of E.treeOf(name)) if (!advs.includes(t.advanced)) advs.push(t.advanced);
+    const near = [], far = [];
+    for (const a of advs) { const t = E.treeOf(a)[0], usual = t ? t.usual_bases : []; for (const b of baseNames) (usual.includes(b) ? near : far).push([b, a, name]); }
+    return near.concat(far);
+  }
+  // every way to read the "or"s of a road: flat lists of what is asked
+  function needOptions(chain) {
+    let outs = [{}];
+    for (const nm of chain) for (const [k, v] of Object.entries(CLASS[nm].needs || {})) {
+      if (/^any_of/.test(k)) { const next = []; for (const o of outs) for (const alt of v) { const n = Object.assign({}, o); for (const [k2, v2] of Object.entries(alt)) n[k2] = Math.max(n[k2] || 0, v2); next.push(n); } outs = next; }
+      else if (typeof v === 'number') for (const o of outs) o[k] = Math.max(o[k] || 0, v);
+    }
+    return outs;
+  }
+  // what a road costs from each of the three budgets, whatever the level
+  function plan(chain, need, main) {
+    const sc = {}, asp = {}; let btNeed = 0;
+    for (const s of SCORES) sc[s] = need[s] || 0;
+    for (const t of BT_LIST) if (need[t]) { if (need[t] > E.BT_MAX) return null; sc[BT[t]] = Math.max(sc[BT[t]], need[t]); btNeed += need[t]; }
+    for (const s of SCORES) if (sc[s] > CAP) return null;
+    for (const a of ASPECTS) asp[a] = need[a] || 0;
+    for (const s of SCORES) if (sc[s] > 0) { const a = ASPECT_OF[s]; asp[a] = Math.max(asp[a], a === main ? Math.ceil(sc[s] / FACTOR) : sc[s]); }
+    const n = chain.length;
+    const apNeed = n ? Math.max(E.classEntryAP(chain[n - 1]), LABEL_AT * (n - 1) + btNeed) + LABEL_AT : btNeed;
+    return { chain, need, main, sc, asp, aspNeed: sum(asp), scNeed: sum(sc), apNeed, btNeed };
+  }
+  const PLANS = {};
+  function plansFor(name) {
+    if (PLANS[name]) return PLANS[name];
+    const out = [];
+    for (const chain of chainsFor(name)) {
+      const mains = []; for (const a of [CLASS[name].aspect, CLASS[chain[0]].aspect].concat(ASPECTS)) if (ASPECTS.includes(a) && !mains.includes(a)) mains.push(a);
+      for (const need of needOptions(chain)) for (const m of mains) { const p = plan(chain, need, m); if (p) out.push(p); }
+    }
+    return (PLANS[name] = out);
+  }
+  const fits = (p, lv, curse) => { const B = E.budgets(lv); return p.aspNeed <= B.aspects && p.scNeed <= B.scores && p.apNeed <= apAt(lv, curse); };
+  function wishOf(chain, main, extra) {     // what the road wants beyond what it must have: the next class, and the abilities that ask a score
+    const sc = {}, asp = {}; for (const s of SCORES) sc[s] = 0; for (const a of ASPECTS) asp[a] = 0;
+    const take = (o) => { for (const k in o) { const v = o[k]; if (typeof v !== 'number') continue; if (k in sc) sc[k] = Math.max(sc[k], v); else if (k in asp) asp[k] = Math.max(asp[k], v); else if (BT[k]) sc[BT[k]] = Math.max(sc[BT[k]], v); } };
+    if (extra && extra.length) take(needOptions(extra)[0]);
+    for (const nm of chain.concat(extra || [])) for (const ab of CLASS[nm].abilities) take(ab.needs || {});
+    for (const s of SCORES) if (sc[s] > 0) { const a = ASPECT_OF[s]; asp[a] = Math.max(asp[a], a === main ? Math.ceil(sc[s] / FACTOR) : sc[s]); }
+    return { sc, asp };
+  }
+  function weaponFor(c, baseName) {
+    const text = baseName && CLASS[baseName] ? (CLASS[baseName].preset || '').toLowerCase() : '';
+    const w = E.WEAPONS.find(x => text.includes(x.class.toLowerCase()) && E.canWeapon(c, x).ok) || E.WEAPONS.find(x => E.canWeapon(c, x).ok);
+    return w ? w.class : null;
+  }
+  // build one legal character along a road, every step asked of the engine as the page would ask it
+  function construct(p, lv, curse, id, strat, wish) {
+    const c = fresh();
+    if (id) { for (const f of TEXT) c[f] = id[f] == null ? '' : id[f]; c.aim = id.aim || null; c.apexDoor = !!id.apexDoor; }
+    c.level = lv; c.curse = !!curse; c.main = p.main;
+    if (p.chain.some(n => CLASS[n].step === 'apex')) c.apexDoor = true;
+    const B = E.budgets(lv), top = Math.ceil(CAP / FACTOR), others = ASPECTS.filter(a => a !== p.main), lead = p.chain[0] || p.toward || null;
+    for (const a of ASPECTS) c.aspects[a] = p.asp[a];
+    let freeA = B.aspects - sum(c.aspects); if (freeA < 0) return null;
+    if (wish) for (const a of [p.main].concat(others)) while (freeA > 0 && c.aspects[a] < wish.asp[a]) { c.aspects[a]++; freeA--; }
+    while (freeA > 0 && c.aspects[p.main] < top) { c.aspects[p.main]++; freeA--; }
+    for (let i = 0; freeA > 0 && others.length; i++) { c.aspects[others[i % others.length]]++; freeA--; }
+    for (const s of SCORES) c.scores[s] = p.sc[s];
+    for (const s of SCORES) if (c.scores[s] > E.scoreCap(c, s)) return null;
+    let freeS = B.scores - sum(c.scores); if (freeS < 0) return null;
+    const give = s => { if (freeS > 0 && c.scores[s] < E.scoreCap(c, s)) { c.scores[s]++; freeS--; return true; } return false; };
+    if (wish) for (const s of SCORES) while (c.scores[s] < wish.sc[s] && give(s)) { /* toward the wish */ }
+    const types = s => BT_LIST.filter(t => BT[t] === s).length;
+    const pref = lead ? E.presetScores(CLASS[lead]) : [], mine = E.BY_ASPECT[p.main].filter(s => !pref.includes(s));
+    const tiers = strat === 'sinks' ? [SCORES.filter(s => types(s) > 0).sort((a, b) => types(b) - types(a)), SCORES.filter(s => !types(s))]
+      : [pref.slice(), mine, SCORES.filter(s => !pref.includes(s) && !mine.includes(s))];
+    for (const tier of tiers) for (let g = 0; freeS > 0 && g < 400; g++) { const s = tier.find(x => c.scores[x] < E.scoreCap(c, x)); if (!s) break; give(s); tier.push(tier.splice(tier.indexOf(s), 1)[0]); }
+    // Ability Points, in an order the engine accepts
+    const has = (cls, nm) => c.classAbilities.some(x => x.cls === cls && x.name === nm);
+    const take = (cls, ab) => { if (has(cls, ab.name) || !E.canClassAbility(c, cls, ab).ok) return false; c.classAbilities.push({ cls, name: ab.name, kind: ab.kind == null ? '' : ab.kind }); return true; };
+    const needBT = () => { for (const t of BT_LIST) if ((p.need[t] || 0) > c.buildTypes[t] && E.canBT(c, t, 1).ok) { c.buildTypes[t]++; return true; } return false; };
+    const anyAbility = () => { for (const st of ['apex', 'advanced', 'base']) { const nm = c.classes[st]; if (!nm) continue; for (const ab of E.presetOrder(CLASS[nm])) if (take(nm, ab)) return true; } return false; };
+    const btOrder = BT_LIST.filter(t => ASPECT_OF[BT[t]] === p.main).concat(BT_LIST.filter(t => ASPECT_OF[BT[t]] !== p.main));
+    const anyBT = () => { const t = btOrder.find(x => E.canBT(c, x, 1).ok); if (t) { c.buildTypes[t]++; return true; } return false; };
+    const perkOrder = Object.keys(PERK).sort((a, b) => (ASPECT_OF[PERK[b].lineScore] === p.main) - (ASPECT_OF[PERK[a].lineScore] === p.main));
+    const anyPerk = () => { const n = perkOrder.find(x => !c.perks.includes(x) && E.canPerk(c, x).ok); if (n) { c.perks.push(n); return true; } return false; };
+    const spend = () => needBT() || anyAbility() || anyBT() || anyPerk();
+    const upTo = n => { for (let g = 0; E.apSpent(c) < n && g < 90; g++) if (!spend()) return false; return E.apSpent(c) >= n; };
+    while (needBT()) { /* the build types the road asks, first */ }
+    for (const t of BT_LIST) if ((p.need[t] || 0) > c.buildTypes[t]) return null;
+    for (const nm of p.chain) {
+      const k = CLASS[nm];
+      if (k.step !== 'base' && !upTo(E.classEntryAP(nm))) return null;
+      if (!E.canClass(c, nm).ok) return null;
+      c.classes[k.step] = nm;
+      let got = 0; for (const ab of E.presetOrder(k)) { if (got >= LABEL_AT) break; if (take(nm, ab)) got++; }
+      if (got < LABEL_AT) return null;
+    }
+    for (let g = 0; E.left(c).ap > 0 && g < 90; g++) if (!spend()) break;
+    c.weapon = weaponFor(c, lead);
+    tidy(c);
+    return audit(c).length ? null : c;
+  }
+  function build(name, lv, curse, id, toward) {
+    let tries = 0;
+    for (const p of plansFor(name)) {
+      if (!fits(p, lv, curse)) continue; if (tries++ >= 60) break;
+      const wish = wishOf(p.chain, p.main, toward && toward.length > p.chain.length ? [toward[p.chain.length]] : null);
+      for (const strat of ['preset', 'sinks']) { const c = construct(p, lv, curse, id || null, strat, wish); if (c && E.labelEarned(c, name) && c.classes[CLASS[name].step] === name) return { c, plan: p }; }
+    }
+    return null;
+  }
+  const MIN = {};
+  // the first level at which a legal build holds the label of a class (null: none up to the top level)
+  function minInfo(name, curse) {
+    const key = name + (curse ? '|curse' : '|plain'); if (MIN[key]) return MIN[key];
+    const plans = plansFor(name); let lowerBound = null, level = null, found = null;
+    for (const lv of LEVELS) { if (!plans.some(p => fits(p, lv, curse))) continue; if (lowerBound == null) lowerBound = lv; const b = build(name, lv, curse, null); if (b) { level = lv; found = b.plan; break; } }
+    const least = plans.slice().sort((a, b) => a.apNeed - b.apNeed || a.aspNeed - b.aspNeed || a.scNeed - b.scNeed)[0] || null;
+    return (MIN[key] = { level, plan: found || least, lowerBound });
+  }
+  const minLevel = (name, curse) => minInfo(name, !!curse).level;
+  const listOf = o => Object.keys(o).filter(k => o[k] > 0).map(k => k + ' ' + o[k]).join(', ');
+  function apWords(p) {
+    const n = p.chain.length, e = n ? E.classEntryAP(p.chain[n - 1]) : 0, bt = p.btNeed ? ', ' + p.btNeed + ' of them in the build types it asks' : '';
+    if (n <= 1) return 'three of its abilities';
+    if (n === 2) return 'three abilities of a base class, ' + e + ' points spent before this class opens, then three of its own' + bt;
+    return Math.max(e, LABEL_AT * 2 + p.btNeed) + ' points spent before its door, then three of its own' + bt;
+  }
+  // what a level lacks for a class, in plain words
+  function shortfall(name, lv, curse) {
+    const p = minInfo(name, !!curse).plan, B = E.budgets(lv), out = []; if (!p) return out;
+    if (B.aspects < p.aspNeed) out.push(pl(p.aspNeed, 'Aspect point') + ' (' + listOf(p.asp) + '), and level ' + lv + ' gives ' + B.aspects);
+    if (B.scores < p.scNeed) out.push(pl(p.scNeed, 'score point') + ' (' + listOf(p.sc) + '), and level ' + lv + ' gives ' + B.scores);
+    const ap = apAt(lv, curse); if (ap < p.apNeed) out.push(p.apNeed + ' Ability Points (' + apWords(p) + '), and level ' + lv + ' gives ' + ap + (curse ? ' with your curse' : ''));
+    return out;
+  }
+
+  // ---------------------------------------------------------------- a class on the page
+  function doorOf(c, name) {
+    const k = CLASS[name];
+    if (F && F.gate) { const g = F.gate(c, k, E); return { ok: g.ok, missing: g.missing.map(plain) }; }
+    const r = E.canClass(c, name); return { ok: r.ok, missing: r.ok ? [] : String(r.why).split(' \u00B7 ').map(plain) };
+  }
+  const LABEL_WORDS = 'its label (the name of that class on your sheet)';
+  function classState(c, name) {
+    const k = CLASS[name], st = k.step, mine = c.classes[st] === name, ml = minLevel(name, c.curse), mlc = c.curse ? ml : minLevel(name, true);
+    const out = { state: '', min: ml, minCurse: mlc, missing: [], other: null, text: '' };
+    const apex = st === 'apex' ? ' Its door is met in play, and the World Master judges it.' : '';
+    if (mine) { const n = own(c, name); out.state = 'in';
+      out.text = E.labelEarned(c, name) ? 'Yours: you hold ' + n + ' of its abilities, so ' + LABEL_WORDS + ' is earned.' : 'Yours: ' + n + ' of the ' + LABEL_AT + ' abilities that earn ' + LABEL_WORDS + '.'; return out; }
+    if (ml == null) { out.state = 'blocked'; const p = minInfo(name, c.curse).plan;
+      out.text = p ? 'Out of reach: no level up to ' + TOP + ' can hold ' + LABEL_WORDS + '. It asks ' + p.apNeed + ' Ability Points (' + apWords(p) + '), and level ' + TOP + ' gives ' + apAt(TOP, c.curse) + '.' + apex
+        : 'The creator cannot open this class yet. ' + (k.needs_text || '') + ' Some of what its door asks is not in the creator\u2019s lists, so your World Master writes it on the sheet. Tap another class to go on.';
+      return out; }
+    if (c.level < ml) { out.state = 'blocked'; out.missing = shortfall(name, c.level, c.curse);
+      out.text = 'Blocked at level ' + c.level + ': ' + LABEL_WORDS + ' can be held from level ' + ml + (mlc != null && mlc < ml ? ', or from level ' + mlc + ' with a curse' : '') + '. ' +
+        (out.missing.length ? 'It asks ' + out.missing.join('; ') + '.' : '') + apex + ' What to do: raise the level at the top of this step, or tap a class that is not greyed.'; return out; }
+    const d = doorOf(c, name); out.missing = d.missing;
+    if (c.classes[st] && c.classes[st] !== name) out.other = c.classes[st];
+    if (d.ok && !out.other) { out.state = 'open'; out.text = 'Open to you now. Take three of its abilities and ' + LABEL_WORDS + ' is yours.'; }
+    else if (d.ok) { out.state = 'other'; out.text = 'Open by the numbers, but you follow the ' + out.other + ' as your ' + st + ' class, and a character holds one ' + st + ' class. Switch if you want this one: the ' + out.other + ' hands its abilities back.'; }
+    else { out.state = 'notyet'; out.text = 'Your level allows it, but not yet: ' + d.missing.join(' \u00B7 ') + '.' + (st === 'base' ? ' Place your points on the next step, or press Choose for me.' : ' Press Choose for me, or build toward it step by step.'); }
+    return out;
+  }
+  function ability(c0, cls, abName) {
+    const k = CLASS[cls], ab = k && k.abilities.find(a => a.name === abName); if (!ab) return no('No such ability.');
+    const i = c0.classAbilities.findIndex(x => x.cls === cls && x.name === abName);
+    if (i >= 0) return attempt(c0, c => { c.classAbilities.splice(i, 1); });
+    const st = classState(c0, cls);
+    if (st.state !== 'in' && st.state !== 'open') return no(st.text);
+    const r = E.canClassAbility(c0, cls, ab); if (!r.ok) return no(plain(r.why) + '.');
+    return attempt(c0, c => { c.classes[k.step] = cls; c.classAbilities.push({ cls, name: ab.name, kind: ab.kind == null ? '' : ab.kind }); });
+  }
+  function abilityState(c, cls, ab, st) {
+    st = st || classState(c, cls);
+    if (c.classAbilities.some(x => x.cls === cls && x.name === ab.name)) { const r = ability(c, cls, ab.name); return { have: true, ok: r.ok, why: r.ok ? '' : r.why }; }
+    if (st.state === 'blocked') return { have: false, ok: false, why: st.min == null ? 'out of reach' : 'from level ' + st.min, tell: st.text };
+    if (st.state === 'notyet') return { have: false, ok: false, why: st.missing[0] || 'not yet', tell: st.text };
+    if (st.state === 'other') return { have: false, ok: false, why: 'you follow the ' + st.other, tell: st.text };
+    const r = E.canClassAbility(c, cls, ab); return { have: false, ok: r.ok, why: r.ok ? '' : plain(r.why) };
+  }
+  function leave(c0, st) { if (!c0.classes[st]) return no('No ' + st + ' class to leave.'); return attempt(c0, c => dropClass(c, st)); }
+  function setDoor(c0, on) { return attempt(c0, c => { c.apexDoor = !!on; }); }
+
+  // ---------------------------------------------------------------- level, curse, points, perks, gear, picks
+  function setLevel(c0, lv) {
+    if (!LEVELS.includes(lv)) return no(lv < LEVELS[0] ? 'Level ' + LEVELS[0] + ' is the lowest.' : 'Level ' + TOP + ' is the highest.');
+    const c = clone(c0); c.level = lv; repair(c);
+    return yes(c, handedBack(c0, c) ? 'Level ' + lv + '. What no longer fits this level was handed back: check your points.' : '');
+  }
+  function setCurse(c0, on) { const c = clone(c0); c.curse = !!on; repair(c); return yes(c, handedBack(c0, c) ? 'Without the curse you have ' + CURSE_AP + ' Ability Points fewer: the last bought were handed back.' : ''); }
+  function setMain(c0, a) { if (!ASPECTS.includes(a)) return no('No such Aspect.'); const c = clone(c0); c.main = a; repair(c); return yes(c, handedBack(c0, c) ? 'Main Aspect: ' + a + '. What no longer fits was handed back.' : ''); }
+  const step1 = (c0, r, fn, d) => { if (!r.ok) return no(plain(r.why) + '.'); if (d > 0) { const c = clone(c0); fn(c); return yes(tidy(c)); } return attempt(c0, fn); };
+  const aspect = (c0, a, d) => step1(c0, E.canAspect(c0, a, d), c => { c.aspects[a] += d; }, d);
+  const score = (c0, s, d) => step1(c0, E.canScore(c0, s, d), c => { c.scores[s] += d; }, d);
+  const buildType = (c0, t, d) => step1(c0, E.canBT(c0, t, d), c => { c.buildTypes[t] += d; }, d);
+  function perk(c0, name) {
+    if (!PERK[name]) return no('No such perk.');
+    if (c0.perks.includes(name)) return attempt(c0, c => { const drop = n => { const i = c.perks.indexOf(n); if (i < 0) return; c.perks.splice(i, 1); for (const p of c.perks.slice()) if (PERK[p] && PERK[p].needs_perk === n) drop(p); }; drop(name); });
+    const r = E.canPerk(c0, name); if (!r.ok) return no(plain(r.why) + '.');
+    const c = clone(c0); c.perks.push(name); return yes(c);
+  }
+  function weapon(c0, cls) { if (cls == null || cls === c0.weapon) { const c = clone(c0); c.weapon = null; return yes(c); }
+    const w = E.WEAPONS.find(x => x.class === cls); if (!w) return no('No such weapon class.'); const r = E.canWeapon(c0, w); if (!r.ok) return no(plain(r.why) + '.'); const c = clone(c0); c.weapon = cls; return yes(c); }
+  function armour(c0, cls) { const a = E.ARMOURS.find(x => x.class === cls); if (!a) return no('No such armour.'); const r = E.canGear(c0, a); if (!r.ok) return no(plain(r.why) + '.'); const c = clone(c0); c.armour = cls; return yes(c); }
+  function shield(c0, name) { if (name == null || name === c0.shield) { const c = clone(c0); c.shield = null; return yes(c); }
+    const s = E.SHIELDS.find(x => x.name === name); if (!s) return no('No such shield.'); const r = E.canGear(c0, s); if (!r.ok) return no(plain(r.why) + '.'); const c = clone(c0); c.shield = name; return yes(c); }
+  function pickWeapon(c0) { const w = weaponFor(c0, c0.classes.base || (c0.aim && (chainsFor(c0.aim)[0] || [])[0]) || null); if (!w) return no('No weapon class fits your scores yet: most ask a point of Agility or Strength.'); const c = clone(c0); c.weapon = w; return yes(c, 'Picked for you: a ' + w + ' weapon.'); }
+  // the choice an ability holds: the pool is what its own text says
+  function choiceSpec(cls, ab) {
+    if (/learn one tier-1 ability from any other base/i.test(ab.effect || '')) {
+      const groups = R.classes.filter(x => x.step === 'base' && x.name !== cls).map(x => ({ group: x.name, options: x.abilities.filter(a => !/tier 2/i.test(a.kind || '')).map(a => ({ name: a.name + ' (' + x.name + ')', note: a.effect })) }));
+      return { type: 'pick', label: 'The ability you learn', hint: 'one tier-1 ability from any other base\u2019s kit', groups, options: [].concat.apply([], groups.map(g => g.options)) };
+    }
+    return F && F.choiceFor ? F.choiceFor(CLASS[cls], ab, R) : null;
+  }
+  function pick(c0, cls, abName, value) {
+    const k = CLASS[cls], ab = k && k.abilities.find(a => a.name === abName); if (!ab || !c0.classAbilities.some(x => x.cls === cls && x.name === abName)) return no('Take the ability first, then make its choice.');
+    const spec = choiceSpec(cls, ab); if (!spec) return no('This ability holds no choice.');
+    value = String(value == null ? '' : value).slice(0, 80);
+    if (value !== '' && spec.type === 'pick' && !spec.options.some(o => o.name === value)) return no('That is not one of its choices.');
+    const c = clone(c0); if (!c.choices[cls]) c.choices[cls] = {}; c.choices[cls][abName] = value; return yes(tidy(c));
+  }
+  function technique(c0, i, value) {
+    const max = TECH_BT ? (c0.buildTypes[TECH_BT] || 0) : 0; if (i < 0 || i >= max) return no('One stealth technique a ' + TECH_BT + ' point: buy the point first.');
+    if (value !== '' && !TECH.includes(value)) return no('No such technique.');
+    if (value !== '' && (c0.techniques || []).some((t, j) => t === value && j !== i)) return no('You already hold ' + value + '.');
+    const c = clone(c0); while (c.techniques.length <= i) c.techniques.push(''); c.techniques[i] = value; return yes(tidy(c));
+  }
+  const summary = b => 'Main Aspect ' + b.main + ', ' + (b.classAbilities.length ? pl(b.classAbilities.length, 'class ability').replace('abilitys', 'abilities') : 'no class ability yet') + ', ' + (b.weapon ? 'a ' + b.weapon + ' weapon' : 'no weapon yet') + '.' +
+    (E.left(b).ap > 0 ? ' ' + pl(E.left(b).ap, 'Ability Point') + ' kept for later: nothing fits ' + (E.left(b).ap === 1 ? 'it' : 'them') + ' yet.' : '');
+  // "choose for me": every pick filled for the level the player chose, never another level
+  function chooseForMe(c0, name) {
+    const k = CLASS[name]; if (!k) return no('No such class.');
+    if (!chainsFor(name).length) return no(classState(c0, name).text);
+    const lv = c0.level, ml = minLevel(name, c0.curse), shut = k.step === 'apex' && !c0.apexDoor;
+    let b = null, note = '';
+    if (ml != null && lv >= ml && !shut) { const r = build(name, lv, c0.curse, c0); if (r) { b = r.c; note = 'Filled for you: a level ' + lv + ' ' + name + ', by the rules. ' + summary(b); } }
+    if (!b) {
+      const chain = chainsFor(name)[0] || [name]; let reached = null;
+      for (let i = chain.length - 2; i >= 0 && !b; i--) { const r = build(chain[i], lv, c0.curse, c0, chain); if (r) { b = r.c; reached = chain[i]; } }
+      if (!b) { const lead = CLASS[chain[0]].step === 'base' ? chain[0] : null, main = ASPECTS.includes(k.aspect) ? k.aspect : ASPECTS[0];
+        const p = { chain: [], need: {}, main: lead && ASPECTS.includes(CLASS[lead].aspect) ? CLASS[lead].aspect : main, sc: {}, asp: {}, toward: lead };
+        for (const s of SCORES) p.sc[s] = 0; for (const a of ASPECTS) p.asp[a] = 0;
+        b = construct(p, lv, c0.curse, c0, 'preset', lead ? wishOf([], p.main, [lead]) : null); }
+      if (!b) return no('Nothing could be filled at level ' + lv + '. Place your points by hand on the next steps.');
+      const why = shut && ml != null && lv >= ml ? 'The ' + name + ' waits on its door: it is met in play, and the World Master judges it. Tap "Door not met yet" when that is done, then Choose for me again.'
+        : ml == null ? 'The ' + name + ' is out of reach of the creator.' : 'The ' + name + ' can be held from level ' + ml + ', and your level is ' + lv + '.';
+      note = why + ' Filled for level ' + lv + ' instead: ' + (reached ? 'a ' + reached + ', its points turned toward the ' + name + '. ' : 'no class yet, your points set on its road. ') + summary(b);
+    }
+    b.aim = name; if (c0.giftPick) b.giftPick = c0.giftPick; tidy(b);
+    return yes(b, note + ' Your level did not change. Everything stays editable, and Undo takes it back.');
+  }
+
+  // ---------------------------------------------------------------- words for the page and the sheet
+  const voice = name => (DATA.VOICES && DATA.VOICES[name]) || '';
+  function btLine(t) { if (DATA.BUILD_TYPE_LINES && DATA.BUILD_TYPE_LINES[t]) return DATA.BUILD_TYPE_LINES[t];
+    const by = R.core.build_types.by_score[BT[t]] || {}; return (R.core.build_types.per_point || '') + (by.extra && by.extra[t] ? '; ' + by.extra[t] : '') + '.'; }
+  function who(c) {
+    const b = background(c.background), out = [];
+    if (c.era) out.push('Era: ' + c.era);
+    if (c.people) out.push('People: ' + c.people + (c.size && c.size !== '\u2014' ? ' (size: ' + c.size + ')' : '') + (c.gift ? '. Gift of birth: ' + c.gift + (c.giftPick ? '. Taken: ' + c.giftPick : '') : ''));
+    if (c.background) out.push('Background: ' + c.background + (b ? '. Trade: ' + b.trade + '. An aim to start from: ' + b.aim : ''));
+    return out;
+  }
+  function sheet(c) {
+    const s = E.toSheet(c); if (F && F.decorateSheet) F.decorateSheet(s, c);
+    const b = background(c.background), tech = (c.techniques || []).filter(Boolean);
+    s.era = c.era || ''; s.size = c.size || ''; s.gift = c.gift || ''; s.giftPick = c.giftPick || '';
+    s.background = c.background || ''; s.trade = b ? b.trade : ''; s.aim = b ? b.aim : '';
+    if (tech.length) s.abilities = s.abilities.concat(tech.map(t => ({ name: t, what: 'Stealth technique \u00B7 ' + TECH_BT })));
+    if (c.gift) s.abilities.push({ name: 'Gift of birth', what: (c.giftPick ? c.giftPick + ' \u00B7 ' : '') + c.gift });
+    s.notes = [c.era, c.background ? c.background + (b ? ' (trade: ' + b.trade + '; aim: ' + b.aim + ')' : '') : ''].filter(Boolean).join(' \u00B7 ');
+    s.who = who(c).join(' \u2022 ');
+    return s;
+  }
+  function aimLine(c) {
+    const k = CLASS[c.aim]; if (!k) return '';
+    const n = F && F.needsCheck ? F.needsCheck(c, k.needs) : [];
+    const asks = n.length ? n.map(x => x.text + (x.ok ? ' \u2713' : ' (you have ' + x.have + ')')).join(' \u00B7 ') : 'no score of its own';
+    return 'You are looking at the ' + c.aim + '. It asks: ' + asks + (k.step === 'base' ? '.' : ', and what every ' + k.step + ' class asks: ' + (R.class_steps && R.class_steps[k.step] ? R.class_steps[k.step] : '') + '.');
+  }
+  function hint(c, step) {
+    const l = E.left(c);
+    if (step === 0) return !c.era ? 'Start here: choose an era.' : !c.people ? 'Now choose a people.' : !c.background ? 'Now choose a background, or roll a d20.' : 'This step is done. Press Next for your level and your class.';
+    if (step === 1) return !c.aim && !c.classes.base ? 'Set your level, then tap a class to hear it. Not sure? Tap one and press Choose for me.' : 'Press Next to place your points, or tap another class to compare.';
+    if (step === 2) return !c.main ? 'Mark one main Aspect first.' : l.aspects > 0 ? pl(l.aspects, 'Aspect point') + ' left to place.' : l.scores > 0 ? pl(l.scores, 'score point') + ' left to place.' : 'Your points are placed. Press Next for your abilities.';
+    if (step === 3) return l.ap > 0 ? pl(l.ap, 'Ability Point') + ' left: a build type, a perk or a class ability. Points may also be kept for later.' : 'Every Ability Point is spent. Press Next for your weapon.';
+    if (step === 4) return !c.weapon ? 'Pick one weapon: it comes free, with its Proficiency.' : 'Press Next for the last check.';
+    return audit(c).length ? 'Fix what the check lists (Back takes you there), then keep your character.' : 'Every rule holds. Keep your character: save it, download it, or play.';
+  }
+  // every ability or gift that holds a choice, with its pool (for the report and the tests)
+  function allChoices() {
+    const out = [];
+    for (const k of R.classes) for (const ab of k.abilities) { const s = choiceSpec(k.name, ab); if (s) out.push({ where: k.name + ' \u00B7 ' + ab.name, type: s.type, label: s.label, pool: s.type === 'pick' ? (s.groups ? s.options.length + ' abilities of the other bases' : s.options.map(o => o.name).join(' | ')) : '(named by the player: the text gives no list)' }); }
+    if (TECH_BT) out.push({ where: TECH_BT + ' (build type), each point', type: 'pick', label: 'one stealth technique', pool: TECH.join(' | ') });
+    const seen = {}; for (const era of CAMP.eras || []) for (const p of peoplesOf(era)) { const g = giftChoice(p.gift); if (g && !seen[p.people]) { seen[p.people] = 1; out.push({ where: 'Gift of birth \u00B7 ' + p.people, type: 'pick', label: g.label, pool: g.options.join(' | ') }); } }
+    return out;
+  }
+
+  return { fresh, adopt, toText, fromText, isBlank, peoplesOf, alsoOf, background, giftChoice, setEra, setPeople, setGiftPick, setBackground, rollBackground,
+    audit, tidy, attempt, repair, orderProblem, chainsFor, needOptions, plan, plansFor, fits, construct, build, minInfo, minLevel, shortfall, apWords,
+    doorOf, classState, ability, abilityState, leave, setDoor, setLevel, setCurse, setMain, aspect, score, buildType, perk, weapon, armour, shield, pickWeapon,
+    choiceSpec, pick, technique, chooseForMe, voice, btLine, who, sheet, aimLine, hint, allChoices, plain,
+    STEPS, TOP, LEVELS, TECH, TECH_BT, CURSE_AP, LABEL_WORDS, can: r => ({ ok: r.ok, why: r.ok ? '' : r.why }) };
+}
+const API = { makeLogic };
+root.CreatorLogic3MC = API;
+if (typeof module !== 'undefined' && module.exports) module.exports = API;
+if (typeof document === 'undefined') return;
+
+// ================================================================ part 2: the screen
+const host = document.getElementById('creator'); if (!host || !root.Engine3MC || !root.RULES3MC) return;
+const R = root.RULES3MC, E = root.Engine3MC.make(R), DATA = root.CREATOR_DATA3MC || {}, CAMP = root.CAMPAIGN_DATA || { eras: [], peoples: {} };
+const L = makeLogic(E, R, DATA, CAMP, root.Flavour3MC);
+const KEY = '3mc.character.v1', KEYS = '3mc.characters.v1', OK = { ok: true, why: '' };
+const store = {
+  get(k) { try { return root.localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { root.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+};
+const STEPS = [
+  { t: 'Who you are', what: 'Where your character comes from: an era, a people, a background. No numbers here.' },
+  { t: 'Level and class', what: 'The level says how much you can spend. A class is a road you may follow.' },
+  { t: 'Aspects and scores', what: 'Body, Mind and Spirit, and the nine scores that stand on them: the numbers you add to a d20.' },
+  { t: 'Abilities', what: 'Spend your Ability Points: one point, one tick. In the order of the rulebook: build types and perks first, classes last.' },
+  { t: 'Weapon and armour', what: 'One weapon comes free with its Proficiency. Armour and a shield cost no points.' },
+  { t: 'Check and keep', what: 'The numbers you roll, a check of every rule, and where your character is kept.' }
+];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-const CLASS_PAGE = 'classes.html';
-const classLink = (name, label) => '<a class="cr-link" href="' + CLASS_PAGE + (name ? '#c-' + String(name).split('').map(ch => /[\p{L}\p{N}]/u.test(ch) ? ch.toLowerCase() : '-').join('') : '') + '" target="_blank" rel="noopener">' + (label || 'Read the whole class') + '</a>';
-const snap = () => { undo.push(JSON.stringify(c)); if (undo.length > 50) undo.shift(); };
-const act = f => { snap(); f(); draw(); };
-function btn(label, r, on, extra) {
-  const dis = !r.ok; const id = 'b' + Math.random().toString(36).slice(2, 8);
-  handlers[id] = on;
-  return '<button class="cr-b ' + (extra || '') + '" data-h="' + id + '"' + (dis ? ' aria-disabled="true"' : '') + ' title="' + esc(r.why) + '">' + label + '</button>';
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+// the solo page may open the creator for one campaign: ?era=<era>&seed=<seed>
+let solo = null;
+try { const q = new URLSearchParams(root.location.search), seed = q.get('seed'), era = q.get('era'), okEra = (CAMP.eras || []).indexOf(era) >= 0 ? era : null;
+  if ((seed != null && seed !== '') || okEra) solo = { seed: seed || '', era: okEra }; } catch (e) { solo = null; }
+const soloLine = () => (solo.seed ? 'The campaign of the seed \u201C' + solo.seed + '\u201D is in the ' : 'This campaign is in the ') + solo.era + ': your character is made for it, so the era is set.';
+
+let c = L.fresh(), step = 0, lastStep = 0, undo = [], note = '', open = { a: null, b: null }, groups = {}, asking = null, loadOpen = false, loadMsg = '', pasteDraft = '';
+let handlers = {}, hid = 0;
+const on = f => { const id = 'h' + (hid++); handlers[id] = f; return id; };
+const snap = () => { undo.push(L.toText(c)); if (undo.length > 50) undo.shift(); };
+function forEra(x) { if (solo && solo.era && x.era !== solo.era) { const r = L.setEra(x, solo.era); if (r.ok) return r.c; } return x; }
+function apply(r, msg) {
+  if (!r || !r.ok) { say((r && r.why) || 'That cannot be done.'); return false; }
+  snap(); c = r.c; note = r.note || msg || ''; draw(); return true;
 }
-let handlers = {};
-function stepper(label, val, rMinus, rPlus, onMinus, onPlus, sub) {
-  return '<div class="cr-row"><div class="cr-name">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</div>' +
-    btn('−', rMinus, onMinus, 'cr-sq') + '<span class="cr-val">' + val + '</span>' + btn('+', rPlus, onPlus, 'cr-sq') +
-    '<div class="cr-why">' + esc(!rPlus.ok ? rPlus.why : '') + '</div></div>';
+function say(why) { note = why || ''; draw(); }
+function btn(label, r, f, cls, attrs) {
+  return '<button type="button" class="cr-b ' + (cls || '') + '" data-h="' + on(f) + '"' + (r && !r.ok ? ' aria-disabled="true" data-why="' + esc(r.why || '') + '"' : '') + (attrs || '') + '>' + label + '</button>';
 }
-function budgetLine() {
-  const l = E.left(c), b = E.budgets(c.level), n = E.numbers(c);
-  const cell = (t, v, of) => '<span class="' + (v < 0 ? 'cr-over' : v === 0 ? 'cr-zero' : '') + '">' + t + ' <b>' + v + '</b>/' + of + '</span>';
-  return '<div class="cr-budget" aria-live="polite">' + cell('Aspect', l.aspects, b.aspects) + cell('Scores', l.scores, b.scores) + cell('Ability Pts', l.ap, E.apBudget(c)) + '</div>';
+const head = (t, what) => '<h3>' + esc(t) + '</h3>' + (what ? '<p class="cr-what">' + esc(what) + '</p>' : '');
+function sel(list, cur, f, empty, id) {
+  return '<select class="cr-sel"' + (id ? ' id="' + id + '"' : '') + ' aria-label="' + esc(empty) + '" data-c="' + on(f) + '"><option value="">' + esc(empty) + '</option>' + list.map(o => {
+    const v = typeof o === 'string' ? o : o.v, t = typeof o === 'string' ? o : o.t; return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>';
 }
-function screen() {
-  const b = E.budgets(c.level);
-  switch (step) {
-    case 0: return '<p>Who are you? Your people and background are the World Master’s to describe: write their bonuses on the sheet when he gives them.</p>' +
-      field('Name', 'name') + field('Player', 'player') + field('People', 'people', 'your biology') + field('Background', 'background') +
-      '<div class="cr-row"><div class="cr-name">Level<small>1 for a new character</small></div>' +
-      btn('−', c.level > 1 ? { ok: true } : { ok: false, why: 'level 1 is the lowest' }, () => setLevel(c.level - 1), 'cr-sq') + '<span class="cr-val">' + c.level + '</span>' +
-      btn('+', c.level < 30 ? { ok: true } : { ok: false, why: 'level 30 is the highest' }, () => setLevel(c.level + 1), 'cr-sq') +
-      '<div class="cr-why">' + b.aspects + ' Aspect · ' + b.scores + ' score · ' + b.ap + ' Ability points</div></div>' +
-      '<h3>Quick start</h3><p>Pick a class and every step is filled for you, by the rules. Change anything after.</p>' + presetPicker() +
-      '<p class="cr-small">' + classLink('', 'All ' + E.R.classes.length + ' classes and their abilities, one page') + '</p>';
-    case 1: return '<p>Mark one main Aspect. Under it a score may reach twice the Aspect. Then place your Aspect points.</p>' +
-      '<div class="cr-chips">' + E.ASPECTS.map(a => btn(a + (c.main === a ? ' · main' : ''), { ok: true }, () => act(() => { c.main = a; trimScores(); }), c.main === a ? 'cr-on' : '')).join('') + '</div>' +
-      E.ASPECTS.map(a => stepper(a, c.aspects[a], E.canAspect(c, a, -1), c.main ? E.canAspect(c, a, 1) : { ok: false, why: 'mark a main Aspect first' },
-        () => act(() => c.aspects[a]--), () => act(() => c.aspects[a]++), E.BY_ASPECT[a].join(' · '))).join('');
-    case 2: return '<p>Each score stands on its Aspect. ' + (c.level === 1 ? 'At creation two scores may go below 0, −2 in all, and each point below 0 gives one back.' : '') + '</p>' +
-      E.ASPECTS.map(a => '<h3>' + a + ' ' + c.aspects[a] + (c.main === a ? ' (main)' : '') + '</h3>' + E.BY_ASPECT[a].map(s =>
-        stepper(s, c.scores[s], E.canScore(c, s, -1), E.canScore(c, s, 1), () => act(() => c.scores[s]--), () => act(() => c.scores[s]++), 'cap ' + E.scoreCap(c, s))).join('')).join('');
-    case 3: return abilities();
-    case 4: return numbersScreen();
-    case 5: return '<p>A curse gives +3 Ability Points at the start (on file). The list of curses is not written yet: the World Master names yours.</p>' +
-      '<div class="cr-chips">' + btn(c.curse ? 'Cursed: +3 Ability Points' : 'No curse', { ok: true }, () => act(() => { c.curse = !c.curse; trimAP(); }), c.curse ? 'cr-on' : '') + '</div>' +
-      '<p class="cr-small">Turning the curse off takes back the last points bought if they no longer fit.</p>' + finish();
+const field = (label, key, hint) => '<label class="cr-field"><span>' + label + (hint ? ' <small>' + hint + '</small>' : '') + '</span><input class="cr-in" data-k="' + key + '" id="cr-' + key + '" value="' + esc(c[key]) + '" autocomplete="off" maxlength="60"></label>';
+function stepper(label, val, rMinus, rPlus, onMinus, onPlus, sub, id, line) {
+  return '<div class="cr-row" data-row="' + esc(id) + '"><div class="cr-name">' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' +
+    btn('\u2212', rMinus, onMinus, 'cr-sq', ' aria-label="One less ' + esc(label) + '" data-minus="' + esc(id) + '"') + '<span class="cr-val" data-val="' + esc(id) + '">' + val + '</span>' +
+    btn('+', rPlus, onPlus, 'cr-sq', ' aria-label="One more ' + esc(label) + '" data-plus="' + esc(id) + '"') +
+    (line ? '<div class="cr-line1">' + esc(line) + '</div>' : '') + (!rPlus.ok && rPlus.why ? '<div class="cr-why">' + esc(rPlus.why) + '</div>' : '') + '</div>';
+}
+
+// ---------------------------------------------------------------- step 1: who you are
+function pageWho() {
+  let h = head('Era', 'When your character lives. The peoples you can choose come from it.');
+  if (solo && solo.era) h += '<p class="cr-fixed" id="cr-era-fixed">' + esc(soloLine()) + '</p>';
+  else h += sel(CAMP.eras || [], c.era, v => apply(L.setEra(c, v)), 'Choose an era', 'cr-era');
+  h += head('People', 'What you were born as. Each people has a size and a gift of birth.');
+  if (!c.era) h += '<p class="cr-wait">Choose an era first: its peoples appear here.</p>';
+  else {
+    h += sel(L.peoplesOf(c.era).map(p => ({ v: p.people, t: p.people + (p.size && p.size !== '\u2014' ? ' \u00B7 ' + p.size : '') })), c.people, v => apply(L.setPeople(c, v)), 'Choose a people', 'cr-people');
+    for (const a of L.alsoOf(c.era)) h += '<p class="cr-small">' + esc(a) + '</p>';
+    if (c.people) {
+      h += '<p class="cr-card" id="cr-gift"><b>Size:</b> ' + esc(c.size || '\u2014') + '<br><b>Gift of birth:</b> ' + esc(c.gift) + '</p><p class="cr-small">The gift goes on your sheet in these words. The creator does not add it to your numbers: place it with your World Master.</p>';
+      const g = L.giftChoice(c.gift);
+      if (g) h += '<label class="cr-field"><span>Your gift lets you take ' + esc(g.label) + '</span>' + sel(g.options, c.giftPick, v => apply(L.setGiftPick(c, v)), 'Choose one', 'cr-giftpick') + '</label>';
+    }
   }
-}
-function field(label, key, hint) {
-  return '<label class="cr-field"><span>' + label + (hint ? ' <small>' + hint + '</small>' : '') + '</span><input data-k="' + key + '" value="' + esc(c[key]) + '" autocomplete="off"></label>';
-}
-function presetPicker() {
-  const by = { base: [], advanced: [], apex: [] };
-  for (const k of E.R.classes) by[k.step].push(k);
-  return ['base', 'advanced', 'apex'].map(st => '<details' + (st === 'base' ? ' open' : '') + '><summary>' + st[0].toUpperCase() + st.slice(1) + ' (' + by[st].length + ')' +
-    (st === 'advanced' ? ' · from about level 9' : st === 'apex' ? ' · its door is met in play' : '') + '</summary><div class="cr-chips">' +
-    by[st].map(k => btn(k.name + ' <small>' + k.aspect + '</small>', { ok: true, why: k.needs_text }, () => usePreset(k.name))).join('') + '</div></details>').join('');
-}
-// a class that stands in no tree: no chain of classes leads to it, so there is no ready-made build; its own line says how it is entered
-const outsideTrees = k => !!k && k.step !== 'base' && !E.treeOf(k.name).length;
-function usePreset(name) {
-  if (outsideTrees(E.CLASS[name])) { note = 'No quick start for ' + name + '. ' + (E.CLASS[name].needs_text || ''); draw(); try { window.scrollTo(0, 0); } catch (e) {} return; }
-  const p = E.preset(name, { name: c.name, player: c.player, people: c.people, background: c.background, level: c.level });
-  if (!p) { note = 'No level up to 30 fits ' + name + ' by the rules.'; draw(); return; }
-  snap(); c = p; note = name + ' filled at level ' + c.level + '. Everything stays editable.'; step = 3; draw();
-}
-let note = '';
-function abilities() {
-  let h = '<p>One point, one tick: each build-type point, perk or class ability costs 1 Ability Point.</p>';
-  // class
-  h += '<h3>Class</h3>';
-  for (const st of ['base', 'advanced', 'apex']) {
-    const cur = c.classes[st];
-    const list = E.R.classes.filter(k => k.step === st);
-    h += '<details' + (cur || st === 'base' ? ' open' : '') + '><summary>' + st[0].toUpperCase() + st.slice(1) + (cur ? ': <b>' + esc(cur) + '</b>' + (E.labelEarned(c, cur) ? ' · label earned' : ' · label at 3 abilities') : '') + '</summary>';
-    if (st === 'apex') h += '<div class="cr-chips">' + btn(c.apexDoor ? 'Door met (WM)' : 'Door not met yet (WM ticks it)', { ok: true }, () => act(() => c.apexDoor = !c.apexDoor), c.apexDoor ? 'cr-on' : '') + '</div>';
-    h += '<div class="cr-chips">' + list.map(k => {
-      let r = cur === k.name ? { ok: true, why: 'chosen' } : E.canClass(c, k.name);
-      if (!r.ok && outsideTrees(k)) r = { ok: false, why: k.needs_text || r.why };
-      return btn(esc(k.name), r, () => act(() => setClass(st, k.name)), cur === k.name ? 'cr-on' : '');
-    }).join('') + '</div>';
-    if (cur) { const k = E.CLASS[cur];
-      h += '<p class="cr-small">' + esc(k.needs_text || '') + ' ' + classLink(cur) + '</p>' + k.abilities.map(ab => {
-        const have = c.classAbilities.some(x => x.cls === cur && x.name === ab.name);
-        const r = have ? { ok: true } : E.canClassAbility(c, cur, ab);
-        return '<div class="cr-ab">' + btn(have ? '✓' : '+', r, () => act(() => toggleAb(cur, ab)), 'cr-sq' + (have ? ' cr-on' : '')) +
-          '<div><b>' + esc(ab.name) + '</b> <small>' + esc(ab.kind) + ' · ' + esc(ab.status) + '</small><br>' + (ab.req ? '<i>' + esc(ab.req) + '.</i> ' : '') + esc(ab.effect) + (!r.ok ? '<div class="cr-why">' + esc(r.why) + '</div>' : '') + '</div></div>';
-      }).join(''); }
-    h += '</details>';
-  }
-  h += '<h3>Build types</h3>' + E.BT_LIST.map(t => stepper(t, c.buildTypes[t], E.canBT(c, t, -1), E.canBT(c, t, 1), () => act(() => c.buildTypes[t]--), () => act(() => c.buildTypes[t]++), 'under ' + E.BT[t] + ' ' + c.scores[E.BT[t]])).join('');
-  h += '<h3>Perks</h3><p class="cr-small">Lines of three. Step II needs 6 Ability Points spent, step III needs 13.</p>';
-  for (const a of E.ASPECTS) {
-    h += '<details><summary>' + a + ' lines</summary>';
-    for (const l of E.LINES.filter(x => x.aspect === a)) h += '<div class="cr-line"><div class="cr-small"><b>' + esc(l.line) + '</b> · counts ' + esc(l.counts) + '</div>' + l.perks.map(p => {
-      const have = c.perks.includes(p.name); const r = have ? { ok: true } : E.canPerk(c, p.name);
-      return '<div class="cr-ab">' + btn(have ? '✓' : ['I', 'II', 'III'][p.step - 1], r, () => act(() => togglePerk(p.name)), 'cr-sq' + (have ? ' cr-on' : '')) +
-        '<div><b>' + esc(p.name) + '</b><br>' + esc(p.effect) + (!r.ok ? '<div class="cr-why">' + esc(r.why) + '</div>' : '') + '</div></div>';
-    }).join('') + '</div>';
-    h += '</details>';
-  }
-  h += '<h3>One weapon</h3><p class="cr-small">Your first weapon is your first Proficiency.</p><div class="cr-chips">' + E.WEAPONS.map(w => {
-    const r = E.canWeapon(c, w); return btn(esc(w.class), c.weapon === w.class ? { ok: true } : r, () => act(() => c.weapon = c.weapon === w.class ? null : w.class), c.weapon === w.class ? 'cr-on' : '');
-  }).join('') + '</div>';
-  if (c.weapon) { const w = E.WEAPONS.find(x => x.class === c.weapon); h += '<p class="cr-small">Proficiency gives: ' + esc(w.proficiency_gives) + '</p>'; }
-  h += '<h3>Armour</h3><p class="cr-small">Only the zone struck counts. Costs no Ability Point.</p><div class="cr-chips">' + E.ARMOURS.map(a => {
-    const on = (c.armour || 'None') === a.class, r = on ? { ok: true } : E.canGear(c, a); return btn(esc(a.class), r, () => act(() => c.armour = a.class), on ? 'cr-on' : '');
-  }).join('') + '</div><h3>Shield</h3><div class="cr-chips">' + E.SHIELDS.map(s => {
-    const on = c.shield === s.name, r = on ? { ok: true } : E.canGear(c, s); return btn(esc(s.name), r, () => act(() => c.shield = on ? null : s.name), on ? 'cr-on' : '');
-  }).join('') + '</div>';
-  { const g = E.armourInfo(c); const bits = [];
-    if (g.agility) bits.push(g.agility + ' on every Agility roll (Evade, stealth, a Strong weapon’s attack)');
-    if (g.stealthDisadvantage) bits.push('loud armour: a sneak rolls with disadvantage');
-    if (g.material) bits.push('better material +' + g.material + ' on every zone at your level (in force until ruled)');
-    if (bits.length) h += '<p class="cr-small">' + esc(bits.join(' · ')) + '</p>'; }
+  h += head('Background', 'What you did before the story began.') + '<p class="cr-small">' + esc(DATA.BACKGROUND_RULE || '') + '</p>';
+  h += '<div class="cr-pair">' + sel((DATA.BACKGROUNDS || []).map(b => ({ v: b.name, t: b.d20 + ' \u00B7 ' + b.name })), c.background, v => apply(L.setBackground(c, v)), 'Choose a background', 'cr-bg') +
+    btn('Roll a d20', OK, () => apply(L.rollBackground(c, 1 + Math.floor(Math.random() * 20))), '', ' id="cr-bg-roll"') + '</div>';
+  const b = L.background(c.background);
+  if (b) h += '<p class="cr-card" id="cr-bg-card"><b>Trade:</b> ' + esc(b.trade) + '<br><b>An aim to start from:</b> ' + esc(b.aim) + '</p>';
+  h += head('Name', 'Yours to make up. Both may wait.') + field('Character', 'name') + field('Player', 'player');
   return h;
 }
-function numbersScreen() {
-  const n = E.numbers(c);
-  return '<div class="cr-nums">' + [['HP', n.hp, '(10 + Stamina) × level'], ['Movement', n.movement + ' ft', '25 + 5 per Stamina'],
-    ['Ability Points spent', n.apSpent, n.tier + ' tier'], ['Class label', n.label || '—', 'earned at 3 abilities']].map(x => '<div><small>' + x[0] + '</small><b>' + x[1] + '</b><small>' + x[2] + '</small></div>').join('') + '</div>' +
-    armourBox() + finish();
+
+// ---------------------------------------------------------------- the classes: a list that opens, used on two steps
+const STEP_WHAT = {
+  base: 'Where a character starts. A base class asks: ' + String((R.class_steps && R.class_steps.base) || '').replace(/^base:\s*/, '') + '.',
+  advanced: 'A narrower class built on a base. It asks: ' + ((R.class_steps && R.class_steps.advanced) || '') + '.',
+  apex: 'The end of a road. It asks: ' + ((R.class_steps && R.class_steps.apex) || '') + '.'
+};
+function choiceControl(cls, ab) {
+  const spec = L.choiceSpec(cls, ab); if (!spec) return '';
+  const cur = (c.choices[cls] && c.choices[cls][ab.name]) || '', opt = o => '<option value="' + esc(o.name) + '"' + (o.name === cur ? ' selected' : '') + '>' + esc(o.name) + '</option>';
+  let h = '<label class="cr-field cr-choice"><span>' + esc(cap(spec.label)) + (spec.hint ? ' <small>' + esc(spec.hint) + '</small>' : '') + '</span>';
+  if (spec.type === 'pick') {
+    h += '<select class="cr-sel" data-pick="' + esc(ab.name) + '" data-c="' + on(v => apply(L.pick(c, cls, ab.name, v))) + '"><option value="">Choose one</option>' +
+      (spec.groups ? spec.groups.map(g => '<optgroup label="' + esc(g.group) + '">' + g.options.map(opt).join('') + '</optgroup>').join('') : spec.options.map(opt).join('')) + '</select>';
+    const o = spec.options.find(x => x.name === cur); if (o && o.note) h += '<span class="cr-small">' + esc(o.note) + '</span>';
+  } else h += '<input class="cr-in" maxlength="40" autocomplete="off" data-pick="' + esc(ab.name) + '" value="' + esc(cur) + '" data-c="' + on(v => apply(L.pick(c, cls, ab.name, v))) + '">';
+  return h + '</label>';
 }
-function armourBox() {
-  const g = E.armourInfo(c), z = g.absorb;
-  return '<h3>Absorb from armour and shield</h3><div class="cr-nums">' + [['Head', z.head], ['Body', z.body], ['Arm', z.arm], ['Leg', z.leg]].map(x => '<div><small>' + x[0] + '</small><b>' + x[1] + (x[1] > g.ceiling ? ' → ' + g.ceiling : '') + '</b><small>' + (x[1] > g.ceiling ? 'held to the ceiling' : 'armour + shield') + '</small></div>').join('') +
-    (g.evade ? '<div><small>Evade</small><b>+' + g.evade + '</b><small>small shield</small></div>' : '') + '</div>' +
-    '<p class="cr-small">Counted here: armour pieces, better material (in force until ruled) and a shield. Not yet counted: a weapon Proficiency and the main Aspect (open questions 2 and 3 in the Protection tab). Strength does not add to Absorb (ruled). Deflect and your weapon’s attack still go on the sheet by hand.</p>';
+function panel(key, k, st) {
+  const name = k.name, v = L.voice(name);
+  let h = '<div class="cr-panel" data-panel="' + esc(name) + '">' + (v ? '<p class="cr-quote">\u201C' + esc(v) + '\u201D</p>' : '') + '<p class="cr-state st-' + st.state + '">' + esc(st.text) + '</p><div class="cr-chips">';
+  h += btn('Choose for me', L.chainsFor(name).length ? OK : { ok: false, why: st.text }, () => apply(L.chooseForMe(c, name)), 'cr-go', ' data-cfm="' + esc(name) + '"');
+  if (k.step === 'apex' && st.state !== 'blocked') h += btn(c.apexDoor ? 'Door met: the World Master said so' : 'Door not met yet', L.can(L.setDoor(c, !c.apexDoor)), () => apply(L.setDoor(c, !c.apexDoor)), c.apexDoor ? 'cr-on' : '', ' data-door="1" aria-pressed="' + !!c.apexDoor + '"');
+  if (st.state === 'in') h += btn('Leave the ' + esc(name), L.can(L.leave(c, k.step)), () => apply(L.leave(c, k.step), 'You left the ' + name + ': its abilities were handed back.'), '', ' data-leave="1"');
+  if (st.state === 'other') h += btn('Switch to the ' + esc(name), L.can(L.leave(c, k.step)), () => apply(L.leave(c, k.step), 'You left the ' + st.other + '. The ' + name + ' is open: take its abilities below.'), '', ' data-switch="1"');
+  h += '</div>';
+  for (const ab of k.abilities) {
+    const s = L.abilityState(c, name, ab, st);
+    h += '<div class="cr-ab' + (s.ok || s.have ? '' : ' cr-dim') + '">' + btn(s.have ? '\u2713' : '+', { ok: s.ok, why: s.tell || s.why }, () => apply(L.ability(c, name, ab.name)), 'cr-sq' + (s.have ? ' cr-on' : ''), ' data-ab="' + esc(ab.name) + '" aria-label="' + esc((s.have ? 'Hand back ' : 'Take ') + ab.name) + '"') +
+      '<div><b>' + esc(ab.name) + '</b>' + (ab.kind ? ' <small>' + esc(ab.kind) + '</small>' : '') + '<br>' + (ab.req ? '<i>' + esc(ab.req) + '.</i> ' : '') + esc(ab.effect) +
+      (!s.ok && s.why ? '<div class="cr-why">' + esc(s.why) + '</div>' : '') + (s.have ? choiceControl(name, ab) : '') + '</div></div>';
+  }
+  return h + '</div>';
 }
-function finish() {
-  const v = E.validate(c);
-  return '<div class="cr-check ' + (v.length ? 'bad' : 'good') + '">' + (v.length ? '<b>Not finished:</b><ul>' + v.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<b>Every rule holds.</b>') + '</div>' +
-    '<div class="cr-chips">' + btn('See it on the sheet', { ok: true }, () => { if (window.onCharacterReady) window.onCharacterReady(E.toSheet(c)); }) +
-    btn('Download my character', { ok: true }, download) + btn('Load a character', { ok: true }, () => host.querySelector('#cr-file').click()) + '</div>';
+function chip(key, k) {
+  const st = L.classState(c, k.name), isOpen = open[key] === k.name, tag = st.min == null ? 'out of reach' : 'from level ' + st.min;
+  return '<button type="button" class="cr-b cr-chip st-' + st.state + (isOpen ? ' cr-look' : '') + '" data-class="' + esc(k.name) + '" data-state="' + st.state + '" aria-expanded="' + isOpen + '" data-h="' +
+    on(() => { open[key] = isOpen ? null : k.name; if (!isOpen) c.aim = k.name; note = ''; draw(); }) + '">' + esc(k.name) + ' <small>' + (st.state === 'in' ? 'yours \u00B7 ' : '') + tag + '</small></button>' + (isOpen ? panel(key, k, st) : '');
+}
+function browser(key) {
+  let h = '<div class="cr-browser" data-browser="' + key + '">';
+  for (const st of L.STEPS) {
+    const list = R.classes.filter(k => k.step === st), gid = key + st;
+    const isOpen = groups[gid] != null ? groups[gid] : (st === 'base' || list.some(k => k.name === open[key] || c.classes[st] === k.name));
+    h += '<details class="cr-group" data-g="' + gid + '"' + (isOpen ? ' open' : '') + '><summary>' + cap(st) + ' classes <small>' + list.length + '</small></summary><p class="cr-what">' + esc(STEP_WHAT[st]) + '</p>';
+    const asp = []; for (const k of list) if (asp.indexOf(k.aspect) < 0) asp.push(k.aspect);
+    for (const a of asp) h += '<div class="cr-sub">' + esc(a) + '</div><div class="cr-chips">' + list.filter(k => k.aspect === a).map(k => chip(key, k)).join('') + '</div>';
+    h += '</details>';
+  }
+  return h + '</div>';
+}
+
+// ---------------------------------------------------------------- step 2: level and class
+function pageLevel() {
+  const b = E.budgets(c.level);
+  let h = head('Level', 'How far along your character is. A new character is level 1; your World Master says if you start higher.');
+  h += '<div class="cr-row" data-row="level"><div class="cr-name">Level</div>' + btn('\u2212', c.level > L.LEVELS[0] ? OK : { ok: false, why: 'Level ' + L.LEVELS[0] + ' is the lowest.' }, () => apply(L.setLevel(c, c.level - 1)), 'cr-sq', ' id="cr-lv-down" aria-label="One level down"') +
+    '<span class="cr-val" id="cr-level">' + c.level + '</span>' + btn('+', c.level < L.TOP ? OK : { ok: false, why: 'Level ' + L.TOP + ' is the highest.' }, () => apply(L.setLevel(c, c.level + 1)), 'cr-sq', ' id="cr-lv-up" aria-label="One level up"') +
+    '<div class="cr-line1">Level ' + c.level + ' gives ' + pl(b.aspects, 'Aspect point') + ', ' + pl(b.scores, 'score point') + ' and ' + pl(b.ap, 'Ability Point') + '.</div></div>';
+  h += head('A curse, if you want one', 'A curse gives +' + L.CURSE_AP + ' Ability Points at the start. The list of curses is not written yet: the World Master names yours.');
+  h += '<div class="cr-chips">' + btn(c.curse ? 'Cursed: +' + L.CURSE_AP + ' Ability Points' : 'No curse', OK, () => apply(L.setCurse(c, !c.curse)), c.curse ? 'cr-on' : '', ' id="cr-curse" aria-pressed="' + !!c.curse + '"') + '</div>';
+  h += head('Class', 'A class is a list of abilities you may take. Hold three of them and you earn its label: the name of that class on your sheet. Tap a class to hear it and to see its abilities. A greyed class asks a higher level, and says which.');
+  let first = null, openNow = 0; for (const k of R.classes) { const m = L.minLevel(k.name, c.curse); if (m != null) { if (first == null || m < first) first = m; if (m <= c.level) openNow++; } }
+  if (!openNow && first != null) h += '<p class="cr-card" id="cr-noclass">At level ' + c.level + ' no class can be held yet: the first ones come at level ' + first + '. Two ways on: raise the level above, or tap a class and press Choose for me, which sets your level ' + c.level + ' points on its road. Your Ability ' + (b.ap === 1 ? 'Point' : 'Points') + ' can buy a build type on the Abilities step.</p>';
+  return h + browser('a');
+}
+
+// ---------------------------------------------------------------- step 3: aspects and scores (two steps of the old creator, now one)
+function pagePoints() {
+  let h = c.aim ? '<p class="cr-card" id="cr-aim">' + esc(L.aimLine(c)) + '</p><div class="cr-chips">' + btn('Choose for me: the ' + esc(c.aim), OK, () => apply(L.chooseForMe(c, c.aim)), 'cr-go', ' id="cr-cfm-points"') + '</div>'
+    : '<p class="cr-wait" id="cr-aim-none">Not sure where to put them? Tap a class on step 2 and press Choose for me: it places these points for you.</p>';
+  h += head('Main Aspect', 'Pick one of the three. Under it a score may reach twice the Aspect, and a roll with one of its scores adds the Aspect too.');
+  h += '<div class="cr-chips">' + E.ASPECTS.map(a => btn(a + (c.main === a ? ' \u00B7 main' : ''), OK, () => apply(L.setMain(c, a)), c.main === a ? 'cr-on' : '', ' data-main="' + a + '" aria-pressed="' + (c.main === a) + '"')).join('') + '</div>';
+  h += head('Aspect points', 'Body, Mind and Spirit are the three roots of a character. A score can never pass its Aspect.');
+  h += E.ASPECTS.map(a => stepper(a, c.aspects[a], L.can(L.aspect(c, a, -1)), c.main ? L.can(L.aspect(c, a, 1)) : { ok: false, why: 'Mark a main Aspect first.' },
+    () => apply(L.aspect(c, a, -1)), () => apply(L.aspect(c, a, 1)), E.BY_ASPECT[a].join(' \u00B7 '), a)).join('');
+  h += head('Score points', 'The nine scores: what you add to a d20.' + (c.level === L.LEVELS[0] ? ' At creation two scores may go below 0, \u22122 in all, and each point below 0 gives one back.' : ''));
+  h += E.ASPECTS.map(a => '<div class="cr-sub">' + a + ' ' + c.aspects[a] + (c.main === a ? ' (main)' : '') + '</div>' + E.BY_ASPECT[a].map(s =>
+    stepper(s, c.scores[s], L.can(L.score(c, s, -1)), L.can(L.score(c, s, 1)), () => apply(L.score(c, s, -1)), () => apply(L.score(c, s, 1)),
+      ((DATA.SCORE_LINES && DATA.SCORE_LINES[s]) ? DATA.SCORE_LINES[s] + ' \u00B7 ' : '') + 'cap ' + E.scoreCap(c, s), s)).join('')).join('');
+  return h;
+}
+
+// ---------------------------------------------------------------- step 4: abilities (build types, perks, then the classes)
+function techniques() {
+  const n = c.buildTypes[L.TECH_BT] || 0; if (!n) return '';
+  let h = '<div class="cr-tech">';
+  for (let i = 0; i < n; i++) { const cur = (c.techniques || [])[i] || '';
+    h += '<label class="cr-field cr-choice"><span>Stealth technique ' + (i + 1) + ' <small>one a ' + esc(L.TECH_BT) + ' point</small></span>' +
+      sel(L.TECH.filter(t => t === cur || (c.techniques || []).indexOf(t) < 0), cur, v => apply(L.technique(c, i, v)), 'Choose one', 'cr-tech-' + i) + '</label>'; }
+  return h + '</div>';
+}
+function pageAbilities() {
+  const ps = R.core.perk_steps || {};
+  let h = head('Build types', 'A build type is a narrow skill under one score. Each point costs 1 Ability Point, and a build type can never pass its score.');
+  h += E.BT_LIST.map(t => stepper(t, c.buildTypes[t], L.can(L.buildType(c, t, -1)), L.can(L.buildType(c, t, 1)), () => apply(L.buildType(c, t, -1)), () => apply(L.buildType(c, t, 1)),
+    'under ' + E.BT[t] + ' ' + c.scores[E.BT[t]], t, L.btLine(t)) + (t === L.TECH_BT ? techniques() : '')).join('');
+  h += head('Perks', 'Natural abilities, in lines of three bought in order. Each costs 1 Ability Point.' + (ps.II && ps.III ? ' Step II needs ' + ps.II.needs_AP_spent + ' Ability Points spent, step III needs ' + ps.III.needs_AP_spent + '.' : ''));
+  for (const a of E.ASPECTS) {
+    const gid = 'perk' + a, isOpen = groups[gid] != null ? groups[gid] : E.LINES.some(l => l.aspect === a && l.perks.some(p => c.perks.includes(p.name)));
+    h += '<details class="cr-group" data-g="' + gid + '"' + (isOpen ? ' open' : '') + '><summary>' + a + ' lines</summary>';
+    for (const l of E.LINES.filter(x => x.aspect === a)) h += '<div class="cr-line"><div class="cr-small"><b>' + esc(l.line) + '</b> \u00B7 counts ' + esc(l.counts) + '</div>' + l.perks.map(p => {
+      const have = c.perks.includes(p.name), r = have ? L.can(L.perk(c, p.name)) : L.can({ ok: E.canPerk(c, p.name).ok, why: L.plain(E.canPerk(c, p.name).why) });
+      return '<div class="cr-ab' + (r.ok || have ? '' : ' cr-dim') + '">' + btn(have ? '\u2713' : ['I', 'II', 'III'][p.step - 1], r, () => apply(L.perk(c, p.name)), 'cr-sq' + (have ? ' cr-on' : ''), ' data-perk="' + esc(p.name) + '"') +
+        '<div><b>' + esc(p.name) + '</b><br>' + esc(p.effect) + (!r.ok && r.why ? '<div class="cr-why">' + esc(r.why) + '</div>' : '') + '</div></div>'; }).join('') + '</div>';
+    h += '</details>';
+  }
+  h += head('Magical abilities', 'Spells and miracles are in the rulebook (2.2). The creator does not list them yet: write yours on the sheet.');
+  h += head('Classes', 'Each class opens to show the abilities you can take from it, and closes again. Three abilities of a class earn its label: the name of that class on your sheet.');
+  return h + browser('b');
+}
+
+// ---------------------------------------------------------------- step 5: weapon and armour
+function pageGear() {
+  let h = head('One weapon', 'Your first weapon is free, and it is your first Proficiency. Each class of weapon asks a score or two.');
+  h += '<div class="cr-chips">' + E.WEAPONS.map(w => { const onW = c.weapon === w.class, r = onW ? OK : L.can({ ok: E.canWeapon(c, w).ok, why: E.canWeapon(c, w).why });
+    return btn(esc(w.class), r, () => apply(L.weapon(c, w.class)), onW ? 'cr-on' : '', ' data-weapon="' + esc(w.class) + '"'); }).join('') + btn('Pick one for me', OK, () => apply(L.pickWeapon(c)), 'cr-go', ' id="cr-weapon-me"') + '</div>';
+  if (c.weapon) { const w = E.WEAPONS.find(x => x.class === c.weapon); if (w) h += '<p class="cr-small">Proficiency gives: ' + esc(w.proficiency_gives) + '</p>'; }
+  h += head('Armour', 'Only the zone struck counts. Armour costs no Ability Point.') + '<div class="cr-chips">' + E.ARMOURS.map(a => { const onA = (c.armour || 'None') === a.class, r = onA ? OK : L.can({ ok: E.canGear(c, a).ok, why: E.canGear(c, a).why });
+    return btn(esc(a.class), r, () => apply(L.armour(c, a.class)), onA ? 'cr-on' : '', ' data-armour="' + esc(a.class) + '"'); }).join('') + '</div>';
+  h += head('Shield', 'Optional. Tap again to put it down.') + '<div class="cr-chips">' + E.SHIELDS.map(s => { const onS = c.shield === s.name, r = onS ? OK : L.can({ ok: E.canGear(c, s).ok, why: E.canGear(c, s).why });
+    return btn(esc(s.name), r, () => apply(L.shield(c, s.name)), onS ? 'cr-on' : '', ' data-shield="' + esc(s.name) + '"'); }).join('') + '</div>';
+  const g = E.armourInfo(c), bits = [];
+  if (g.agility) bits.push(g.agility + ' on every Agility roll (Evade, stealth, a Strong weapon\u2019s attack)');
+  if (g.stealthDisadvantage) bits.push('loud armour: a sneak rolls with disadvantage');
+  if (g.material) bits.push('better material +' + g.material + ' on every zone at your level (in force until ruled)');
+  if (bits.length) h += '<p class="cr-small">' + esc(bits.join(' \u00B7 ')) + '</p>';
+  return h;
+}
+
+// ---------------------------------------------------------------- step 6: check and keep
+function readList() { try { const a = JSON.parse(store.get(KEYS) || '[]'); return Array.isArray(a) ? a.filter(x => x && typeof x.text === 'string') : []; } catch (e) { return []; } }
+function myList(where) {
+  const a = readList();
+  if (!a.length) return '<p class="cr-wait" data-mylist="' + where + '">No character saved yet. ' + (where === 'pg' ? 'Use \u201CSave as a new character\u201D above.' : '\u201CSave as a new character\u201D is on the last step of Create.') + '</p>';
+  return '<ul class="cr-list" data-mylist="' + where + '">' + a.map(x => {
+    let d = ''; try { const y = L.fromText(x.text), n = E.numbers(y); d = 'level ' + y.level + (n.label ? ' \u00B7 ' + n.label : '') + (y.people ? ' \u00B7 ' + y.people : ''); } catch (e) { d = 'cannot be read'; }
+    const row = '<span class="cr-who"><b>' + esc(x.name || 'Unnamed') + '</b><small>' + esc(d) + '</small></span>';
+    if (asking === where + x.id) return '<li>' + row + '<span class="cr-ask">Delete it for good?</span>' + btn('Yes, delete', OK, () => { const b = readList().filter(y => y.id !== x.id); asking = null; const ok = store.set(KEYS, JSON.stringify(b)); tell(where, ok ? 'Deleted \u201C' + (x.name || 'Unnamed') + '\u201D from My characters.' : 'This browser would not change the list.'); }, 'cr-on', ' data-yes="' + esc(x.id) + '"') +
+      btn('No, keep it', OK, () => { asking = null; draw(); }, '', ' data-no="' + esc(x.id) + '"') + '</li>';
+    return '<li>' + row + btn('Load', OK, () => loadText(x.text, 'My characters'), '', ' data-load="' + esc(x.id) + '"') + btn('Delete', OK, () => { asking = where + x.id; draw(); }, '', ' data-del="' + esc(x.id) + '"') + '</li>';
+  }).join('') + '</ul>';
+}
+function tell(where, msg) { if (where === 'ld') loadMsg = msg; else note = msg; draw(); }
+function saveNew() {
+  const a = readList(); let n = 1; for (const x of a) n = Math.max(n, (parseInt(String(x.id).slice(1), 10) || 0) + 1);
+  a.push({ id: 'c' + n, name: c.name || 'Unnamed', text: L.toText(c) });
+  say(store.set(KEYS, JSON.stringify(a)) ? 'Saved in My characters as \u201C' + (c.name || 'Unnamed') + '\u201D. It stays in this browser until you delete it.' : 'This browser would not keep it. Use Download my character instead.');
 }
 function download() {
-  const blob = new Blob([JSON.stringify({ game: '3MC Æviternus Edition', version: 1, character: c }, null, 1)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (c.name || 'character').replace(/[^\w\- ]+/g, '') + ' - 3MC.json'; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  try { const blob = new Blob([L.toText(c)], { type: 'application/json' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = (c.name || 'character').replace(/[^\w\- ]+/g, '') + ' - 3MC.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000); } catch (e) { say('This browser would not make the file. Copy the character from the Sheet instead.'); }
 }
-function load(file) {
-  const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); const x = Object.assign(E.blank(), d.character || d); snap(); c = x;
-    const v = E.validate(c); note = v.length ? 'Loaded, with ' + v.length + ' rule(s) to fix (step 5 lists them).' : 'Loaded. Every rule holds.'; } catch (e) { note = 'That file is not a 3MC character.'; } draw(); };
-  r.readAsText(file);
+function loadText(text, from) {
+  let x; try { x = L.fromText(text); } catch (e) {
+    const m = 'That is not a 3MC character: ' + from + ' could not be read. Use the text of a file that \u201CDownload my character\u201D gave you.';
+    if (loadOpen) loadMsg = m; else note = m; draw(); return false; }
+  snap(); c = forEra(x); const v = L.audit(c);
+  open = { a: null, b: null }; asking = null; step = STEPS.length - 1; loadOpen = false; loadMsg = ''; pasteDraft = '';
+  note = 'Loaded ' + (c.name ? '\u201C' + c.name + '\u201D' : 'a character') + ' from ' + from + ': it is in Create and on the Sheet. ' + (v.length ? pl(v.length, 'rule') + ' to fix: the check below lists them.' : 'Every rule holds.');
+  draw(); return true;
 }
-function setLevel(lv) { act(() => { c.level = lv; if (lv !== 1) for (const s of E.SCORES) if (c.scores[s] < 0) c.scores[s] = 0; trimAP(); }); }
-function trimScores() { for (const s of E.SCORES) while (c.scores[s] > E.scoreCap(c, s)) c.scores[s]--; for (const t of E.BT_LIST) while (c.buildTypes[t] > c.scores[E.BT[t]]) c.buildTypes[t]--; }
-function trimAP() { while (E.left(c).ap < 0) { if (c.perks.length) c.perks.pop(); else if (c.classAbilities.length) c.classAbilities.pop(); else { const t = E.BT_LIST.find(x => c.buildTypes[x] > 0); if (!t) break; c.buildTypes[t]--; } } }
-function setClass(st, name) {
-  if (c.classes[st] === name) { c.classAbilities = c.classAbilities.filter(x => x.cls !== name); c.classes[st] = null; return; }
-  if (c.classes[st]) { const old = c.classes[st]; c.classAbilities = c.classAbilities.filter(x => x.cls !== old); }
-  c.classes[st] = name;
+function readFile(file) { const r = new FileReader(); r.onload = () => loadText(String(r.result), 'the file'); r.onerror = () => say('That file could not be read.'); r.readAsText(file); }
+function pageKeep() {
+  const n = E.numbers(c), v = L.audit(c), g = E.armourInfo(c), z = g.absorb, t = E.titleOf(c);
+  let h = head('The numbers you roll', 'Worked out from your picks. They go on the sheet.');
+  h += '<div class="cr-nums">' + [['HP', n.hp, '(10 + Stamina) \u00D7 level'], ['Movement', n.movement + ' ft', '25 + 5 per Stamina'], ['Ability Points spent', n.apSpent, n.tier + ' tier'], ['Class label', n.label || '\u2014', 'earned at ' + E.LABEL_AT + ' abilities']]
+    .map(x => '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b><small>' + x[2] + '</small></div>').join('') + '</div>';
+  if (t.line) h += '<p class="cr-small" id="cr-title-line">Title, just for the story: ' + esc(t.line) + (t.hint ? ' <span class="cr-faint">\u00B7 ' + esc(t.hint.toLowerCase()) + '</span>' : '') + '. It opens nothing and closes nothing.</p>';
+  h += '<div class="cr-nums">' + [['Head', z.head], ['Body', z.body], ['Arm', z.arm], ['Leg', z.leg]].map(x => '<div><small>Absorb \u00B7 ' + x[0] + '</small><b>' + x[1] + (x[1] > g.ceiling ? ' \u2192 ' + g.ceiling : '') + '</b><small>' + (x[1] > g.ceiling ? 'held to the ceiling' : 'armour + shield') + '</small></div>').join('') +
+    (g.evade ? '<div><small>Evade</small><b>+' + g.evade + '</b><small>small shield</small></div>' : '') + '</div>';
+  h += '<p class="cr-small">Counted here: armour pieces, better material (in force until ruled) and a shield. Not yet counted: a weapon Proficiency and the main Aspect (two open questions). Strength does not add to Absorb (ruled). Deflect and your weapon\u2019s attack still go on the sheet by hand.</p>';
+  h += head('The check', 'Every rule the creator knows, against your whole character.');
+  h += '<div class="cr-check ' + (v.length ? 'bad' : 'good') + '" id="cr-check">' + (v.length ? '<b>Not finished:</b><ul>' + v.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<b>Every rule holds.</b>') + '</div>';
+  h += head('Keep it', 'Nothing is sent anywhere. Your character is kept in this browser only, until you remove it; a downloaded file is yours to move.');
+  h += '<div class="cr-chips">' + btn('See it on the sheet', OK, () => { if (root.onCharacterReady) root.onCharacterReady(L.sheet(c)); }, 'cr-go', ' id="cr-sheet"') +
+    btn('Save as a new character', OK, saveNew, '', ' id="cr-save"') + btn('Download my character', OK, download, '', ' id="cr-download"') +
+    '<a class="cr-b cr-a" id="cr-play" href="play.html">Play solo with this character</a>' +
+    (solo && solo.seed ? (v.length ? btn('Play this campaign', { ok: false, why: 'Fix what the check lists first: then your character is done, and the campaign opens.' }, () => {}, '', ' id="cr-campaign"')
+      : '<a class="cr-b cr-a cr-on" id="cr-campaign" href="play.html?seed=' + encodeURIComponent(solo.seed) + '">Play this campaign</a>') : '') + '</div>';
+  if (!store.set(KEY, L.toText(c))) h += '<p class="cr-small">This browser does not keep data for this page: use Download my character to keep it.</p>';
+  h += head('My characters', 'The characters you saved in this browser. Load one to go on with it; delete one when you are done with it.') + myList('pg');
+  return h;
 }
-function toggleAb(cls, ab) { const i = c.classAbilities.findIndex(x => x.cls === cls && x.name === ab.name); if (i >= 0) c.classAbilities.splice(i, 1); else c.classAbilities.push({ cls, name: ab.name, kind: ab.kind }); }
-function togglePerk(n) { const i = c.perks.indexOf(n); if (i >= 0) { c.perks.splice(i, 1); for (const p of c.perks.slice()) if (E.PERK[p].needs_perk === n) togglePerk(p); } else c.perks.push(n); }
 
-let lastStep = 0;
-function draw() {
-  handlers = {};
-  if (step !== lastStep) { lastStep = step; try { window.scrollTo(0, 0); } catch (e) {} }
-  host.innerHTML = '<div class="cr-top">' + budgetLine() + '<ol class="cr-steps">' + STEPS.map((s, i) => '<li><button class="cr-dot' + (i === step ? ' cr-on' : '') + '" data-step="' + i + '" aria-label="Step ' + (i + 1) + ': ' + s + '"' + (i === step ? ' aria-current="step"' : '') + '>' + (i + 1) + '</button></li>').join('') + '</ol></div>' +
-    '<h2>' + (step + 1) + '. ' + STEPS[step] + '</h2>' + (note ? '<p class="cr-note">' + esc(note) + '</p>' : '') + screen() +
-    '<div class="cr-nav">' + btn('Back', step > 0 ? { ok: true } : { ok: false, why: 'first step' }, () => { step--; note = ''; draw(); }) +
-    btn('Undo', undo.length ? { ok: true } : { ok: false, why: 'nothing to undo' }, () => { c = JSON.parse(undo.pop()); draw(); }) +
-    btn('New', { ok: true }, () => act(() => { c = E.blank(); step = 0; })) +
-    btn('Next', step < STEPS.length - 1 ? { ok: true } : { ok: false, why: 'last step' }, () => { step++; note = ''; draw(); }, 'cr-on') + '</div>' +
-    '<input type="file" id="cr-file" accept=".json,application/json" hidden>';
-  host.querySelector('#cr-file').onchange = e => e.target.files[0] && load(e.target.files[0]);
-  host.querySelectorAll('input[data-k]').forEach(i => i.oninput = () => { c[i.dataset.k] = i.value; });
-  host.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { step = +b.dataset.step; note = ''; draw(); });
-  host.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') { flash(b); return; } const f = handlers[b.dataset.h]; if (f) f(); });
+// ---------------------------------------------------------------- the frame: what is left, the steps, the note, the way on
+const pages = [pageWho, pageLevel, pagePoints, pageAbilities, pageGear, pageKeep];
+function go(i) { step = Math.max(0, Math.min(STEPS.length - 1, i)); note = ''; asking = null; draw(); }
+function topBar() {
+  const l = E.left(c), b = E.budgets(c.level);
+  const cell = (t, v, of, id) => '<span class="' + (v < 0 ? 'cr-over' : v === 0 ? 'cr-zero' : '') + '" id="' + id + '">' + t + ' <b>' + v + '</b> of ' + of + '</span>';
+  return '<div class="cr-top"><div class="cr-budget" aria-live="polite"><span class="cr-lbl">Left to spend</span>' + cell('Aspect', l.aspects, b.aspects, 'cr-left-a') + cell('Scores', l.scores, b.scores, 'cr-left-s') + cell('Ability Points', l.ap, E.apBudget(c), 'cr-left-p') + '</div>' +
+    '<ol class="cr-steps">' + STEPS.map((s, i) => '<li><button type="button" class="cr-dot' + (i === step ? ' cr-on' : '') + '" data-step="' + i + '" aria-label="Step ' + (i + 1) + ': ' + esc(s.t) + '"' + (i === step ? ' aria-current="step"' : '') + '>' + (i + 1) + '</button></li>').join('') + '</ol>' +
+    (note ? '<p class="cr-note" id="cr-note" role="status">' + esc(note) + '</p>' : '') + '</div>';
 }
-function flash(b) { const w = b.title; if (!w) return; note = w; const p = host.querySelector('.cr-note'); if (p) p.textContent = w; else draw(); }
-window.Creator3MC = { get: () => c, set: x => { c = x; draw(); }, engine: E };
-draw();
+function navBar() {
+  return '<div class="cr-nav">' + btn('Back', step > 0 ? OK : { ok: false, why: 'This is the first step.' }, () => go(step - 1), '', ' id="cr-back"') +
+    btn('Undo', undo.length ? OK : { ok: false, why: 'Nothing to undo yet.' }, () => { try { c = L.fromText(undo.pop()); note = 'Undone.'; } catch (e) { note = 'Nothing to undo.'; } draw(); }, '', ' id="cr-undo"') +
+    btn('New', OK, () => { snap(); c = forEra(L.fresh()); open = { a: null, b: null }; step = 0; note = 'A new, empty character. Undo brings the last one back.'; draw(); }, '', ' id="cr-new"') +
+    btn('Next', step < STEPS.length - 1 ? OK : { ok: false, why: 'This is the last step: keep your character here.' }, () => go(step + 1), 'cr-on', ' id="cr-next"') + '</div>';
+}
+function wire(el) {
+  el.querySelectorAll('[data-h]').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') { say(b.getAttribute('data-why') || 'Not possible right now.'); return; } const f = handlers[b.dataset.h]; if (f) f(); }; });
+  el.querySelectorAll('select[data-c],input[data-c]').forEach(x => { x.onchange = () => { const f = handlers[x.dataset.c]; if (f) f(x.value); }; });
+  el.querySelectorAll('input[data-k]').forEach(i => { i.oninput = () => { c[i.dataset.k] = i.value; keep(); mirror(); }; });
+  el.querySelectorAll('[data-step]').forEach(b => { b.onclick = () => go(+b.dataset.step); });
+  el.querySelectorAll('details[data-g]').forEach(d => { d.addEventListener('toggle', () => { groups[d.dataset.g] = d.open; }); });
+  el.querySelectorAll('input[type=file]').forEach(f => { f.onchange = e => { if (e.target.files && e.target.files[0]) readFile(e.target.files[0]); e.target.value = ''; }; });
+}
+const keep = () => store.set(KEY, L.toText(c));
+// the Sheet always holds the character of Create: every change goes there too
+function mirror() { try { if (root.onCharacterChanged) root.onCharacterChanged(L.isBlank(c) ? null : L.sheet(c)); } catch (e) { /* the sheet is not on this page */ } }
+function drawLoad() {
+  const box = document.getElementById('vLoad'), tb = document.getElementById('tLoad'); if (!box) return;
+  box.hidden = !loadOpen; if (tb) tb.setAttribute('aria-expanded', String(loadOpen));
+  if (!loadOpen) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="ld"><h2>Load a character</h2><p class="cr-what">It fills Create and the Sheet together. Nothing is sent anywhere: characters are kept in this browser only.</p>' +
+    (loadMsg ? '<p class="cr-note" id="ld-msg" role="status">' + esc(loadMsg) + '</p>' : '') +
+    '<h3>My characters</h3>' + myList('ld') +
+    '<h3>From a file</h3><p class="cr-what">The file that \u201CDownload my character\u201D gave you.</p><div class="cr-chips">' + btn('Choose a file', OK, () => { const f = document.getElementById('ld-file'); if (f) f.click(); }, '', ' id="ld-pick"') + '</div><input type="file" id="ld-file" accept=".json,application/json,text/plain" hidden>' +
+    '<h3>From pasted text</h3><p class="cr-what">Paste the text of a character file here.</p><textarea id="ld-text" rows="4" spellcheck="false" aria-label="The text of a character file">' + esc(pasteDraft) + '</textarea><div class="cr-chips">' +
+    btn('Load this text', OK, () => { const t = document.getElementById('ld-text'); loadText(t ? t.value : '', 'the pasted text'); }, 'cr-go', ' id="ld-paste"') + btn('Close', OK, () => { loadOpen = false; loadMsg = ''; drawLoad(); }, '', ' id="ld-close"') + '</div></div>';
+  wire(box);
+  const t = box.querySelector('#ld-text'); if (t) t.oninput = () => { pasteDraft = t.value; };
+}
+function draw() {
+  handlers = {}; hid = 0;
+  if (step !== lastStep) { lastStep = step; try { root.scrollTo(0, 0); } catch (e) { /* no window to scroll */ } }
+  const s = STEPS[step];
+  host.innerHTML = topBar() + '<h2 id="cr-title">' + (step + 1) + '. ' + esc(s.t) + '</h2><p class="cr-what">' + esc(s.what) + '</p>' + pages[step]() +
+    '<p class="cr-next" id="cr-hint"><b>Next:</b> ' + esc(L.hint(c, step)) + '</p>' + navBar();
+  wire(host); keep(); mirror(); drawLoad();
+}
+// the kept character comes back by itself
+(function start() {
+  const t = store.get(KEY);
+  if (t) { try { const x = L.fromText(t); if (!L.isBlank(x)) { c = x; note = 'Your character was kept in this browser: here it is. New starts another.'; } } catch (e) { /* not a character: start empty */ } }
+  c = forEra(c);
+  const tb = document.getElementById('tLoad'); if (tb) tb.onclick = () => { loadOpen = !loadOpen; loadMsg = ''; asking = null; drawLoad(); if (loadOpen) { try { root.scrollTo(0, 0); } catch (e) { /* nothing */ } } };
+  draw();
 })();
+root.Creator3MC = { get: () => c, set: x => { c = L.adopt(x); draw(); }, engine: E, logic: L, step: () => step, go: go, loadText: loadText };
+})(typeof window !== 'undefined' ? window : globalThis);

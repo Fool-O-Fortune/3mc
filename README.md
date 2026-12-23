@@ -4,7 +4,7 @@
 
 The players' pages for 3MC (The 3rd Man's Conspiracy), Æviternus Edition: the character sheet, the classes and their abilities, the character creator and the dice.
 
-- Everything runs in your browser. Nothing you type is saved or sent anywhere: print the sheet to keep it.
+- Everything runs in your browser. Nothing is sent anywhere; characters and games are kept in this browser only, until the player removes them.
 - The sample character is made up.
 - To print the sheet: open it, then use your browser's Print.
 

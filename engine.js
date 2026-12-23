@@ -1,10 +1,8 @@
-/* 3MC: Æviternus Edition - creator engine (S3). Plain JavaScript, no server, no sign-in.
-   Every number comes from RULES (rules.js / rules.json). A later ruling = one data edit.
-   v2 (build 2026-12-22 1902): armour and shields from core v3 (Protection tab rev 15).
-   v4 (build 2026-12-23 0802): classes from THE MANUAL tab 2.3 rev 70 after the redraw (97 classes (manual tab 2.3 rev 86): 25 bases, 27 advanced, 45 apex;
-   69 roads, three ends for every road); a door may hold more than one "or" (any_of, any_of_2, ...).
-   v3 (build 2026-12-23 0102): classes from THE MANUAL tab 2.3 rev 50 (classes data v4, 80 classes, 46 roads);
-   a Req with "or" (any_of), an ability's own Req, and the capstone at 28 Ability Points spent are checked. */
+/* 3MC: Æviternus Edition - creator engine. Plain JavaScript, no server, no sign-in.
+   Every number comes from RULES (rules.js). A later ruling = one data edit.
+   Armour and shields come from the core data. A door may hold more than one "or" (any_of, any_of_2, ...).
+   A Req with "or", an ability's own Req and the capstone are checked.
+   The title on the sheet lives in ONE function, titleOf. It opens nothing and closes nothing. */
 (function (root) {
 'use strict';
 function make(R) {
@@ -25,6 +23,8 @@ function make(R) {
   const ARMOURS = ARM.classes, SHIELDS = ARM.shields || [];
   const STEP_AP = { advanced: 6, apex: 20 };
   const LABEL_AT = 3; // a label is earned at 3 abilities of the class (sheet page 2)
+  const TIER2_AP = 6, CAPSTONE_AP = 28; // Ability Points spent before a Tier 2 ability, and before a capstone
+  const TITLES = { Body: 'Traveler', Mind: 'Scholar', Spirit: 'Sage' };
 
   const budgets = lv => {
     const t = C.budgets.table[String(lv)];
@@ -123,11 +123,33 @@ function make(R) {
     }
     return why.length ? no(why.join(' · ')) : yes();
   }
+  // Ability Points that must already be spent before a class opens, and before one of its abilities (the same numbers the checks use)
+  function classEntryAP(name) { const k = CLASS[name]; return !k || k.step === 'base' ? 0 : (k.needs_AP_spent || STEP_AP[k.step]); }
+  function abilityGate(cls, ab) {
+    const k = CLASS[cls]; let g = classEntryAP(cls);
+    if (/tier 2/i.test(ab.kind || '')) g = Math.max(g, TIER2_AP);
+    if (/capstone/i.test(ab.kind || '')) g = Math.max(g, (k && k.capstone_AP_spent) || CAPSTONE_AP);
+    return g;
+  }
+  // "A character's sheet tallies its abilities by Aspect and gives it a title for the largest tally: Traveler for Body, Scholar for Mind,
+  //  Sage for Spirit. The second tally is named beside it, the third only hinted, and on a tie the main Aspect comes first.
+  //  A title opens nothing and closes nothing."  Every class ability counts under the Aspect of its class, every perk under the Aspect of its line.
+  function titleOf(c) {
+    const tally = {}; for (const a of ASPECTS) tally[a] = 0;
+    for (const x of c.classAbilities || []) { const k = CLASS[x.cls]; if (k && k.aspect in tally) tally[k.aspect]++; }
+    for (const p of c.perks || []) { const k = PERK[p]; if (k && ASPECT_OF[k.lineScore] in tally) tally[ASPECT_OF[k.lineScore]]++; }
+    const order = ASPECTS.filter(a => tally[a] > 0).sort((a, b) => tally[b] - tally[a] || (b === c.main) - (a === c.main) || ASPECTS.indexOf(a) - ASPECTS.indexOf(b));
+    const name = a => TITLES[a] || a, out = { title: '', second: '', hint: '', line: '', tally };
+    if (!order.length) return out;
+    out.title = name(order[0]); out.second = order[1] ? name(order[1]) : ''; out.hint = order[2] ? name(order[2]) : '';
+    out.line = out.title + (out.second ? ', with some ' + out.second : '');
+    return out;
+  }
   function canClassAbility(c, cls, ab) {
     if (c.classAbilities.some(x => x.cls === cls && x.name === ab.name)) return yes('taken');
     if (left(c).ap < 1) return no('no Ability Points left');
-    if (/tier 2/i.test(ab.kind) && apSpent(c) < 6) return no('needs the Intermediate tier (6 Ability Points spent)');
-    const k = CLASS[cls], capAP = (k && k.capstone_AP_spent) || 28;
+    if (/tier 2/i.test(ab.kind) && apSpent(c) < TIER2_AP) return no('needs the Intermediate tier (' + TIER2_AP + ' Ability Points spent)');
+    const k = CLASS[cls], capAP = (k && k.capstone_AP_spent) || CAPSTONE_AP;
     if (/capstone/i.test(ab.kind || '') && apSpent(c) < capAP) return no('the capstone needs ' + capAP + ' Ability Points spent');
     const u = unmet(c, ab.needs); if (u.length) return no(u.join(' · '));
     return yes();
@@ -191,15 +213,16 @@ function make(R) {
     return { name: c.name, player: c.player, people: c.people, classLabel: n.label, level: c.level, pointsSpent: n.apSpent,
       main: c.main, aspects: c.aspects, scores: c.scores, buildTypes: bt, hpNow: n.hp,
       abilities: c.classAbilities.map(x => ({ name: x.name, what: x.cls + ' · ' + x.kind })).concat(c.perks.map(p => ({ name: p, step: PERK[p].step, what: PERK[p].effect }))),
-      weapon: c.weapon, classes: c.classes, tier: n.tier, armour: armourInfo(c) };
+      weapon: c.weapon, classes: c.classes, tier: n.tier, armour: armourInfo(c), title: titleOf(c) };
   }
 
   // ---- presets: one tap fills a whole character for a class at its step of the tree. Stays editable.
   function chainFor(name) {
     const k = CLASS[name];
     if (k.step === 'base') return [name];
-    if (k.step === 'advanced') { const t = treeOf(name)[0]; return [t.usual_bases[0], name]; }
-    const t = treeOf(name)[0]; return [t.usual_bases[0], t.advanced, name];
+    const t = treeOf(name)[0]; if (!t) return null;   // a class that stands in no tree has no ready-made road
+    if (k.step === 'advanced') return [t.usual_bases[0], name];
+    return [t.usual_bases[0], t.advanced, name];
   }
   function presetOrder(k) {
     const m = /Abilities in order:\s*([^.]+)/i.exec(k.preset || k.needs_text || '');
@@ -212,7 +235,8 @@ function make(R) {
   }
   function presetScores(k) { const t = k.preset || ''; const m = /points into ([^,.]+)/i.exec(t); return m ? SCORES.filter(s => m[1].includes(s)) : []; }
   function fillAt(name, level, base) {
-    const chain = chainFor(name), top = CLASS[name], c = blank();
+    const chain = chainFor(name); if (!chain) return null;
+    const top = CLASS[name], c = blank();
     Object.assign(c, { name: base.name || '', player: base.player || '', people: base.people || '', background: base.background || '', level, curse: false });
     c.main = top.aspect; if (!ASPECTS.includes(c.main)) c.main = CLASS[chain[0]].aspect;
     const B = budgets(level);
@@ -265,7 +289,8 @@ function make(R) {
     return null;
   }
   return { R, ASPECTS, SCORES, BY_ASPECT, ASPECT_OF, BT, BT_LIST, LINES, PERK, CLASS, WEAPONS, budgets, ceiling, tier, blank, left, apSpent, apBudget,
-    scoreCap, canAspect, canScore, canBT, canPerk, canClass, canClassAbility, canWeapon, canGear, armourInfo, ARMOURS, SHIELDS, labelEarned, treeOf, validate, numbers, toSheet, preset, presetOrder, needsText };
+    scoreCap, canAspect, canScore, canBT, canPerk, canClass, canClassAbility, canWeapon, canGear, armourInfo, ARMOURS, SHIELDS, labelEarned, treeOf, validate, numbers, toSheet, preset, presetOrder, needsText,
+    titleOf, unmet, negInfo, presetScores, classEntryAP, abilityGate, LABEL_AT, STEP_AP, CAP, BT_MAX };
 }
 root.Engine3MC = { make };
 if (typeof module !== 'undefined') module.exports = { make };
