@@ -20,6 +20,7 @@
 .cr-why{font-size:14px;color:var(--acc);font-style:italic}
 .cr-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .cr-field{display:grid;gap:2px;margin:6px 0}.cr-field span{font:600 13px Cinzel,serif;letter-spacing:.06em}
+.cr-field small{font:italic 400 15px 'Cormorant Garamond',serif;letter-spacing:0;opacity:.75;margin-left:4px}.cr-field small::before{content:"\00B7\00A0";font-style:normal}
 .cr-field input{font:17px 'Cormorant Garamond',serif;min-height:44px;padding:0 10px;border:1px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink)}
 .cr-ab{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:start;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
 .cr-line{margin:6px 0 10px}
