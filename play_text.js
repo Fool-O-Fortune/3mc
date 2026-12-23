@@ -1,404 +1,332 @@
-/* 3MC - play solo: the phrase bank of the first game master (DRAFT).
-   Every moment has at least four ways to be told. A variant is chosen by a NAMED draw from the seed,
-   so the same seed tells the same tale. Words in {braces} are filled from the campaign of the seed.
-   No lore is written here: names, places and history come from the campaign only. */
+/* 3MC - play solo: the words of the first game master (DRAFT), second telling.
+   The game master first builds a SCENE from the campaign of the seed (the place, who is there, what you want and why,
+   what stands in the way, what the last encounter left), then tells it in that order, in plain sentences.
+   The tables of the World Master are never recited: each value becomes something seen or felt.
+   One saying at most for an encounter, set apart, about that scene. Names, places and history come from the campaign only.
+   Lists numbered from 0 follow the order of the tables in the campaign data. Words in {braces} are filled from the scene. */
 (function (root) {
   const T = {
-    // ---- the opening, sentence by sentence
-    open_era: [
-      "This is the {era}. The people of the place: {people}. You are {name}. Try to keep it that way.",
-      "The {era}. Around you: {people}. You are {name}, which is about all you can be sure of.",
-      "You are {name}, somewhere in the {era}, among {people}. It could be worse. It will try.",
-      "The age: the {era}. The neighbours: {people}. You: {name}. Good. Everyone is here."
+    FORMAT: 2,
+    // ---- the land, in the opening: what the eye meets (by the look of the campaign)
+    look: {
+      Cartoonish: ["The colours here are loud, and the shapes are round and big.", "Everything looks drawn by a cheerful hand: thick lines, bright paint, crooked roofs.", "Roofs sit crooked like hats here, and every door is a different colour."],
+      Legendary: ["Everything here is built too large, as if giants had left it.", "The land is old and grand: high stones, long shadows, wide roads.", "The hills stand like walls here, and every road looks made for an army."],
+      Neutral: ["The land is plain: fields, walls and a road, nothing to stare at.", "Nothing stands out here: low hills, grey walls, one road.", "It is ordinary country, the kind people cross and forget."]
+    },
+    // ---- what is built (by the architecture): a sentence for the land, and a few words for a place
+    arch: {
+      European: { land: ["The houses have steep roofs, thick walls and narrow lanes between them.", "Stone houses crowd together under steep roofs."], things: "steep-roofed houses" },
+      Eastern: { land: ["The houses have curved roofs, wide eaves and sliding screens.", "Curved roofs rise in tiers above walled gardens."], things: "curved roofs" },
+      Western: { land: ["The buildings have flat fronts, wide porches and rails for tying mounts.", "One wide street runs between wooden fronts and covered walks."], things: "flat-fronted buildings" },
+      Alien: { land: ["The buildings curve where no builder you know would curve them.", "The walls here grow in shapes that no hand you know would draw."], things: "strange curved walls" },
+      Fantasy: { land: ["Thin towers and high arches stand where they should fall.", "Bridges run from roof to roof, and the towers are too thin to stand."], things: "thin towers" },
+      "Sci-Fi": { land: ["The buildings are smooth panels, hard lights and doors that slide.", "Everything is metal and glass, lit from inside."], things: "metal blocks" }
+    },
+    arch_other: { land: ["The buildings are like none you have seen."], things: "buildings" },
+    // ---- the weather: a sentence for the land, a short one for a place
+    weather: {
+      Temperate: { land: ["The air is mild, and the sky is calm.", "It is neither hot nor cold, and the wind is light."], here: ["The day is mild.", "A soft light lies on it.", "The air is still."] },
+      Stormy: { land: ["The sky is black with rain, and thunder walks the hills.", "Rain comes in sheets, and lightning shows the road."], here: ["Rain beats down on it.", "Thunder rolls overhead.", "Water runs off every edge."] },
+      Tropical: { land: ["The air is hot and wet; your shirt sticks to your back.", "Heat sits on the land, and even the rain is warm."], here: ["Heat hangs over it.", "The air is thick and wet.", "Insects whine in the heat."] },
+      Windy: { land: ["The wind never stops; it pulls at coats and carries words away.", "A hard wind blows all day, always from the same side."], here: ["The wind tears across it.", "Dust blows over it.", "The wind howls through it."] },
+      Desolate: { land: ["Nothing grows; dust blows where fields should be.", "The land is dry and empty, without a bird in the sky."], here: ["Nothing grows near it.", "It is dry and dead all around.", "Dust lies on everything."] }
+    },
+    weather_other: { land: ["The sky gives nothing away."], here: ["The light is flat."] },
+    // ---- underfoot (by the ground of the campaign)
+    soil: {
+      "Earth": ["The ground is soft soil that keeps every footprint.", "You walk on packed dirt."],
+      "Solid stone": ["The ground is bare rock; every step rings.", "You walk on hard rock that keeps no tracks."],
+      "Creaking wood": ["The ground is old planks that creak under every step.", "You walk on planks, and each one groans."],
+      "Shifting sand": ["The ground is loose sand that slides under your feet.", "You walk on sand that never lies still."]
+    },
+    // ---- how people live here (by the alignment of the place)
+    order: {
+      Chaotic: ["Nobody here follows a rule for long.", "Each person here does as the moment says.", "Plans last a day here, and promises less."],
+      Lawful: ["People here live by rules and watch that others do.", "Everything has its rule here: where to walk, when to speak.", "The rules are posted on the walls, and people read them."]
+    },
+    heart: {
+      Selfish: ["Nothing is given for free.", "Each keeps what is theirs close.", "Doors stay shut to strangers."],
+      Selfless: ["People share what they have.", "A stranger is fed first and questioned after.", "Help is given without counting."]
+    },
+    people: ["The people of this land: {people}.", "Those who live here: {people}.", "This is the country of these people: {people}."],
+    // ---- what history left (0 to 8, in the order of the history table); {detail} is the detail the campaign gives
+    history: [
+      ["Long ago the {detail} struck this land. The marks still show.", "People here still count the years from the {detail}. The land has not healed."],
+      ["Something was found or built here for the first time. People are still proud of it.", "This is where something was done first. Nobody here lets you forget it."],
+      ["Something ran out here long ago: {detail}. People still feel the lack.", "Once there was plenty of one thing here: {detail}. It is gone now."],
+      ["Everyone here knows one old tale. Nobody can say if it is true.", "There is a tale every child here can tell. It may even be true."],
+      ["A new power has formed here. It is young and well organised.", "Not long ago a new power took shape here. People are still learning its name."],
+      ["A warning was given here once. Some believed it, and some did not.", "Long ago someone warned this land. People still argue about who listened."],
+      ["People here once rose against their rulers. Nobody has forgotten it.", "There was a rising here against those who ruled. It is still spoken of quietly."],
+      ["One great name rose or fell here. People still measure things by it.", "This land saw one name rise high and fall. People still tell it."],
+      ["There was a war here, against {detail}. The walls still carry the marks.", "This land fought a war against {detail}. Old soldiers still talk of it."]
     ],
-    open_tone: [
-      "What lies ahead is {atone}.",
-      "Call it {atone}; the campaign does.",
-      "On paper this is {atone}. Paper has been wrong before.",
-      "Expect {atone}, more or less."
+    history_other: ["Something happened here long ago. People still speak of it."],
+    // ---- where you start (0 to 5, in the order of the start table)
+    start: [
+      ["You have a roof, a meal and a seat by the wall.", "You sit in a warm room, with food in front of you."],
+      ["You stand at a landmark that everyone here knows.", "You sit by a fire, at a place people remember."],
+      ["You are a prisoner, waiting to hear your sentence.", "You sit in a cell, and nobody has told you why."],
+      ["You are a passenger, bound for a new start.", "You travel with strangers toward a place you have never seen."],
+      ["You are a newcomer in a house of learning.", "You are new here, in a hall where others come to be taught."],
+      ["You are a wanderer, with the road for a home.", "You travel alone and sleep where the day ends."]
     ],
-    open_land: [
-      "The land looks {looktone}; the buildings are {arch} in style. The weather is {weather}, and underfoot you have {soil}. As places go, this one is {order} and {heart}.",
-      "Look around: {arch} walls, a {looktone} air, {weather} skies, {soil} under your boots. By temper the place is {order} and {heart}.",
-      "The buildings are {arch}, the mood of the land is {looktone}, the weather {weather}. You walk on {soil}. The place itself runs {order} and {heart}.",
-      "{arch} roofs. {Weather} weather, to put it kindly. {Soil} underfoot. The whole of it feels {looktone}. Its temper: {order}, {heart}."
+    start_other: ["You arrive as a stranger."],
+    start_name: ["The place is called {start}; the name means \u201c{startmeaning}\u201d.", "This is {start}; its name means \u201c{startmeaning}\u201d.", "People call this place {start}, which means \u201c{startmeaning}\u201d."],
+    // ---- what kind of trouble to expect (0 to 3, in the order of the campaign tones)
+    tone: [
+      ["Expect questions, lies and people who say less than they know.", "This will be a matter of clues, and of who holds power."],
+      ["Expect long roads and places nobody has mapped.", "This will be a matter of distance, weather and finding the way."],
+      ["Expect hunger, teeth and long nights.", "This will be a matter of staying alive."],
+      ["Expect a bit of everything.", "This will be a long tale with many turns."]
     ],
-    open_history: [
-      "History left something here: {history}. People still step around it.",
-      "What history left behind: {history}. Nobody has tidied it up.",
-      "Ask anyone what happened here and you get the same answer: {history}.",
-      "The past is not done with this place. Its mark: {history}."
+    // ---- the hook, told as something that happens (0 to 14, in the order of the hook table); "matter" is its name for the rest of the tale
+    hook: [
+      { matter: "the disaster", event: ["Then the ground shakes and the sky goes dark. A disaster has struck close by.", "Then a roar rolls over the land. Something terrible has happened nearby."] },
+      { matter: "the fighting", event: ["Then you hear shouting and steel. Fighting has broken out close by.", "Then armed people fill the road. A fight has begun, and it is spreading."] },
+      { matter: "the flight of the survivors", event: ["Then people come running down the road. They are fleeing something behind them.", "Then a crowd stumbles in, hurt and afraid. They have escaped from something."] },
+      { matter: "the accusation", event: ["Then someone points at you and names a crime. You are accused.", "Then guards stop you. Someone has accused you of a crime."] },
+      { matter: "the ambush", event: ["Then the trap closes. You are attacked from hiding.", "Then blows come from all sides. Someone was waiting for you."] },
+      { matter: "the order", event: ["Then an order reaches you, from a power you cannot refuse.", "Then you are summoned. A high power has a task for you."] },
+      { matter: "the task of the messenger", event: ["Then a messenger finds you, out of breath, with a task.", "Then a stranger asks for you by name and offers a task."] },
+      { matter: "the strange journey", event: ["Then the world turns over. You stand somewhere you did not walk to.", "Then light swallows you. When it fades, you are somewhere else."] },
+      { matter: "the theft", event: ["Then a quick hand takes something of yours and is gone, laughing.", "Then you find your pack open. A thief has robbed you and left a joke."] },
+      { matter: "the prize of the villain", event: ["Then word comes: the villain has taken the one thing the plan lacked.", "Then you hear it: the villain now holds the last piece."] },
+      { matter: "the success of the villain", event: ["Then word comes: the plan of the villain is done, and it worked.", "Then you hear it: the villain has won what the villain wanted."] },
+      { matter: "the new power of the villain", event: ["Then word comes: the villain now has soldiers and friends in high places.", "Then you hear it: the villain has gained power, and people obey."] },
+      { matter: "the crimes", event: ["Then you learn of crimes, each worse than the last.", "Then news comes of one crime after another, each bolder."] },
+      { matter: "the crimes", event: ["Then you learn of crimes, each exactly like the last.", "Then news comes of the same crime, done again and again."] },
+      { matter: "the crime", event: ["Then you come on the scene of a crime. Only one small clue was left.", "Then you find where a crime was done. Almost nothing was left behind."] }
     ],
-    open_start: [
-      "It starts at {start}, a name that means {startmeaning}. The kind of start, as the manual puts it: {startarea}.",
-      "You begin at {start} ({startlang}: {startmeaning}). As beginnings go: {startarea}.",
-      "The first page finds you at {start}, which is to say {startmeaning}. In the manual's words: {startarea}.",
-      "{start}. It means {startmeaning}, and it is where you are standing. The start, as written: {startarea}."
-    ],
-    open_hook: [
-      "Then the hook, {hookwho}: {hook}. That is how it begins.",
-      "And the hook, {hookwho}: {hook}. You could walk away. You do not.",
-      "What pulls you in, {hookwho}: {hook}. It always starts small.",
-      "The hook comes {hookwho}: {hook}. So much for a quiet day."
-    ],
-    // ---- a zone
-    arrival: [
-      "You come to {zone}, which means {meaning} in {lang}. The ground: {ground}. The mood: {mood}.",
-      "{zone}. The name is {lang} for {meaning}. What you get is this: {ground}. It feels {mood}.",
-      "The road gives you {zone} ({lang}: {meaning}). Under and around you: {ground}. The air of the place is {mood}.",
-      "Next, {zone}. In {lang} that is {meaning}. You see the ground first: {ground}. The mood is {mood}, for now."
-    ],
-    back: [
-      "You know this ground. It remembers you too: the clock stands at {ticks} of {max}.",
-      "You have been here before, and nothing here has forgotten. The clock: {ticks} of {max}.",
-      "Back where you have already been. The clock kept your place: {ticks} of {max}.",
-      "You have walked this before. The count still stands at {ticks} of {max}."
-    ],
-    tenant: [
-      "The signs: {signs}. {tenant} {hold} this ground.",
-      "Read the signs: {signs}. That means {ltenant}. Whoever is home has seen you first.",
-      "You notice the signs before the tenant: {signs}. The tenant: {ltenant}.",
-      "{tenant} {hold} the place. The signs said so: {signs}."
-    ],
-    rumour: [
-      "The rumour on the road: “{rumour}” Rumours here have a poor record.",
-      "“{rumour}” So the story goes. The story has been wrong before.",
-      "People will tell you this: “{rumour}” People will tell you anything.",
-      "You were told: “{rumour}” Keep it in mind. Do not bet on it."
-    ],
-    safe: [
-      "Somewhere here is a safe square: {safe}.",
-      "There is a place to breathe on this ground. The card says: {safe}.",
-      "A safe square exists: {safe}. Finding it is your business.",
-      "Safe ground here: {safe}. Which rules out the one you were looking at."
-    ],
-    // ---- the objective of an encounter
-    obj_Recovery: [
-      "Your errand here is recovery: something is in the wrong hands, and you are to change that.",
-      "Recovery. There is a thing here that should come back with you, and it is not lying around waiting.",
-      "You are here to get something back. It was taken; now you take it the other way.",
-      "The job: recover it. Whatever it is, somebody likes having it, which is the whole problem."
-    ],
-    obj_Protection: [
-      "Your errand here is protection: something on this ground must still be standing when you leave.",
-      "Protection. You are the wall today. Walls do not get to wander off.",
-      "You are here to keep something safe. It cannot do that alone, or you would be elsewhere.",
-      "The job: guard it. Nothing needs to be won, only not lost, which is harder than it sounds."
-    ],
-    obj_Investigation: [
-      "Your errand here is investigation: there is a truth on this ground and it is not volunteering.",
-      "Investigation. Somebody knows what happened here. You would like to be somebody.",
-      "You are here to find out. The answers exist; they are simply not where anyone left them.",
-      "The job: learn the truth of it. Start with what does not fit. Here, that is most of it."
-    ],
-    obj_Elimination: [
-      "Your errand here is elimination: a threat stands on this ground, and it should stop doing that.",
-      "Elimination. Something here has to end. It is unlikely to agree.",
-      "You are here to remove a danger. It was here first, and it thinks that matters.",
-      "The job: put an end to it. Clean, if you can. Done, if you cannot."
-    ],
-    obj_Escape: [
-      "Your errand here is escape: this ground would like to keep you, and you decline.",
-      "Escape. The plan has one step: be somewhere else. The ground has objections.",
-      "You are here by mistake, and the task is to stop being here. Everything else is detail.",
-      "The job: get out. Nothing to carry, nothing to prove, only the way through."
-    ],
-    obj_Negotiation: [
-      "Your errand here is negotiation: a blow struck here would cost more than it buys.",
-      "Negotiation. Somebody must agree to something. At the moment, nobody agrees to anything.",
-      "You are here to settle it with words. Violence is on the table; you would like it to stay there.",
-      "The job: come to terms. You want a yes. A sullen maybe would do."
-    ],
-    // ---- the pressure on an encounter
-    press_limited_time: [
-      "The pressure: limited time. Whatever you do, do it before it stops mattering.",
-      "And there is no time. There never is; today it is official.",
-      "Time is short. You can hear it leaving.",
-      "The catch is the hour: this cannot wait, and it knows it."
-    ],
-    press_environmental_hazards: [
-      "The pressure: the ground itself. It is not on your side, and it is not subtle about it.",
-      "And the place is dangerous in its own right, before anyone in it lifts a claw.",
-      "The land does half the work of your enemies here. Watch where you put your feet.",
-      "The catch is the ground: every step is a question, and some answers hurt."
-    ],
-    press_moral_dilemmas: [
-      "The pressure: a moral dilemma. The right way and the easy way have parted company.",
-      "And there is no clean choice here. Each way through costs someone something.",
-      "Whatever you do, you will have to live with it. That is the hard part.",
-      "The catch is your conscience: it came along, and it has opinions."
-    ],
-    press_political_consequences: [
-      "The pressure: political consequences. Somebody important will hear how this went.",
-      "And people with long memories are watching. How you do it will matter as much as whether.",
-      "Every move here will be told again later, to someone who was not here and will judge it anyway.",
-      "The catch is who hears of it: do this badly and you will be explaining it for a year."
-    ],
-    press_magical_instability: [
-      "The pressure: magical instability. The air hums in a way air should not.",
-      "And the magic here is not holding still. Things happen twice, or not quite at all.",
-      "Something unseen is fraying. You cannot mend it; you can only be quick.",
-      "The catch is the magic: it is loose, and it does not care what you meant."
-    ],
-    press_resource_depletion: [
-      "The pressure: you are running out. Of what? Check your pack; the answer is yes.",
-      "And supplies are thin. Every try costs something you will not get back today.",
-      "You have less than you came with, and you did not come with much.",
-      "The catch is your pack: it is lighter than the job."
-    ],
-    press_innocent_bystanders: [
-      "The pressure: bystanders. People who have nothing to do with this are standing right in it.",
-      "And you are not alone here. Others are close, and none of them asked for this.",
-      "There are people in the way. Not against you. Just there, which is worse.",
-      "The catch is the crowd: whatever you break, mind who is under it."
-    ],
-    press_escalating_reinforcements: [
-      "The pressure: reinforcements. The longer this takes, the more of them there are.",
-      "And more are coming. They were always coming; now you can hear them.",
-      "Every moment you spend here is spent by the other side too, and they spend it gathering.",
-      "The catch is the count: it only goes up, and not in your favour."
-    ],
-    ask: [
-      "Three ways past it: force, wits or words.",
-      "You can break it, outthink it or talk to it. Choose.",
-      "By force, by wits or by words. The ground waits to see which.",
-      "Force, wits, words. Pick one and mean it."
-    ],
-    // ---- a win, by each way
-    win_force: [
-      "You go straight through with your {score}. It is not elegant. It works.",
-      "Your {score} settles it. The ground gives before you do.",
-      "You push; it breaks. Simple problems, simple answers.",
-      "Force carries it. Something will need mending later. Not by you."
-    ],
-    win_wits: [
-      "You find the way through with your {score}. It was there all along; these things usually are.",
-      "Your {score} does the work. You see it, you take it, you are past.",
-      "You read the ground right. Nobody notices until you are on the far side.",
-      "It takes patience and your {score}, and then it is done."
-    ],
-    win_words: [
-      "You talk, and it lands. Your {score} carries it; the trouble steps aside.",
-      "The right words, in the right order. Your {score} is good for something after all.",
-      "You make your case. It is not a great case, but it is enough.",
-      "Whoever needed convincing is convinced. You did not expect that either."
-    ],
-    // ---- a clean win (by 10 or more), by each way
-    clean_force: [
-      "A clean win. One push and it is over.",
-      "Flawless. Whatever stood there is not standing now.",
-      "You hit it once, in the right place. That was all it needed.",
-      "Clean through. The ground has stopped arguing."
-    ],
-    clean_wits: [
-      "A clean win. Your {score} lays the whole place open; you pass as if you had the plans.",
-      "Flawless. You see every trap before it sees you.",
-      "You make it look easy. It was not, and nothing here will admit it.",
-      "Clean through. You even find time to look around."
-    ],
-    clean_words: [
-      "A clean win. By the end they are finishing your sentences, and agreeing with them.",
-      "Flawless. You could have asked for more. Next time, ask for more.",
-      "You speak; the trouble folds. Nobody here will remember being against you.",
-      "Clean through. It turns out everyone wanted this settled. They only needed to be told."
-    ],
-    // ---- a loss, by each way
-    loss_force: [
-      "You push. The ground pushes back, harder.",
-      "Your {score} was not enough. The ground has done this before.",
-      "It does not break. You nearly do.",
-      "Force fails you. It makes a great deal of noise doing so."
-    ],
-    loss_wits: [
-      "You look for the way through and find the way back instead. Your {score} was not enough this time.",
-      "You were sure of it. The ground was surer.",
-      "A wrong turn, then another. You are no closer, and now it knows you are here.",
-      "You miss what mattered. It did not miss you."
-    ],
-    loss_words: [
-      "You speak. It goes badly. Your {score} has had better days.",
-      "The words come out wrong, or right at the wrong moment. Nobody is moved.",
-      "You make your case. It is heard, weighed and thrown back.",
-      "Silence, then the wrong kind of answer."
-    ],
-    // ---- what follows
-    held: [
-      "That is settled. It shows you the next trouble at once, as these things do.",
-      "Done, and the answer hands you a new question.",
-      "One knot undone. There is another behind it.",
-      "You have it. What you have points further on."
-    ],
-    held_last: [
-      "And that was the last of them.",
-      "Nothing stands behind this one. The chain ends here.",
-      "The last knot, undone. There is no other behind it.",
-      "That was the resolution. All that is left is what it made of you."
-    ],
-    again: [
-      "The trouble is still here, wearing a new face. The road moves on another way.",
-      "That way is worn thin now. Come at it from somewhere else.",
-      "It costs you, and the trouble stands. Try it differently.",
-      "Not that way, then. There are others."
-    ],
-    lost: [
-      "Three tries, three doors shut. You leave without what you came for; the road goes on regardless.",
-      "It is not going to happen here. You carry the loss on to the next place.",
-      "You have run out of ways, though not of road. This one stays undone.",
-      "Enough. The ground keeps this one. You keep walking."
-    ],
+    hook_other: { matter: "the trouble", event: ["Then trouble finds you."] },
+    hook_close: ["From this moment, {matter} is your business.", "You decide to see {matter} through.", "You will follow {matter} to its end."],
+    // ---- the catalyst, as something that happens in a scene (0 to 9, in the order of the catalyst table)
     catalyst: [
-      "It was getting predictable. So, of course: {catalyst}.",
-      "You were settling into a habit. The world noticed: {catalyst}.",
-      "Twice the same way, and the tale changes its mind: {catalyst}.",
-      "Just when the pattern showed, this: {catalyst}."
+      ["Then you learn it: someone you trusted has sold you out.", "Then the truth comes out: a friend was working against you all along."],
+      ["Then help comes from the last side you expected.", "Then an old enemy offers to stand with you."],
+      ["Then you see it: the old prophecy never meant what everyone thought.", "Then someone reads the old prophecy again, and it means something else."],
+      ["Then the land itself breaks: nature strikes, and every plan is void.", "Then nature strikes without warning, and nothing is where it was."],
+      ["Then the air tears open, and for a moment there are two of everything.", "Then a hole opens in the world, and something looks through."],
+      ["Then strangers arrive in force. A new side has entered the affair.", "Then banners nobody knows come over the hill. Another side wants a share."],
+      ["Then a mask drops: someone here is not who they said.", "Then you learn a true name. Someone has been lying about who they are."],
+      ["Then you find out: what you were told was a lie.", "Then the facts you trusted fall apart. Someone fed you lies."],
+      ["Then the news runs through the land: a ruler has been killed.", "Then word arrives: someone in power has been murdered."],
+      ["Then you read what nobody was meant to read. It cannot be unread.", "Then you learn a thing that was forbidden to know."]
     ],
-    // ---- the hazard clock
-    loud: [
-      "A fight is loud. The clock takes a tick.",
-      "Everything nearby heard that begin. One tick.",
-      "Force has a price, paid at once: a tick on the clock.",
-      "Noise travels. The clock moves a tick."
+    catalyst_other: ["Then something happens that changes everything."],
+    // ---- a place (0 to 4, in the order of the table of who lives where). Where the table gives a list of examples, ONE is chosen
+    // for the zone by a named draw and described: what you see ("is"), and its short names for later ("noun", "at")
+    place: [
+      { kinds: [{ noun: "the field", at: "on the field", is: ["It is a wide flat field beyond the last {things}, with no cover at all.", "It is open ground, flat to the horizon; the {things} are far behind you.", "It is bare flat land, where anything standing can be seen from far."] }] },
+      { kinds: [
+        { noun: "the ledge", at: "on the ledge", is: ["It is a long ledge above a drop, wide enough for one.", "It is the rim of a cliff, with a narrow path along its edge."] },
+        { noun: "the tall grass", at: "in the tall grass", is: ["It is a stretch of grass taller than you, where nothing can be seen coming.", "It is thick grass, head high, that closes behind you as you walk."] },
+        { noun: "the rooftops", at: "on the rooftops", is: ["It is a run of rooftops above the {things}, joined by planks and short jumps.", "It is all roofs: tiles, gutters, and gaps between one roof and the next."] }] },
+      { kinds: [
+        { noun: "the doorway", at: "at the doorway", is: ["It is a single doorway in a long wall, the only way through.", "It is one heavy door, set in a wall too high to climb."] },
+        { noun: "the ford", at: "at the ford", is: ["It is a ford: the one place where the river can be crossed on foot.", "It is a shallow crossing in a fast river, marked by worn stones."] },
+        { noun: "the well", at: "at the well", is: ["It is an old well, the only water for a long way.", "It is a stone well in a bare yard, with one worn path leading to it."] },
+        { noun: "the stair", at: "on the stair", is: ["It is a narrow stair cut into a cliff, the only way up.", "It is one long stair between two levels, too narrow for two to pass."] }] },
+      { kinds: [{ noun: "the pit", at: "in the pit", is: ["It is a deep hollow under the {things}, with a single way in.", "It is a closed pit; the only way in is also the only way out.", "It is a deep hole in the ground, dark, with one narrow entrance."] }] },
+      { kinds: [{ noun: "the bone field", at: "on the bone field", is: ["It is a field of old bones, past the last {things}.", "It is ground where many fell and were left where they lay.", "It is an old killing ground, long quiet, with bones in the grass."] }] }
     ],
-    tick: [
-      "The clock takes a tick.",
-      "It costs you a tick of the clock.",
-      "One more tick against you.",
-      "The clock moves. It only moves one way without help."
-    ],
-    warn: [
-      "The clock reaches two. A warning anyone can feel: the place has noticed you.",
-      "Two ticks. Something in the ground changes its mind about you.",
-      "The second tick. The air goes tight, the way it does before weather.",
-      "Two on the clock. Call it a polite warning. The next one will not be polite."
-    ],
-    hazard: [
-      "The clock is full. The hazard comes, and the place moves one step worse. From here your dice come in pairs, and you keep the lower.",
-      "The last tick. What was waiting stops waiting. Every roll you make here is now the worse of two.",
-      "The clock runs out. The ground turns on you in earnest: two dice, keep the lower, until you are gone from here.",
-      "Full. The hazard is here. Roll twice and keep the worse; that is the price of staying."
-    ],
-    calm: [
-      "One wise act takes a tick off the clock.",
-      "The place settles a little. One tick comes off.",
-      "You leave it calmer than you found it: the clock drops a tick.",
-      "Done well enough to quiet the ground. One tick less."
-    ],
+    place_other: { kinds: [{ noun: "the place", at: "here", is: ["It is a place like no other you have seen."] }] },
+    arrive: ["You reach {zone}; the name means \u201c{meaning}\u201d.", "You come to {zone}; its name means \u201c{meaning}\u201d.", "The road ends at {zone}, which means \u201c{meaning}\u201d."],
+    // ---- when the road comes back to a place: what is different now (the last result there, the clock by its ticks 0 to full, the beast)
+    back: {
+      won: ["You are back in {zone}, where you won by {way}. This time you want something else.", "{zone} again. Last time you won here by {way}; today the task is new.", "You return to {zone}, the place of your win by {way}. A new task waits."],
+      lost: ["You are back in {zone}, where you failed before. This time you want something else.", "{zone} again. Last time you failed here; today the task is new.", "You return to {zone}, where the last task went undone. A new one waits."],
+      clock: [["It is as quiet as when you first came.", "Nothing has stirred since you left."], ["It is a little more restless than before.", "The place is uneasy now."], ["It is awake now, and it watches you.", "The whole place is alert this time."], ["It is close to breaking loose.", "One more mistake and it will turn on you."],
+        ["Its danger is still loose: you roll two dice here and keep the lower.", "The place has not calmed: each roll here is still the lower of two dice."]],
+      beaten: ["A new {beast} has taken the place of the one you beat.", "Another {beast} holds {noun} now."],
+      there: ["The {beast} is still here, and it remembers you.", "The same {beast} holds {noun}."]
+    },
+    // ---- the feel of a place (by the tone of the zone)
+    mood: {
+      Cartoonish: ["The colours are too bright here.", "Things stand at odd angles here, as if the place were joking.", "Everything here is a little too big and a little too round."],
+      Legendary: ["The place is larger and older than it needs to be.", "It is very quiet here, the way old places are quiet.", "Everything here is tall, old and still."],
+      Neutral: ["Nothing about the place is strange.", "It looks like any such place.", "The place is plain and still."]
+    },
+    // ---- who is here and what it is doing (by the beast that holds the place), with the signs it leaves
+    who: {
+      Charger: ["A herd grazes here, and one Charger guards it. The fences are broken and the soil is trodden hard.", "Grazing beasts cover the field, with a Charger among them. Something has smashed the fences flat.", "You see a herd, and the Charger that keeps it. The trampled ground shows where the Charger has run.", "The field belongs to a herd and its Charger. Broken rails lie where the Charger went through."],
+      Prowler: ["Prowlers hunt here, unseen. The birds have gone quiet, and a guard dog is missing.", "Something moves just out of sight: a Prowler, hunting. No bird sings here.", "A Prowler watches you from cover. A dog used to guard this spot; the dog is gone.", "The Prowlers own this ground. The silence of the birds says they are close."],
+      Ambusher: ["An Ambusher waits by {noun}. One clean path leads there, and nobody uses it.", "Something lies hidden near {noun}: an Ambusher. The easy path is swept clean and empty.", "An Ambusher has made {noun} a trap. No footprints mark the best path.", "The way to {noun} looks free. It is not: an Ambusher waits beside the one clean path."],
+      Juggernaut: ["A Juggernaut lives at the bottom. The walls are bent outward where it pushed through.", "Something huge sleeps below: a Juggernaut. The walls bulge where it has passed.", "The pit belongs to a Juggernaut. The stone is pushed out of shape along its path.", "A Juggernaut fills the deep end of the pit. Bent walls show how it moves."],
+      Scavenger: ["Scavengers pick over the bones. You see them long before anything else.", "A Scavenger lifts its head from the bones and watches you. Others feed behind it.", "The Scavengers are at work among the dead. They do not hide; they have no need.", "Scavengers own this ground. They are the first thing you see, and the last to leave."],
+      Herbivore: ["A herd grazes here, calm and watchful.", "Grazing beasts cover the ground, heads down."]
+    },
+    who_other: ["A {beast} holds this place.", "This ground belongs to a {beast}."],
+    // ---- what you want here, and why (by the objective); {matter} is the hook of the campaign, {at} the place
+    want: {
+      Recovery: ["What you need to deal with {matter} lies {at}. You came to take it.", "Something tied to {matter} is kept {at}. You mean to carry it off.", "A thing you need was left {at}. Without it, {matter} cannot be settled.", "The proof you need about {matter} is {at}. You came to fetch it."],
+      Protection: ["Something {at} must not be lost, or {matter} gets worse. You came to guard it.", "To deal with {matter}, this place must hold. You came to keep it safe.", "Someone {at} needs protecting until {matter} is over. That is your task here.", "What stands {at} must still stand tomorrow, because of {matter}. You are here to see to that."],
+      Investigation: ["The truth about {matter} is hidden {at}. You came to find it.", "Something {at} can explain {matter}. You came to look for it.", "There are tracks {at} that lead back to {matter}. You came to read them.", "Someone left an answer {at}. You need it to understand {matter}."],
+      Elimination: ["A danger born of {matter} sits {at}. You came to end it.", "The {beast} must go, or {matter} will never be settled. You came to see to it.", "Something {at} keeps {matter} alive. You came to destroy it.", "As long as the {beast} holds this ground, {matter} goes on. You came to stop that."],
+      Escape: ["Because of {matter}, you are trapped {at}. You must get out.", "{Matter} has closed this place around you. Your only aim is the way out.", "You should not be here, and {matter} is why. You must leave alive.", "The way back is cut. To go on with {matter}, you must first get out of here."],
+      Negotiation: ["Someone {at} can help you with {matter}. You came to win them over.", "Without a deal {at}, {matter} ends in blood. You came to make that deal.", "Those who live near here can settle {matter}. You came to ask for their help.", "You need a promise from those {at}. Without it, {matter} cannot end well."]
+    },
+    want_other: ["You have a task {at}, because of {matter}."],
+    // ---- what stands in the way (by the pressure)
+    block: {
+      "limited time": ["You have little time: the light is already going.", "It must be done before dark, and the sun is low.", "Time is short. By nightfall it will be too late.", "You cannot wait: every hour makes this harder."],
+      "environmental hazards": ["The ground itself is dangerous here: one wrong step can hurt you.", "The place is as dangerous as the {beast}: loose footing, bad air, falling stone.", "Every step here must be tested before you trust it.", "The land fights you here: nothing holds, nothing is firm."],
+      "moral dilemmas": ["The quick way would hurt someone who has done nothing wrong.", "Every way through costs someone something, and you must choose who pays.", "Doing this fast means doing harm. Doing it right takes longer.", "The easy way here is not the right way, and you know it."],
+      "political consequences": ["People of weight will hear how you did this.", "Whatever you do here will be told to those who rule.", "Powerful people are watching this place, and they will judge you.", "A mistake here will follow you: important people keep count."],
+      "magical instability": ["The magic here is loose: things flicker and move by themselves.", "Magic leaks from this place, and nothing stays as you left it.", "Something unseen keeps changing the rules here: distance, weight, sound.", "The air crackles. Any spark could set the loose magic off."],
+      "resource depletion": ["You are short of everything: food, light and rope.", "Your supplies are nearly gone, and nothing here can be bought.", "You have one torch left and little water.", "Every try uses up some of the little you carry."],
+      "innocent bystanders": ["People who have no part in this are standing close by.", "There are bystanders here, and any mistake could hurt them.", "Ordinary folk are caught in the middle of this. They did not ask for it.", "You are not alone here: families watch from nearby, too close for safety."],
+      "escalating reinforcements": ["Help is coming for the {beast}; you can hear it on the way.", "More beasts like the {beast} are gathering. The longer you take, the more there are.", "The {beast} does not stand alone for long: others are coming.", "Each moment you wait, more enemies arrive."]
+    },
+    block_other: ["Something makes this harder than it should be."],
+    ways: ["Three ways are open.", "You see three ways to do it.", "There are three ways through."],
+    // ---- the three ways, as acts in this scene (by objective, then by way). Written as orders: "You ..." and "You try to ..." are made from them
+    act: {
+      Recovery: {
+        force: ["Fight the {beast} and take what you came for", "Drive off the {beast} and seize what you came for"],
+        wits: ["Slip past the {beast} and take what you came for", "Wait until the {beast} turns away, then grab what you came for"],
+        words: ["Talk the locals into fetching what you came for", "Face the {beast} down and walk out with what you came for"]
+      },
+      Protection: {
+        force: ["Stand and fight the {beast} to hold this ground", "Meet the {beast} head on before it reaches what you guard"],
+        wits: ["Lay false tracks to lead the {beast} away", "Block the approach so that the {beast} cannot get through"],
+        words: ["Rally the locals to stand guard with you", "Shout the {beast} back from what you guard"]
+      },
+      Investigation: {
+        force: ["Fight the {beast} to clear the ground, then search it", "Beat the {beast} back and search at your ease"],
+        wits: ["Search the ground quietly while the {beast} is busy", "Study the tracks from cover until they make sense"],
+        words: ["Ask the locals what they saw here", "Get the people nearby to tell you what happened"]
+      },
+      Elimination: {
+        force: ["Fight the {beast} to the end", "Attack the {beast} and finish it"],
+        wits: ["Set a trap and let the ground finish the {beast}", "Lure the {beast} to where the ground will finish it"],
+        words: ["Face the {beast} down until it leaves for good", "Rouse the locals to drive the {beast} out"]
+      },
+      Escape: {
+        force: ["Fight your way out past the {beast}", "Break through the {beast} to the way out"],
+        wits: ["Find the way out that the {beast} does not watch", "Creep out while the {beast} looks elsewhere"],
+        words: ["Call to the people outside for a way out", "Bluff the {beast} and walk out as if you owned the place"]
+      },
+      Negotiation: {
+        force: ["Beat the {beast} first, so that your word carries weight", "Show your strength on the {beast} before you talk terms"],
+        wits: ["Learn what the other side wants before you speak", "Find the weak point in what the other side demands"],
+        words: ["Make your offer plainly and hold to it", "Talk until both sides can say yes"]
+      }
+    },
+    act_other: { force: ["Fight the {beast}"], wits: ["Find a clever way around the {beast}"], words: ["Talk your way through"] },
+    // ---- after a roll: what a win gives (by objective), what a clean win adds, how a loss looks (by way)
+    done: {
+      Recovery: ["It is in your hands now.", "You have what you came for.", "You walk away with it.", "It is yours, and you are already leaving."],
+      Protection: ["The place holds.", "What you guard is safe for now.", "Nothing gets through.", "The danger passes, and what you guard still stands."],
+      Investigation: ["Now you know what happened here.", "The answer is plain at last.", "You have the truth of it.", "What was hidden here is hidden no longer."],
+      Elimination: ["The danger is over.", "It will trouble no one again.", "That threat is ended.", "This ground is safe now."],
+      Escape: ["You are out.", "You are free of the place.", "The way is open, and you take it.", "You are outside, and alive."],
+      Negotiation: ["The agreement is made.", "They give their word.", "Both sides accept.", "You have the promise you came for."]
+    },
+    done_other: ["It is done."],
+    clean: {
+      force: ["It was over at the first blow.", "The {beast} never had a chance.", "Nothing here will try you again.", "It was quick and complete."],
+      wits: ["Nobody even knew you were there.", "You leave no trace.", "It could not have gone better.", "You even have time to look around."],
+      words: ["It works better than you hoped.", "Not one voice is raised against you.", "You could have asked for more.", "It is settled without a harsh word."]
+    },
+    fail: {
+      force: ["The ground does not give.", "You are thrown back.", "It holds against you.", "You gain nothing but bruises."],
+      wits: ["You are noticed too soon.", "A noise gives you away.", "You misjudge the ground and must pull back.", "It does not go as planned."],
+      words: ["Your words change nothing.", "Your voice does not carry.", "It makes no difference.", "Nothing gives way."]
+    },
+    again: ["The {beast} is still between you and your goal.", "Nothing is settled yet {at}.", "You pull back and think again."],
+    tries: ["One try remains here.", "Two tries remain here."],
+    lost: ["You have used every chance here. You leave {zone} with the task undone.", "It cannot be done today. You go on without it.", "Three tries have failed. You must leave {zone} as it is.", "You give this one up and move on."],
+    // ---- the thread: what the last encounter left, told at the start of the next ({prev} is the last place, {pbeast} its beast)
+    thread: {
+      force: ["In {prev} you beat the {pbeast} and got what you wanted, by force.", "{prev} is behind you: you won there by force, against the {pbeast}.", "You left {prev} as the winner of a hard fight, by force."],
+      wits: ["In {prev} you got what you wanted by wits, without a fight.", "{prev} is behind you: you won there by wits.", "You left {prev} unseen, having won by wits."],
+      words: ["In {prev} you got what you wanted by words alone.", "{prev} is behind you: you won there by words.", "You left {prev} with an agreement, won by words."],
+      lost: ["In {prev} you failed, and the task there stays undone.", "{prev} is behind you, and you failed there.", "You left {prev} with nothing: you failed there."],
+      fled: ["You ran from the {pbeast}.", "You had to flee the {pbeast}."],
+      hurt: ["You are still hurt from the fight there.", "Your wounds from {prev} ache."],
+      badly: ["You are badly hurt, and it slows you.", "You have lost more than half your strength."],
+      awake: ["Behind you, {prev} is fully awake now.", "You left {prev} stirred up and angry."]
+    },
+    // ---- the clock of a place, in plain words
+    clock: {
+      loud: ["The fight is loud, and {zone} hears it.", "The noise of the fight carries across {zone}.", "Everything in {zone} hears the fight begin."],
+      tick: ["{zone} grows more restless.", "Your failure stirs {zone} further.", "The place is more awake than before."],
+      warn: ["Now all of {zone} knows you are here. Be careful.", "{zone} is fully awake to you now. One more mistake will cost you.", "You feel it: the whole place has turned its attention to you.", "The warning is plain: {zone} will not stay quiet much longer."],
+      hazard: ["{zone} turns on you. From now on you roll two dice here and keep the lower.", "The danger of {zone} breaks loose. Here, you now roll twice and keep the worse.", "{zone} has had enough of you. Each roll here is now the lower of two dice."],
+      calm: ["Your clean work calms {zone} a little.", "{zone} settles: you were too neat to notice.", "The place grows quieter after that."]
+    },
     // ---- a fight
-    fight_start: [
-      "You square up to the {beast}. It has done this more often than you have.",
-      "The {beast} turns to face you. Now it is a fight.",
-      "No more talking, if there was any. The {beast} comes on.",
-      "You choose force. The {beast} seems content with that."
-    ],
-    hit: [
-      "Your blow lands for {dmg}.",
-      "You get through: {dmg} to the {beast}.",
-      "A solid hit. {dmg}.",
-      "It did not see that coming. {dmg}."
-    ],
-    miss: [
-      "Your blow goes wide.",
-      "The {beast} is not where you struck.",
-      "You hit air, with conviction.",
-      "No. It turns your blow aside."
-    ],
-    foe_hit: [
-      "The {beast} hits you for {dmg}.",
-      "It gets through: {dmg} to you.",
-      "You take {dmg}. It was not gentle about it.",
-      "{dmg}, straight to you. Noted."
-    ],
-    foe_miss: [
-      "The {beast} strikes and misses.",
-      "You are not there when it lands.",
-      "Its blow finds nothing.",
-      "It comes close. Close is free."
-    ],
-    guard: [
-      "You hold your ground and watch it come.",
-      "You guard. Let it tire itself.",
-      "Weapon up, feet set. You wait.",
-      "You give it as little to hit as you can."
-    ],
-    flee: [
-      "You run. It is always allowed.",
-      "You break off and go. Nobody will sing of it; you will be alive not to hear them.",
-      "Out. The {beast} lets you leave.",
-      "You leave the fight where it stands."
-    ],
-    foe_down: [
-      "The {beast} goes down and stays there.",
-      "That was its last. The {beast} is finished.",
-      "It falls. The ground is quiet for the first time today.",
-      "Done. The {beast} will trouble no one else."
-    ],
-    foe_yields: [
-      "Neither of you has fallen, but it has had the worse of it. The {beast} gives ground.",
-      "{rounds} rounds, and the {beast} has paid more for them than you. It backs away.",
-      "It breaks off first. That counts.",
-      "The {beast} decides you are not worth the rest of the day."
-    ],
-    you_yield: [
-      "Neither of you has fallen, but you have had the worse of it. You give ground.",
-      "{rounds} rounds, and it is still standing better than you are. You back away.",
-      "You break off first. It lets you.",
-      "You cannot win this today. You step back while you still can."
-    ],
-    down: [
-      "Your Hit Points are gone. You go down.",
-      "That was the last of you. The ground comes up to meet you.",
-      "Nothing left. You fall.",
-      "You are at nothing. It ends here."
-    ],
-    // ---- the eight endings
-    end_triumph: [
-      "Triumph. You came through {won} of {of} standing, and what stood against you is not standing now.",
-      "Triumph. Not a tidy one; the ground will need time. But it is yours.",
-      "Triumph. The hook that pulled you in, {hook}, is answered, and the answer was you.",
-      "Triumph. They will tell it bigger than it was. Let them."
-    ],
-    end_revelation: [
-      "Revelation. You know now what was under all of it, and knowing was the whole fight.",
-      "Revelation. The truth was there the entire time, waiting for someone to look properly.",
-      "Revelation. What began with {hook} ends with you understanding it. Few can say that.",
-      "Revelation. You did not beat it. You saw through it, which lasts longer."
-    ],
-    end_sacrifice: [
-      "Sacrifice. What you set out to hold is held, and it cost you nearly everything you walked in with.",
-      "Sacrifice. The work stands. You are in no state to admire it.",
-      "Sacrifice. You paid, in full, and the price bought what it was meant to.",
-      "Sacrifice. Somebody had to. It was you."
-    ],
-    end_defeat: [
-      "Defeat. The trouble was bigger than the day you had.",
-      "Defeat. It happens to better and to worse than you.",
-      "Defeat. What began with {hook} goes on without you in it.",
-      "Defeat. The ground wins this one. It has had practice."
-    ],
-    end_escape: [
-      "Escape. You did not win it. You got out, which is the next best thing and sometimes the same.",
-      "Escape. You leave with your skin and not much else.",
-      "Escape. Behind you it is still going on. Ahead of you there is road.",
-      "Escape. Living is also a result."
-    ],
-    end_transformation: [
-      "Transformation. A clock ran out along the way, and the place is not what it was. Neither are you.",
-      "Transformation. You finished it, but the ground changed under you on the way, and it changed you back.",
-      "Transformation. Nothing here will go back to how it was. You carry some of that out with you.",
-      "Transformation. You came to settle a trouble and became part of the story of the place."
-    ],
-    end_negotiation: [
-      "Negotiation. Nobody got everything. Everybody got enough, which is rarer.",
-      "Negotiation. It ends with words, and the words hold.",
-      "Negotiation. What began with {hook} ends in terms. Dull, lasting, and nobody had to fall.",
-      "Negotiation. You talked your way to the end of it. Your throat is the only casualty."
-    ],
-    end_uncertain_survival: [
-      "Uncertain survival. You are alive. Whether that counts as winning is still being decided.",
-      "Uncertain survival. Some of it held, some of it did not. Tomorrow will say which mattered.",
-      "Uncertain survival. You walk away. What you walk away from is not finished.",
-      "Uncertain survival. Not lost, not won. The tale is not sure of you yet."
-    ]
+    fight: {
+      start: ["You close with the {beast}. The fight begins.", "The {beast} turns to face you. There is no more hiding.", "You attack. The {beast} meets you."],
+      hit: ["Your blow lands. The {beast} loses {dmg} Hit Points.", "You hit the {beast} for {dmg}.", "You strike true: {dmg} to the {beast}."],
+      miss: ["Your blow misses the {beast}.", "The {beast} turns your blow aside.", "You strike, and the {beast} is not there."],
+      foe_hit: ["The {beast} hits you. You lose {dmg} Hit Points.", "The blow of the {beast} lands: {dmg} to you.", "The {beast} strikes you for {dmg}."],
+      foe_miss: ["The {beast} strikes and misses you.", "You avoid the blow of the {beast}.", "The {beast} attacks, and you are not there."],
+      guard: ["You hold your guard and watch the {beast}.", "You do not strike; you defend.", "You keep your guard up and wait."],
+      flee: ["You run from the {beast}. It lets you go.", "You break off the fight and get clear.", "You turn and run; the {beast} does not follow far."],
+      foe_down: ["The {beast} falls and does not rise.", "The {beast} is beaten.", "That was the last blow: the {beast} is down."],
+      foe_yields: ["After {rounds} rounds the {beast} is worse hurt than you. It backs away.", "The {beast} has had enough and gives ground.", "The {beast} breaks off first, bleeding more than you."],
+      you_yield: ["After {rounds} rounds you are worse hurt than the {beast}. You back away.", "You cannot win this fight today, and you give ground.", "You break off first; the {beast} has hurt you more."],
+      down: ["You have no Hit Points left. You fall.", "The last blow takes all you had. You go down.", "You fall, and you do not get up."],
+      round: ["Round {round} of {rounds}."]
+    },
+    // ---- the rumour (told once in a game, then shown false after the first roll in that place) and the safe corner (when you are hurt, or the place warns)
+    rumour: {
+      // what the rumour says of each tenant (0 to 4, in the order of the table of who lives where)
+      said: ["They say a herd and its Charger hold this place.", "They say Prowlers hold this place.", "They say an Ambusher holds this place.", "They say a Juggernaut holds this place.", "They say Scavengers hold this place."],
+      told: ["On the way here you heard a rumour: \u201c{rumour}\u201d", "A traveller warned you about {zone}: \u201c{rumour}\u201d", "People talk about {zone}. The talk goes: \u201c{rumour}\u201d"],
+      wrong: ["The rumour was wrong: the {beast} holds {zone}, and nothing else.", "So much for the rumour. It is the {beast} that holds {zone}.", "Now you know the rumour was false. Only the {beast} rules here."]
+    },
+    safe: {
+      hurt: ["You are hurt, so you look for a safe corner. There is one, well hidden.", "Hurt as you are, you note the one safe corner of {zone}.", "You find one safe corner in {zone}, away from the easy shelter."],
+      warn: ["If things get worse, there is one safe spot in {zone}. It is not where most would hide.", "You mark the one safe corner of {zone}, in case you need it.", "One spot in {zone} is safe. You keep it in mind."]
+    },
+    // ---- one saying for an encounter, about its scene: by the beast, by the objective or by the pressure
+    saying: {
+      beast: {
+        Charger: ["The herd is only as calm as its guard.", "Who guards many cannot chase one for long.", "The Charger runs straight. The clever foot steps aside."],
+        Prowler: ["Who hunts unseen forgets to look behind.", "The Prowler watches every road but the one behind it.", "Where the birds go quiet, walk softly."],
+        Ambusher: ["Who waits in hiding has not eaten yet.", "The patient hunter is still a hungry one.", "A clean path is a question. Answer it slowly."],
+        Juggernaut: ["The Juggernaut owns the pit. It does not own the dark.", "What cannot be moved can be walked around.", "The strongest wall still has one door."],
+        Scavenger: ["Who comes after the fight has never won one.", "Scavengers follow death. They do not lead it.", "Where bones lie, patience has already eaten."]
+      },
+      objective: {
+        Recovery: ["A thing taken is only a thing not yet taken back.", "To carry off, first arrive.", "What is kept {at} waits for a steady hand."],
+        Protection: ["A guard wins by still being there at dawn.", "To hold a place, first stop leaving it.", "The wall does not chase; it stands."],
+        Investigation: ["The ground tells the truth to those who read slowly.", "A track is a sentence. Read it to the end.", "The answer is patient. Be more so."],
+        Elimination: ["End a danger once, or meet it twice.", "A threat left half done comes back whole.", "Strike to finish, or do not strike."],
+        Escape: ["The way out is the way in, walked backwards.", "Leave first. Be proud later.", "Who gets out alive may come back wiser."],
+        Negotiation: ["A word given costs less than a blow, and lasts longer.", "Two who talk are not yet two who fight.", "Offer first what you can afford to lose."]
+      },
+      pressure: {
+        "limited time": ["A short day teaches quick hands.", "The sun does not wait for the careful."],
+        "environmental hazards": ["Trust the ground only after it has held you.", "The land was here first, and it knows it."],
+        "moral dilemmas": ["The easy road is short, and ends badly.", "Choose who pays, or the choice is made for you."],
+        "political consequences": ["A deed done in a corner is told in a hall.", "The great have long ears."],
+        "magical instability": ["Loose magic obeys no one, least of all the hasty.", "Where the rules change, walk slowly."],
+        "resource depletion": ["An empty pack makes a short plan.", "Spend the last torch on the right door."],
+        "innocent bystanders": ["A blow has more than one landing place.", "Mind who stands behind the one you strike."],
+        "escalating reinforcements": ["One enemy today is three tomorrow.", "Finish before the friends of the {beast} arrive."]
+      }
+    },
+    // ---- the eight endings: the first word names the ending; then two moments of this game are recalled
+    end: {
+      triumph: ["Triumph. You met {matter} with force, and force was enough.", "Triumph. What stood against you is beaten, and {matter} is settled.", "Triumph. You fought your way through and won.", "Triumph. {Matter} ends here, by your hand."],
+      revelation: ["Revelation. You now understand {matter}, from start to end.", "Revelation. The truth behind {matter} is in your hands.", "Revelation. You saw through it all; nothing about {matter} is hidden now.", "Revelation. You won by knowing, not by striking."],
+      sacrifice: ["Sacrifice. {Matter} is settled, and it cost you nearly everything.", "Sacrifice. You paid for this with your own blood.", "Sacrifice. The task is done. You are in no state to enjoy it.", "Sacrifice. You gave more than you kept, and it was enough."],
+      defeat: ["Defeat. {Matter} goes on, and you could not stop it.", "Defeat. This time the trouble was stronger than you.", "Defeat. You tried, and it was not enough.", "Defeat. {Matter} has beaten you."],
+      escape: ["Escape. You did not settle {matter}, but you got away alive.", "Escape. You leave with your life and little else.", "Escape. {Matter} is still out there, and so are you.", "Escape. You ran, and running saved you."],
+      transformation: ["Transformation. You settled {matter}, but the land was changed for good on the way.", "Transformation. A place broke loose because of you, and nothing there is as it was.", "Transformation. You finished the task and changed the land in doing it.", "Transformation. {Matter} is over. So is the old shape of this country."],
+      negotiation: ["Negotiation. {Matter} ends in an agreement, and the agreement holds.", "Negotiation. You talked it through, and nobody had to fall.", "Negotiation. Words settled what blows could not.", "Negotiation. Each side gave something, and {matter} is closed."],
+      "uncertain survival": ["Uncertain survival. You are alive, but {matter} is only half settled.", "Uncertain survival. Some things held and some did not.", "Uncertain survival. You walk away, and the tale is not finished.", "Uncertain survival. You lived. Whether you won is not yet clear."]
+    },
+    recall: {
+      held: ["In {zone} you chose to {act}. It worked.", "Back in {zone}, you chose to {act}. It worked."],
+      lost: ["In {zone} you tried to {act}. It failed.", "Back in {zone}, you tried to {act}. It failed."],
+      fell: ["In {zone} you fell to the {beast}.", "It ended in {zone}, under the {beast}."]
+    },
+    tally: ["You held {won} of the {of} tasks.", "Of the {of} tasks, you held {won}."]
   };
   if (typeof module !== 'undefined') module.exports = T; else root.PLAYTEXT3MC = T;
 })(typeof window !== 'undefined' ? window : globalThis);

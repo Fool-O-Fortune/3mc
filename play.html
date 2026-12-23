@@ -32,9 +32,22 @@
  summary{cursor:pointer;color:#C9A227;padding:12px 0}
  .ways{display:grid;gap:10px;margin:14px 0}
  .way{min-height:64px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:12px 14px;font-size:1.05em}
+ .way .act{font-size:1em;font-weight:bold}
  .way span{font-size:.82em;opacity:.9}
- .status{position:sticky;top:0;z-index:2;background:#14110d;border-bottom:1px solid #3b3122;padding:8px 0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.95em}
- .status b{color:#C9A227;font-weight:normal}
+ .status{position:sticky;top:0;z-index:2;background:#14110d;border-bottom:1px solid #3b3122;padding:8px 0;display:flex;align-items:center;gap:8px;font-size:.95em}
+ .stat{flex:1;display:flex;flex-wrap:wrap;gap:2px 14px}
+ .stat b{color:#C9A227;font-weight:normal}
+ .switches{display:flex;flex-direction:column;gap:4px}
+ button.switch{min-height:34px;padding:3px 10px;font-size:.85em;white-space:nowrap}
+ button[aria-pressed=true].ghost{border-color:#C9A227}
+ .guide{color:#b9d3c0;border-left:3px solid #6f9a80;padding-left:10px}
+ .guide b{color:#8fbf9f;font-weight:normal;font-size:.8em;letter-spacing:.06em;text-transform:uppercase;margin-right:.5em}
+ .way .g{display:block;margin-top:4px;padding-top:4px;border-top:1px solid rgba(20,17,13,.35)}
+ .noguide .guide,.noguide .g{display:none!important}
+ .nonum .num{display:none!important}
+ .saying{margin:1em 0;padding-left:1.2em;color:#d9c98f}
+ .way .lab{font-size:.82em;opacity:.9}
+ .way .warn{font-size:.82em;font-weight:bold}
  #tale>*{scroll-margin-top:84px}
  .you{color:#C9A227;margin:1.2em 0 .2em}
  .ask{font-style:italic}
@@ -70,17 +83,21 @@
    <label><span>Third best</span><select id="cBest3"></select></label>
    <div class="ways"><button id="useQuick" type="button">Use this quick character</button></div>
    <h3>A character built at the table</h3>
-   <p class="small">The table keeps no character in the browser. To bring yours: at the table press “Download my character”, or on the sheet “Copy character data”, then give the file or the text here.</p>
+   <p class="small">A character that the table keeps in this browser is used without asking. To bring another: at the table press “Download my character”, or on the sheet “Copy character data”, then give the file or the text here.</p>
    <label><span>The file</span><input id="cFile" type="file" accept=".json,application/json"></label>
    <label><span>Or the text</span><textarea id="cPaste" spellcheck="false" aria-label="character data"></textarea></label>
-   <div class="ways"><button id="usePaste" type="button">Use this character</button><button id="useDefault" class="ghost" type="button">Use the plain default</button></div>
+   <div class="ways"><button id="usePaste" type="button">Use this character</button><button id="useTable" class="ghost" type="button" hidden>Use the character made at the table</button><button id="useDefault" class="ghost" type="button">Use the plain default</button></div>
   </details>
+  <h2>The Guide</h2>
+  <div class="row"><button id="gStart" class="ghost" type="button" aria-pressed="true">Guide: on</button><button id="nStart" class="ghost" type="button" aria-pressed="true">Numbers: on</button></div>
+  <p class="small">The Guide explains each rule the first time it shows, gives your exact chances under each way and says why a roll went the way it did. It never changes a roll. Numbers shows the lines of figures (the beast, the zone, the damage, the clock) between the sentences; the dice of a roll always show. Numbers follows the Guide until you switch it yourself. Both can be switched at any moment.</p>
   <div class="ways"><button id="new" type="button">New game</button><button id="cont" class="ghost" type="button" hidden>Continue</button></div>
  </section>
 
  <section id="game" hidden>
-  <div class="status" id="status" role="status"></div>
+  <div class="status"><div class="stat" id="status" role="status"></div><div class="switches"><button id="gTog" class="ghost switch" type="button" aria-pressed="true">Guide: on</button><button id="nTog" class="ghost switch" type="button" aria-pressed="true">Numbers: on</button></div></div>
   <div id="tale"></div>
+  <p class="guide" id="advice" hidden></p>
   <div class="ways three" id="ways"></div>
   <div class="ways" id="after" hidden><button id="again" type="button">Play this seed again</button><button id="fresh" class="ghost" type="button">A new seed</button></div>
   <p><button id="quit" class="ghost" type="button">Back to the start</button></p>
@@ -93,7 +110,7 @@
   <div class="ways"><button id="xCopy" class="ghost" type="button">Copy the game</button></div>
   <label><span>The tale so far, as plain text</span><textarea id="xTale" readonly spellcheck="false" aria-label="the tale as text"></textarea></label>
   <label><span>Paste an exported game here</span><textarea id="xIn" spellcheck="false" aria-label="game to import"></textarea></label>
-  <div class="ways"><button id="xImport" type="button">Import</button><button id="forget" class="ghost" type="button">Forget my game and my character in this browser</button></div>
+  <div class="ways"><button id="xImport" type="button">Import</button><button id="forget" class="ghost" type="button">Forget my game and my choices on this page</button></div>
  </details>
 
  <details id="simple">
@@ -101,6 +118,8 @@
   <ol id="simpList"></ol>
   <h3>How the ending is chosen: the first rule that fits</h3>
   <ol id="endList"></ol>
+  <h3>How the Guide works</h3>
+  <ol id="guideList"></ol>
  </details>
 
  <p class="small"><a href="index.html">Back to the table</a> · <a id="campLink" href="campaign.html">This campaign on paper</a></p>
@@ -113,13 +132,14 @@
 <script src="campaign_data.js"></script>
 <script src="roll.js"></script>
 <script src="play_text.js"></script>
+<script src="play_guide.js"></script>
 <script src="play.js"></script>
 <script>
 (function () {
   'use strict';
-  var P = window.PLAY3MC, KEY = 'play3mc.save.v1', KEYC = 'play3mc.character.v1';
+  var P = window.PLAY3MC, KEY = 'play3mc.save.v1', KEYC = 'play3mc.character.v1', KEYG = 'play3mc.guide.v1', KEYN = 'play3mc.numbers.v1', KEYT = '3mc.character.v1';
   var $ = function (id) { return document.getElementById(id); };
-  var st = null, shown = 0, charIn = null;
+  var st = null, shown = 0, charIn = null, charSource = 'none', tableThere = false, guideOn = true, numbersOn = true;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -129,13 +149,19 @@
   if (!P || !P.newGame) { note('The game could not load all its parts. Reload the page.'); return; }
 
   // ---- the character
-  function readChar() { var t = get(KEYC); if (!t) return null; try { return JSON.parse(t); } catch (e) { return null; } }
+  // the character chosen on this page comes first; else the one the table keeps in this browser; else the plain default
+  function pick() { var k = P.pickCharacter(get(KEYC), get(KEYT)); charIn = k.input; charSource = k.source; tableThere = k.table; }
   function who() {
-    var c = P.character(charIn);
-    var src = c.from === 'table' ? 'a character brought from the table, kept in this browser' : c.from === 'quick' ? 'your quick character, kept in this browser' : 'the plain default: no character of yours is kept in this browser';
-    $('who').innerHTML = 'You will play <b>' + esc(c.name) + '</b>, level ' + c.level + ' (' + src + ').<br><span class="small">' + esc(P.sheetLine(c)) + '</span>';
+    var c = P.character(charIn), how;
+    if (charSource === 'table') how = ', made at the table.';
+    else if (c.from === 'table') how = ', a character of the table that you gave to this page.';
+    else if (c.from === 'quick') how = ', your quick character.';
+    else how = charSource === 'page' ? ', the plain default, by your choice.' : ', the plain default: no character of yours was found in this browser.';
+    $('who').innerHTML = 'Using <b>' + esc(c.name) + '</b>, level ' + c.level + how + '<br><span class="small">' + esc(P.sheetLine(c)) + (charSource === 'table' ? ' To play another, open “Change the character”.' : '') + '</span>';
+    $('useTable').hidden = !(tableThere && charSource !== 'table');
   }
-  function useChar(input, say) { charIn = input; if (input) set(KEYC, JSON.stringify(input)); else del(KEYC); who(); note(say || ''); $('change').open = false; }
+  function useChar(input, say) { set(KEYC, JSON.stringify(input || { plain: true })); pick(); who(); note(say || ''); $('change').open = false; }
+  $('useTable').onclick = function () { del(KEYC); pick(); who(); note('The character made at the table is ready.'); $('change').open = false; };
   ['cBest1', 'cBest2', 'cBest3'].forEach(function (id, i) {
     $(id).innerHTML = P.SCORES.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('');
     $(id).value = ['Strength', 'Awareness', 'Charisma'][i];
@@ -156,6 +182,23 @@
     var r = new FileReader(); r.onload = function () { $('cPaste').value = String(r.result); takeText(String(r.result)); }; r.onerror = function () { note('That file could not be read.'); }; r.readAsText(f);
   };
 
+  // ---- the Guide: one switch, kept in this browser and in the game; it never changes a roll
+  function showSwitches() {
+    var on = st && !$('game').hidden ? !!st.guide : guideOn;
+    [$('gStart'), $('gTog')].forEach(function (b) { b.textContent = 'Guide: ' + (on ? 'on' : 'off'); b.setAttribute('aria-pressed', String(on)); });
+    [$('nStart'), $('nTog')].forEach(function (b) { b.textContent = 'Numbers: ' + (numbersOn ? 'on' : 'off'); b.setAttribute('aria-pressed', String(numbersOn)); });
+    $('game').className = (on ? '' : 'noguide') + (numbersOn ? '' : ' nonum');
+  }
+  function setGuide(on) {                         // the numbers follow the Guide, until Numbers is switched by hand
+    guideOn = !!on; set(KEYG, guideOn ? '1' : '0');
+    if (get(KEYN) === null) numbersOn = guideOn;
+    if (st) { P.setGuide(st, guideOn); keep(); if (!$('game').hidden) { buttons(); port(); } }
+    showSwitches();
+  }
+  function setNumbers(on) { numbersOn = !!on; set(KEYN, numbersOn ? '1' : '0'); if (st && !$('game').hidden) port(); showSwitches(); }
+  $('gStart').onclick = $('gTog').onclick = function () { setGuide(!guideOn); };
+  $('nStart').onclick = $('nTog').onclick = function () { setNumbers(!numbersOn); };
+
   // ---- the tale on the page
   function side(s, won) {
     return '<div class="side' + (won ? ' won' : '') + '"><small>' + esc(s.name) + ' · ' + esc(s.what) + '</small><div>' +
@@ -172,8 +215,10 @@
       return el;
     }
     if (e.k === 'end') { el = document.createElement('div'); el.className = 'card end'; el.textContent = e.t; return el; }
+    if (e.k === 'guide') { el = document.createElement('p'); el.className = 'guide'; el.innerHTML = '<b>Guide</b>' + esc(e.t); return el; }
+    if (e.k === 'saying') { el = document.createElement('p'); el.className = 'saying'; el.innerHTML = '<em>' + esc(e.t) + '</em>'; return el; }
     el = document.createElement('p'); el.textContent = (e.k === 'you' ? '\u25b8 ' : '') + e.t;
-    el.className = e.k === 'fact' ? 'small' : e.k === 'you' ? 'you' : e.k === 'ask' ? 'ask' : '';
+    el.className = e.k === 'num' || e.k === 'fact' ? 'small num' : e.k === 'you' ? 'you' : e.k === 'ask' ? 'ask' : '';
     return el;
   }
   function status() {
@@ -186,18 +231,20 @@
     var box = $('ways'); box.innerHTML = '';
     P.ways(st).forEach(function (x) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'way'; b.setAttribute('data-id', x.id);
-      b.innerHTML = '<b>' + esc(x.label) + '</b><span>' + esc(x.detail) + '</span>';
+      b.innerHTML = (x.act ? '<span class="act">' + esc(x.act) + '</span><span class="lab">' + esc(x.label) + '</span>' : '<b>' + esc(x.label) + '</b>') + (x.warn ? '<span class="warn">' + esc(x.warn) + '</span>' : '') +
+        '<span class="num">' + esc(x.detail) + '</span>' + (x.guide ? '<span class="g">' + esc(x.guide) + '</span>' : '');
       b.onclick = function () { go(x.id); };
       box.appendChild(b);
     });
     $('after').hidden = !P.done(st);
+    var ad = P.advice(st); $('advice').hidden = !ad; $('advice').innerHTML = ad ? '<b>Guide</b>' + esc(ad) : '';
   }
-  function port() { if (!st) { $('xOut').value = ''; $('xTale').value = ''; return; } $('xOut').value = P.exportGame(st); $('xTale').value = P.tell(st).join('\n\n'); }
+  function port() { if (!st) { $('xOut').value = ''; $('xTale').value = ''; return; } $('xOut').value = P.exportGame(st); $('xTale').value = P.tell(st, { numbers: numbersOn }).join('\n\n'); }
   function render(all) {
     var tale = $('tale'), first = null, el;
     if (all) { tale.innerHTML = ''; shown = 0; }
     for (; shown < st.log.length; shown++) { el = entry(st.log[shown]); tale.appendChild(el); if (!first) first = el; }
-    status(); buttons(); port();
+    status(); buttons(); port(); showSwitches();
     $('campLink').href = 'campaign.html?seed=' + encodeURIComponent(st.seed);
     try { if (all) (tale.lastElementChild || tale).scrollIntoView({ block: 'center' }); else if (first) first.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
   }
@@ -210,7 +257,7 @@
   function view(game) { $('start').hidden = game; $('game').hidden = !game; }
   function begin(seed) {
     note('');
-    try { st = P.newGame(seed, charIn); } catch (e) { note('The game could not start (' + e.message + ').'); return; }
+    try { st = P.newGame(seed, charIn, null, { guide: guideOn }); } catch (e) { note('The game could not start (' + e.message + ').'); return; }
     keep(); view(true); render(true);
     try { window.scrollTo(0, 0); history.replaceState(null, '', '?seed=' + encodeURIComponent(st.seed)); } catch (e) {}
   }
@@ -219,11 +266,13 @@
     var s = saved(), b = $('cont');
     b.hidden = !s;
     if (s) { var x = P.status(s); b.textContent = (P.done(s) ? 'See the last game' : 'Continue') + ': seed ' + s.seed.slice(0, 24) + ', encounter ' + x.encounter + ' of ' + x.of; }
-    who(); view(false);
+    pick(); who(); view(false); showSwitches();
   }
+  // a game that comes back takes the switch of this page
+  function takeGame(g) { st = g; P.setGuide(st, guideOn); }
   $('new').onclick = function () { var v = $('seed').value || fresh(); $('seed').value = v; begin(v); };
   $('another').onclick = function () { $('seed').value = fresh(); };
-  $('cont').onclick = function () { var s = saved(); if (!s) { note('No saved game was found.'); startScreen(); return; } st = s; note(''); view(true); render(true); };
+  $('cont').onclick = function () { var s = saved(); if (!s) { note('No saved game was found.'); startScreen(); return; } takeGame(s); note(''); view(true); render(true); };
   $('again').onclick = function () { begin(st.seed); };
   $('fresh').onclick = function () { var v = fresh(); $('seed').value = v; begin(v); };
   $('quit').onclick = function () { startScreen(); try { window.scrollTo(0, 0); } catch (e) {} };
@@ -235,15 +284,20 @@
   };
   $('xImport').onclick = function () {
     var g; try { g = P.replay($('xIn').value); } catch (e) { note('That text is not an exported game (' + e.message + ').'); return; }
-    st = g; note('The game is back, die for die.'); keep(); view(true); render(true);
+    takeGame(g); note('The game is back, die for die.'); keep(); view(true); render(true);
   };
-  $('forget').onclick = function () { del(KEY); del(KEYC); st = null; charIn = null; port(); $('tale').innerHTML = ''; shown = 0; note('Forgotten: this browser keeps no game and no character now.'); startScreen(); };
+  $('forget').onclick = function () {
+    del(KEY); del(KEYC); del(KEYG); del(KEYN); st = null; guideOn = true; numbersOn = true; port(); $('tale').innerHTML = ''; shown = 0; startScreen();
+    note('Forgotten: this page keeps no game and no choice now.' + (tableThere ? ' The character kept by the table stays with the table.' : ''));
+  };
   $('simpList').innerHTML = P.SIMPLIFIES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
   $('endList').innerHTML = P.ENDING_RULES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  $('guideList').innerHTML = P.GUIDE_RULES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
 
   // ---- arrival: the seed of the address fills the box; a saved game waits under Continue
   var q = null; try { q = new URLSearchParams(location.search).get('seed'); } catch (e) {}
-  charIn = readChar();
+  guideOn = get(KEYG) !== '0';                      // on at a first visit, then as it was left
+  numbersOn = get(KEYN) === null ? guideOn : get(KEYN) === '1';   // the numbers follow the Guide until switched by hand
   $('seed').value = q !== null && q !== '' ? q : fresh();
   startScreen();
 })();

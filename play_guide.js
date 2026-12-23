@@ -1,0 +1,132 @@
+/* 3MC - play solo: the lines of the Guide (DRAFT). The Guide can be switched on and off.
+   It explains a rule the first time it shows, counts your exact chances and says why a roll went the way it did.
+   It never changes a roll or the game. At least three ways to say each thing, chosen by a NAMED draw from the seed. */
+(function (root) {
+  const G = {
+    // ---- a rule, the first time it shows (once a game each)
+    first_ways: [
+      "Three ways past every obstacle. Each one rolls your d20 plus one score against the d20 of the ground plus its ceiling. The higher total wins, and a tie goes to the ground.",
+      "How it works: pick a way, and your d20 plus that score meets the d20 of the ground plus its ceiling. You have to beat it, not match it.",
+      "Every obstacle offers force, wits and words. Whichever you pick, it is your die and your score against the die of the ground and its ceiling. Ties go to the ground."
+    ],
+    first_clock: [
+      "That was the clock. Each zone has one, with {max} ticks. A loss adds a tick, and so does choosing force. Full, it turns every roll of yours here into the worse of two.",
+      "The clock of this zone just moved. Losses and fights fill it; a clean win by wits or by words takes a tick off. Try not to let it fill.",
+      "Meet the clock: {max} ticks to a zone. It fills when you lose or fight. At two it warns you. Full, the hazard comes."
+    ],
+    first_clean: [
+      "A clean win is a win by {open} or more. By wits or by words it takes a tick off the clock. By force it never does.",
+      "Winning by {open} or more is called clean. It is the only thing that turns the clock back, and only by wits or by words.",
+      "That margin, {open} or more, makes it a clean win. Clean wins by wits or by words calm the clock by one tick."
+    ],
+    first_hazard: [
+      "The clock is full, so the hazard is out. Until you leave this zone you roll two dice and keep the lower. Finish here quickly.",
+      "Hazard: every roll of yours in this zone is now two dice, the lower kept. Your chances just dropped; the numbers under the buttons show by how much.",
+      "With the clock full, each of your rolls here takes the lower of two dice. It lasts as long as you stay."
+    ],
+    first_fight: [
+      "A fight goes by rounds, {rounds} at most. Attack: your blow, then its blow. Guard: no blow from you, and its blow takes the lower of two dice. Flee always works, for one tick.",
+      "In a fight you choose each round: Attack, Guard or Flee. It ends when one side has no Hit Points, when you flee, or after {rounds} rounds, when the side that lost the larger share of its Hit Points gives ground.",
+      "Fights last {rounds} rounds at most. If nobody falls, the side that lost the larger share of its Hit Points backs off. At 0 Hit Points the game is over, so keep an eye on yours."
+    ],
+    first_nat1: [
+      "A natural 1: the die shows 1, and whoever acts fails, whatever the numbers add up to.",
+      "That was a natural 1. For the side that acts it always fails. No score saves it.",
+      "Natural 1. The rule is short: the one who acts fails."
+    ],
+    first_nat20: [
+      "A natural 20: the die shows 20, and it wins unless the other side also shows 20.",
+      "That was a natural 20. It beats any total, unless a natural 20 answers it.",
+      "Natural 20. It wins on the spot, unless the answer is a natural 20 too."
+    ],
+    first_again: [
+      "Using the same way twice in one encounter costs 5. A third time costs 5 and takes the lower of two dice. The other ways are fresh.",
+      "A way you already used here rolls at 5 less. Another way does not carry that.",
+      "The same way again means 5 less on the roll; a third use adds a disadvantage die. That is the game nudging you elsewhere."
+    ],
+    // ---- why a roll of yours went the way it did
+    why_need: [
+      "You needed {need} or more on the die, and rolled {die}.",
+      "The die had to show {need} or better. It showed {die}.",
+      "Your target on the die was {need} or more. You got {die}."
+    ],
+    why_any: [
+      "Only a natural 1 could lose that one. You rolled {die}.",
+      "Anything but a 1 on the die was enough. You rolled {die}.",
+      "Your numbers had it won before the die landed, bar a natural 1. The die: {die}."
+    ],
+    why_only20: [
+      "Against that roll, only a natural 20 would have done it. You rolled {die}.",
+      "The numbers were out of reach this time: you needed a natural 20, and rolled {die}.",
+      "Nothing short of a natural 20 beats that total. The die: {die}."
+    ],
+    why_foe20: [
+      "The other side rolled a natural 20. Nothing gets past that.",
+      "A natural 20 answered you. No die of yours wins against it.",
+      "That was a natural 20 against you. It holds against anything."
+    ],
+    // ---- why a blow at you landed or not
+    hold_need: [
+      "To hold, you needed {need} or more on the die, and rolled {die}.",
+      "Your die had to show {need} or better to stop that. It showed {die}.",
+      "Stopping that blow took {need} or more. You got {die}."
+    ],
+    hold_any: [
+      "It rolled a natural 1. Its blow fails whatever you roll.",
+      "A natural 1 for the {beast}: nothing to stop.",
+      "The die of the {beast} showed 1. That blow was never going to land."
+    ],
+    hold_easy: [
+      "Any die of yours would stop that one. You rolled {die}.",
+      "Its total was too low to reach you, whatever your die. You rolled {die}.",
+      "That blow could not land on these numbers. Your die: {die}."
+    ],
+    hold_only20: [
+      "Only a natural 20 of yours would have stopped that. You rolled {die}.",
+      "That blow needed a natural 20 to answer. The die gave you {die}.",
+      "Out of reach: nothing under a natural 20 holds against that. You rolled {die}."
+    ],
+    // ---- one line of advice
+    adv_best: [
+      "By {way} is your best chance here: {pct}.",
+      "The numbers favour {way}: {pct} to win.",
+      "If you ask the dice: {way}, at {pct}."
+    ],
+    adv_tie: [
+      "By wits and by words stand equal here, at {pct}. Take your pick.",
+      "Wits or words: the same chance, {pct}. Choose the one you like telling.",
+      "No difference between wits and words here: {pct} each."
+    ],
+    adv_used: [
+      "You already used that way here, so it rolls at 5 less. The chance shown counts it.",
+      "That way was used before in this encounter: 5 less, already counted in the chance.",
+      "It is a second use here, at 5 less. The number shown knows."
+    ],
+    adv_force_deadly: [
+      "Not force: the hardest blow of the {beast} is {maxdmg}, and you have {hp} Hit Points.",
+      "Leave force alone here. One good blow of the {beast} ({maxdmg}) is all the Hit Points you have ({hp}).",
+      "Force could end the game: the {beast} can strike for {maxdmg}, you hold {hp} Hit Points."
+    ],
+    adv_force_tick: [
+      "Mind that force adds a tick, and the clock is already at {ticks} of {max}.",
+      "Force costs a tick at once, with the clock at {ticks} of {max}.",
+      "The clock stands at {ticks} of {max}, and a fight would push it one further."
+    ],
+    adv_fight_flee: [
+      "Flee. The hardest blow of the {beast} ({maxdmg}) would take the {hp} Hit Points you have left. One tick is cheaper than the game.",
+      "Time to go: it can strike for {maxdmg} and you hold {hp} Hit Points. Fleeing costs a tick; staying could cost everything.",
+      "Get out. Another good blow ({maxdmg}) ends it, and you have {hp} Hit Points. Flee always works."
+    ],
+    adv_fight_guard: [
+      "Last round, and you are ahead. Guard: its blow takes the lower of two dice, and you keep your lead.",
+      "You have hurt it more than it hurt you, and this is the last round. Guard and let the count stand.",
+      "Ahead with one round to go. Guard: a blow of yours adds little now, a blow of its own could turn it."
+    ],
+    adv_fight_attack: [
+      "Attack. Your blow lands {hit}; its blow lands {foe}.",
+      "Keep hitting: {hit} for your blow, {foe} for its own.",
+      "Nothing says stop yet. Attack: your blow {hit}, its blow {foe}."
+    ]
+  };
+  if (typeof module !== 'undefined') module.exports = G; else root.PLAYGUIDE3MC = G;
+})(typeof window !== 'undefined' ? window : globalThis);
