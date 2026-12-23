@@ -81,6 +81,7 @@ function put(el,val,size){if(!el||val===''||val==null)return;const v=document.cr
 function lineAfter(span){let n=span.nextElementSibling;while(n&&!(n.tagName==='DIV'&&n.style.borderBottom))n=n.nextElementSibling;return n;}
 function draw(){
  clear();const c=mode==="sample"?SAMPLE:mode==="mine"?window.MYCHAR:EMPTY;const warn=[];
+ {const cs=lab(PAGES[0],"Ceiling");if(cs){const bx=cs.parentElement,hd=bx.parentElement,show=!c;bx.style.display=show?"flex":"none";hd.style.gridTemplateColumns=show?"150px 1fr 150px":"150px 1fr";}}
  if(c){
   const p1=PAGES[0],p2=PAGES[1];
   for(const [t,v] of [["Name",c.name],["People",c.people],["Class label",c.classLabel],["Level",c.level],["Points spent",c.pointsSpent]]){const s=lab(p1,t);if(s)put(s.parentElement,v);}
@@ -103,7 +104,7 @@ function draw(){
   let absNote="";
   if(c.armour&&c.armour.absorb){const ab=lab(p1,"Absorb","14px");const row=ab&&ab.parentElement.nextElementSibling;
    if(row){const z=c.armour.absorb,ce=CEIL[c.level];[["Head","head"],["Body","body"],["Arm","arm"],["Leg","leg"]].forEach(([t,k])=>{const s=spans(row).find(e=>e.textContent.trim()===t);if(s)put(s.nextElementSibling,Math.min(z[k],ce),"17px");});
-    absNote="Absorb boxes: "+(c.armour.armour||"None")+" armour"+(c.armour.shield?" + "+c.armour.shield+" shield":"")+", held to your ceiling of "+ce+". Not counted: a weapon Proficiency (his question) and the main Aspect (only through a balanced perk, ruled 19:11). Strength never adds (ruled 18:41).";}}
+    absNote="Absorb boxes: "+(c.armour.armour||"None")+" armour"+(c.armour.shield?" + "+c.armour.shield+" shield":"")+", held to your ceiling of "+ce+". Not counted: a weapon Proficiency (an open question) and the main Aspect (only through a balanced perk). Strength never adds.";}}
   document.getElementById('absnote').textContent=absNote;
  }else document.getElementById('absnote').textContent="";
  document.getElementById('warn').textContent=warn.length?"Breaks a rule: "+warn.join("; "):"";
