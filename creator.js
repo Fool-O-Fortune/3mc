@@ -115,7 +115,7 @@ function abilities() {
   { const g = E.armourInfo(c); const bits = [];
     if (g.agility) bits.push(g.agility + ' on every Agility roll (Evade, stealth, a Strong weapon’s attack)');
     if (g.stealthDisadvantage) bits.push('loud armour: a sneak rolls with disadvantage');
-    if (g.material) bits.push('better material +' + g.material + ' on every zone at your level (lean)');
+    if (g.material) bits.push('better material +' + g.material + ' on every zone at your level (in force until ruled)');
     if (bits.length) h += '<p class="cr-small">' + esc(bits.join(' · ')) + '</p>'; }
   return h;
 }
@@ -129,7 +129,7 @@ function armourBox() {
   const g = E.armourInfo(c), z = g.absorb;
   return '<h3>Absorb from armour and shield</h3><div class="cr-nums">' + [['Head', z.head], ['Body', z.body], ['Arm', z.arm], ['Leg', z.leg]].map(x => '<div><small>' + x[0] + '</small><b>' + x[1] + (x[1] > g.ceiling ? ' → ' + g.ceiling : '') + '</b><small>' + (x[1] > g.ceiling ? 'held to the ceiling' : 'armour + shield') + '</small></div>').join('') +
     (g.evade ? '<div><small>Evade</small><b>+' + g.evade + '</b><small>small shield</small></div>' : '') + '</div>' +
-    '<p class="cr-small">Counted here: armour pieces, better material (lean) and a shield. Not yet counted: a weapon Proficiency and the main Aspect (his questions 2 and 3 in the Protection tab). Strength does not add to Absorb (ruled 18:41). Deflect and your weapon’s attack still go on the sheet by hand.</p>';
+    '<p class="cr-small">Counted here: armour pieces, better material (in force until ruled) and a shield. Not yet counted: a weapon Proficiency and the main Aspect (open questions 2 and 3 in the Protection tab). Strength does not add to Absorb (ruled). Deflect and your weapon’s attack still go on the sheet by hand.</p>';
 }
 function finish() {
   const v = E.validate(c);

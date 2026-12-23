@@ -1,7 +1,7 @@
 /* 3MC: Æviternus Edition - creator engine (S3). Plain JavaScript, no server, no sign-in.
    Every number comes from RULES (rules.js / rules.json). A later ruling = one data edit.
    v2 (build 2026-12-22 1902): armour and shields from core v3 (Protection tab rev 15).
-   v4 (build 2026-12-23 0802): classes from THE MANUAL tab 2.3 rev 70 after the redraw (89 classes: 25 bases, 23 advanced, 41 apex;
+   v4 (build 2026-12-23 0802): classes from THE MANUAL tab 2.3 rev 70 after the redraw (97 classes (manual tab 2.3 rev 86): 25 bases, 27 advanced, 45 apex;
    69 roads, three ends for every road); a door may hold more than one "or" (any_of, any_of_2, ...).
    v3 (build 2026-12-23 0102): classes from THE MANUAL tab 2.3 rev 50 (classes data v4, 80 classes, 46 roads);
    a Req with "or" (any_of), an ability's own Req, and the capstone at 28 Ability Points spent are checked. */
@@ -141,9 +141,9 @@ function make(R) {
     return why.length ? no(why.join(' · ')) : yes();
   }
   function canGear(c, g) { const u = unmet(c, g.needs); return u.length ? no(u.join(' · ')) : yes(); }
-  // material step by level (LEAN IN FORCE: +0 at 1-9, +1 at 10-19, +2 at 20-29, +3 at 30); only on worn armour
+  // material step by level (in force until ruled: +0 at 1-9, +1 at 10-19, +2 at 20-29, +3 at 30); only on worn armour
   function material(lv) { const m = ARM.material_by_level || {}; return lv >= 30 ? (m['30'] || 0) : lv >= 20 ? (m['20-29'] || 0) : lv >= 10 ? (m['10-19'] || 0) : 0; }
-  // what armour and shield put on each zone's Absorb. Proficiency and the main Aspect are NOT counted: both wait on his questions.
+  // what armour and shield put on each zone's Absorb. Proficiency and the main Aspect are NOT counted: both wait on open questions.
   function armourInfo(c) {
     const a = ARMOURS.find(x => x.class === (c.armour || 'None')) || ARMOURS[0], s = SHIELDS.find(x => x.name === c.shield) || null;
     const mat = a.class === 'None' ? 0 : material(c.level), sh = s ? (s.gives.Absorb || 0) : 0, p = a.pieces;

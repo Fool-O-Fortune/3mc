@@ -1,7 +1,10 @@
 /* 3MC roll helper (S7): one roll-off, both dice shown, every limit applied. Plain JavaScript, no server.
    Numbers come from RULES3MC (core v3): ceiling by level, 33 cap, zones, answers that tire, "open" at a win by 10.
-   v2 (build 1902): two weapons (RULED 2026-12-22 18:41): one blow, one roll; the second blade hits if the same roll still wins at -5;
-   a natural 20 lands both unless answered by a natural 20; each weapon tires on its own, so two weapons = two clean Deflects a round. */
+   v2 (build 1902): two weapons (RULED 2026-12-22): one blow, one roll; the second blade hits if the same roll still wins at -5;
+   a natural 20 lands both unless answered by a natural 20; each weapon tires on its own, so two weapons = two clean Deflects a round.
+   v3 (build 1002, 2026-12-23): the Die Power ladder of the manual (tab 1.3, ten steps) is read from RULES3MC.core.die_power;
+   a die may be a pair of two different dice ("d6 + d8"): rollDice shows every die, stepDie moves a die along the ladder
+   (past either end it keeps the end die). Weapon dice are not changed. */
 (function (root) {
 'use strict';
 function makeRoll(R, rnd) {
@@ -65,7 +68,21 @@ function makeRoll(R, rnd) {
       answer: { dice: rd.dice, die: rd.die, num: D.num, capped: D.capped, cap: D.cap, step: stepD, adv: dNet, total: tD, tires },
       win, why, margin, open, second, defNo: ansNo, openText: open ? (win === 'attack' ? 'The defender is left open to a follow-up.' : 'The attacker is left open: the defender’s next attack against him has advantage.') : '' };
   }
-  return { rollOff, repeat, ceiling, ZONES, TIRES, deck };
+  // Die Power: the ladder of damage dice, read from the data (never typed here)
+  const LADDER = (C.die_power && C.die_power.ladder) || [];
+  const norm = s => String(s).replace(/\s+/g, '').replace(/\u2212/g, '-');
+  function dieStep(die) { const w = norm(die); const e = LADDER.find(x => x.options.some(o => norm(o) === w)); return e ? e.step : 0; }
+  function stepDie(die, n) { const at = dieStep(die); if (!at || !LADDER.length) return die; const to = Math.min(LADDER.length, Math.max(1, at + n)); return LADDER[to - 1].options[0]; }
+  function rollDice(expr) {
+    const dice = []; let total = 0;
+    for (const raw of norm(expr).replace(/-/g, '+-').split('+').filter(Boolean)) {
+      const sg = raw[0] === '-' ? -1 : 1, p = sg < 0 ? raw.slice(1) : raw;
+      if (p.includes('d')) { const [c, s] = p.split('d'); const k = c ? +c : 1; for (let i = 0; i < k; i++) { const v = 1 + Math.floor(rnd() * +s); dice.push(v); total += sg * v; } }
+      else total += sg * +p;
+    }
+    return { dice, total };
+  }
+  return { rollOff, repeat, ceiling, ZONES, TIRES, deck, LADDER, dieStep, stepDie, rollDice };
 }
 root.Roll3MC = { make: makeRoll };
 if (typeof module !== 'undefined') module.exports = { make: makeRoll };
