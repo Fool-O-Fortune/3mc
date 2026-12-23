@@ -1,7 +1,8 @@
 /* 3MC creator (S3): "A character in six steps", one step per screen. Needs RULES3MC + Engine3MC.
    Mounts into #creator. Calls window.onCharacterReady(sheetObject) when the player asks for the sheet.
    v3 (build 2026-12-23 0102): classes from THE MANUAL tab 2.3 rev 50; every class links to its place on classes.html.
-   v4 (build 2026-12-23 0802): same code, classes from tab 2.3 rev 70 (89 classes, three ends for every road). */
+   v4 (build 2026-12-23 0802): same code, classes from tab 2.3 rev 70 (89 classes, three ends for every road).
+   Also: a class that stands in no tree (no road leads to it) has no quick start, and its greyed chip gives its own door line. */
 (function () {
 'use strict';
 const E = Engine3MC.make(window.RULES3MC);
@@ -64,7 +65,10 @@ function presetPicker() {
     (st === 'advanced' ? ' · from about level 9' : st === 'apex' ? ' · its door is met in play' : '') + '</summary><div class="cr-chips">' +
     by[st].map(k => btn(k.name + ' <small>' + k.aspect + '</small>', { ok: true, why: k.needs_text }, () => usePreset(k.name))).join('') + '</div></details>').join('');
 }
+// a class that stands in no tree: no chain of classes leads to it, so there is no ready-made build; its own line says how it is entered
+const outsideTrees = k => !!k && k.step !== 'base' && !E.treeOf(k.name).length;
 function usePreset(name) {
+  if (outsideTrees(E.CLASS[name])) { note = 'No quick start for ' + name + '. ' + (E.CLASS[name].needs_text || ''); draw(); try { window.scrollTo(0, 0); } catch (e) {} return; }
   const p = E.preset(name, { name: c.name, player: c.player, people: c.people, background: c.background, level: c.level });
   if (!p) { note = 'No level up to 30 fits ' + name + ' by the rules.'; draw(); return; }
   snap(); c = p; note = name + ' filled at level ' + c.level + '. Everything stays editable.'; step = 3; draw();
@@ -80,7 +84,8 @@ function abilities() {
     h += '<details' + (cur || st === 'base' ? ' open' : '') + '><summary>' + st[0].toUpperCase() + st.slice(1) + (cur ? ': <b>' + esc(cur) + '</b>' + (E.labelEarned(c, cur) ? ' · label earned' : ' · label at 3 abilities') : '') + '</summary>';
     if (st === 'apex') h += '<div class="cr-chips">' + btn(c.apexDoor ? 'Door met (WM)' : 'Door not met yet (WM ticks it)', { ok: true }, () => act(() => c.apexDoor = !c.apexDoor), c.apexDoor ? 'cr-on' : '') + '</div>';
     h += '<div class="cr-chips">' + list.map(k => {
-      const r = cur === k.name ? { ok: true, why: 'chosen' } : E.canClass(c, k.name);
+      let r = cur === k.name ? { ok: true, why: 'chosen' } : E.canClass(c, k.name);
+      if (!r.ok && outsideTrees(k)) r = { ok: false, why: k.needs_text || r.why };
       return btn(esc(k.name), r, () => act(() => setClass(st, k.name)), cur === k.name ? 'cr-on' : '');
     }).join('') + '</div>';
     if (cur) { const k = E.CLASS[cur];
