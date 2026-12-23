@@ -1,7 +1,7 @@
 /* 3MC creator (S3): "A character in six steps", one step per screen. Needs RULES3MC + Engine3MC.
    Mounts into #creator. Calls window.onCharacterReady(sheetObject) when the player asks for the sheet.
-   v3 (build shift 2026-12-23 0102): classes from THE MANUAL tab 2.3 rev 50; every class links to its place on classes.html.
-   v4 (build shift 2026-12-23 0802): same code, classes from tab 2.3 rev 70 (89 classes, three ends for every road). */
+   v3 (build 2026-12-23 0102): classes from THE MANUAL tab 2.3 rev 50; every class links to its place on classes.html.
+   v4 (build 2026-12-23 0802): same code, classes from tab 2.3 rev 70 (89 classes, three ends for every road). */
 (function () {
 'use strict';
 const E = Engine3MC.make(window.RULES3MC);

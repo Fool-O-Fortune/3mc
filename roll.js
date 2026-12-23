@@ -1,6 +1,6 @@
 /* 3MC roll helper (S7): one roll-off, both dice shown, every limit applied. Plain JavaScript, no server.
    Numbers come from RULES3MC (core v3): ceiling by level, 33 cap, zones, answers that tire, "open" at a win by 10.
-   v2 (build shift 1902): two weapons (RULED 2026-12-22 18:41): one blow, one roll; the second blade hits if the same roll still wins at -5;
+   v2 (build 1902): two weapons (RULED 2026-12-22 18:41): one blow, one roll; the second blade hits if the same roll still wins at -5;
    a natural 20 lands both unless answered by a natural 20; each weapon tires on its own, so two weapons = two clean Deflects a round. */
 (function (root) {
 'use strict';

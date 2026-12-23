@@ -1,9 +1,9 @@
 /* 3MC: Æviternus Edition - creator engine (S3). Plain JavaScript, no server, no sign-in.
    Every number comes from RULES (rules.js / rules.json). A later ruling = one data edit.
-   v2 (build shift 2026-12-22 1902): armour and shields from core v3 (Protection tab rev 15).
-   v4 (build shift 2026-12-23 0802): classes from THE MANUAL tab 2.3 rev 70 after the redraw (89 classes: 25 bases, 23 advanced, 41 apex;
+   v2 (build 2026-12-22 1902): armour and shields from core v3 (Protection tab rev 15).
+   v4 (build 2026-12-23 0802): classes from THE MANUAL tab 2.3 rev 70 after the redraw (89 classes: 25 bases, 23 advanced, 41 apex;
    69 roads, three ends for every road); a door may hold more than one "or" (any_of, any_of_2, ...).
-   v3 (build shift 2026-12-23 0102): classes from THE MANUAL tab 2.3 rev 50 (classes data v4, 80 classes, 46 roads);
+   v3 (build 2026-12-23 0102): classes from THE MANUAL tab 2.3 rev 50 (classes data v4, 80 classes, 46 roads);
    a Req with "or" (any_of), an ability's own Req, and the capstone at 28 Ability Points spent are checked. */
 (function (root) {
 'use strict';
