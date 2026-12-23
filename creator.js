@@ -27,8 +27,7 @@ function stepper(label, val, rMinus, rPlus, onMinus, onPlus, sub) {
 function budgetLine() {
   const l = E.left(c), b = E.budgets(c.level), n = E.numbers(c);
   const cell = (t, v, of) => '<span class="' + (v < 0 ? 'cr-over' : v === 0 ? 'cr-zero' : '') + '">' + t + ' <b>' + v + '</b>/' + of + '</span>';
-  return '<div class="cr-budget" aria-live="polite">' + cell('Aspect', l.aspects, b.aspects) + cell('Scores', l.scores, b.scores) + cell('Ability Pts', l.ap, E.apBudget(c)) +
-    '<span>Ceiling <b>+' + n.ceiling + '</b></span></div>';
+  return '<div class="cr-budget" aria-live="polite">' + cell('Aspect', l.aspects, b.aspects) + cell('Scores', l.scores, b.scores) + cell('Ability Pts', l.ap, E.apBudget(c)) + '</div>';
 }
 function screen() {
   const b = E.budgets(c.level);
@@ -122,7 +121,7 @@ function abilities() {
 }
 function numbersScreen() {
   const n = E.numbers(c);
-  return '<div class="cr-nums">' + [['Ceiling', '+' + n.ceiling, 'the most you add to any d20'], ['HP', n.hp, '(10 + Stamina) × level'], ['Movement', n.movement + ' ft', '25 + 5 per Stamina'],
+  return '<div class="cr-nums">' + [['HP', n.hp, '(10 + Stamina) × level'], ['Movement', n.movement + ' ft', '25 + 5 per Stamina'],
     ['Ability Points spent', n.apSpent, n.tier + ' tier'], ['Class label', n.label || '—', 'earned at 3 abilities']].map(x => '<div><small>' + x[0] + '</small><b>' + x[1] + '</b><small>' + x[2] + '</small></div>').join('') + '</div>' +
     armourBox() + finish();
 }

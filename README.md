@@ -1,5 +1,7 @@
 # 3MC: Æviternus Edition - the table
 
+*By the Fool’s law, all rights reversed: take it, twist it, keep it free.*
+
 The players' pages for 3MC (The 3rd Man's Conspiracy), Æviternus Edition: the character sheet, the classes and their abilities, the character creator and the dice.
 
 - Everything runs in your browser. Nothing you type is saved or sent anywhere: print the sheet to keep it.
