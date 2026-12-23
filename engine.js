@@ -1,0 +1,272 @@
+/* 3MC: Æviternus Edition - creator engine (S3). Plain JavaScript, no server, no sign-in.
+   Every number comes from RULES (rules.js / rules.json). A later ruling = one data edit.
+   v2 (build shift 2026-12-22 1902): armour and shields from core v3 (Protection tab rev 15).
+   v4 (build shift 2026-12-23 0802): classes from THE MANUAL tab 2.3 rev 70 after the redraw (89 classes: 25 bases, 23 advanced, 41 apex;
+   69 roads, three ends for every road); a door may hold more than one "or" (any_of, any_of_2, ...).
+   v3 (build shift 2026-12-23 0102): classes from THE MANUAL tab 2.3 rev 50 (classes data v4, 80 classes, 46 roads);
+   a Req with "or" (any_of), an ability's own Req, and the capstone at 28 Ability Points spent are checked. */
+(function (root) {
+'use strict';
+function make(R) {
+  const C = R.core;
+  const ASPECTS = C.aspects.list;
+  const SCORES = C.ability_scores.list;
+  const BY_ASPECT = C.ability_scores.by_aspect;
+  const ASPECT_OF = {}; for (const a of ASPECTS) for (const s of BY_ASPECT[a]) ASPECT_OF[s] = a;
+  const BT = {}; const BT_LIST = [];
+  for (const [score, v] of Object.entries(C.build_types.by_score)) for (const t of v.types) { BT[t] = score; BT_LIST.push(t); }
+  const BT_MAX = C.build_types.max_points || 10;
+  const CAP = (C.ability_cap && C.ability_cap.max_bonus) || 10;
+  const LINES = C.perk_lines.lines;
+  const PERK = {}; for (const l of LINES) for (const p of l.perks) PERK[p.name] = Object.assign({ line: l.line, lineScore: l.score }, p);
+  const CLASS = {}; for (const c of R.classes) CLASS[c.name] = c;
+  const WEAPONS = C.weapons.classes;
+  const ARM = C.armour || { classes: [{ class: 'None', needs: {}, pieces: { head: 0, arms: 0, torso: 0, legs: 0 } }], shields: [], material_by_level: {} };
+  const ARMOURS = ARM.classes, SHIELDS = ARM.shields || [];
+  const STEP_AP = { advanced: 6, apex: 20 };
+  const LABEL_AT = 3; // a label is earned at 3 abilities of the class (sheet page 2)
+
+  const budgets = lv => {
+    const t = C.budgets.table[String(lv)];
+    return { aspects: t.aspects, scores: t.ability_scores, ap: t.abilities };
+  };
+  const ceiling = lv => C.ceiling_by_level.table[String(lv)];
+  const tier = ap => ap <= 5 ? 'Novice' : ap <= 12 ? 'Intermediate' : ap <= 19 ? 'Expert' : ap <= 27 ? 'Master' : 'Legendary';
+
+  function blank() {
+    const c = { name: '', player: '', people: '', background: '', level: 1, main: null, curse: false,
+      aspects: {}, scores: {}, buildTypes: {}, perks: [], classAbilities: [], classes: { base: null, advanced: null, apex: null },
+      apexDoor: false, weapon: null, armour: 'None', shield: null };
+    for (const a of ASPECTS) c.aspects[a] = 0;
+    for (const s of SCORES) c.scores[s] = 0;
+    for (const t of BT_LIST) c.buildTypes[t] = 0;
+    return c;
+  }
+  const sum = o => Object.values(o).reduce((x, y) => x + y, 0);
+  const apBudget = c => budgets(c.level).ap + (c.curse ? 3 : 0);
+  const apSpent = c => sum(c.buildTypes) + c.perks.length + c.classAbilities.length;
+  const scoreCap = (c, s) => Math.min(CAP, c.aspects[ASPECT_OF[s]] * (c.main === ASPECT_OF[s] ? 2 : 1));
+  const value = (c, k) => k in c.aspects ? c.aspects[k] : k in c.scores ? c.scores[k] : k in c.buildTypes ? c.buildTypes[k] : 0;
+  const left = c => { const b = budgets(c.level); return { aspects: b.aspects - sum(c.aspects), scores: b.scores - sum(c.scores), ap: apBudget(c) - apSpent(c) }; };
+  const negInfo = c => { const n = SCORES.filter(s => c.scores[s] < 0); return { count: n.length, total: n.reduce((x, s) => x + c.scores[s], 0) }; };
+
+  function needsText(needs) { return Object.entries(needs || {}).map(([k, v]) => /^any_of/.test(k) ? v.map(needsText).join(' or ') : k + ' ' + v).join(', '); }
+  function unmet(c, needs) { const out = []; for (const [k, v] of Object.entries(needs || {})) {
+      if (/^any_of/.test(k)) { if (!v.some(o => !unmet(c, o).length)) out.push('needs ' + v.map(needsText).join(' or ')); }
+      else if (typeof v === 'number' && value(c, k) < v) out.push('needs ' + k + ' ' + v); } return out; }
+
+  // ---- can I add one point? {ok, why}
+  function canAspect(c, a, d) {
+    if (d > 0) { if (left(c).aspects < 1) return no('no Aspect points left'); return yes(); }
+    if (c.aspects[a] <= 0) return no('already 0');
+    const lower = Object.assign({}, c, { aspects: Object.assign({}, c.aspects, { [a]: c.aspects[a] - 1 }) });
+    for (const s of BY_ASPECT[a]) if (c.scores[s] > scoreCap(lower, s)) return no(s + ' ' + c.scores[s] + ' stands on it');
+    return yes();
+  }
+  function canScore(c, s, d) {
+    if (d > 0) {
+      if (left(c).scores < 1) return no('no score points left');
+      const cap = scoreCap(c, s);
+      if (c.scores[s] + 1 > cap) return no(cap >= CAP ? 'the cap is +' + CAP : 'needs ' + ASPECT_OF[s] + ' ' + (c.main === ASPECT_OF[s] ? Math.ceil((c.scores[s] + 1) / 2) : c.scores[s] + 1));
+      return yes();
+    }
+    const nv = c.scores[s] - 1;
+    for (const [t, sc] of Object.entries(BT)) if (sc === s && c.buildTypes[t] > nv) return no(t + ' ' + c.buildTypes[t] + ' stands on it');
+    if (nv < 0) {
+      if (c.level !== 1) return no('negative scores only at creation (level 1)');
+      const n = negInfo(c);
+      if (c.scores[s] <= 0 ? n.total - 1 < -2 : false) return no('at most −2 across two scores');
+      if (c.scores[s] === 0 && n.count >= 2) return no('at most two scores below 0');
+    }
+    return yes();
+  }
+  function canBT(c, t, d) {
+    if (d > 0) {
+      if (left(c).ap < 1) return no('no Ability Points left');
+      if (c.buildTypes[t] + 1 > BT_MAX) return no('the most is ' + BT_MAX);
+      if (c.buildTypes[t] + 1 > c.scores[BT[t]]) return no('needs ' + BT[t] + ' ' + (c.buildTypes[t] + 1));
+      return yes();
+    }
+    if (c.buildTypes[t] <= 0) return no('already 0');
+    for (const p of c.perks) if (PERK[p].needs && PERK[p].needs[t] > c.buildTypes[t] - 1) return no(p + ' stands on it');
+    return yes();
+  }
+  function canPerk(c, name) {
+    const p = PERK[name]; if (c.perks.includes(name)) return yes('taken');
+    if (left(c).ap < 1) return no('no Ability Points left');
+    const why = unmet(c, p.needs);
+    if (p.needs_perk && !c.perks.includes(p.needs_perk)) why.push('needs ' + p.needs_perk);
+    if (p.needs_AP_spent && apSpent(c) < p.needs_AP_spent) why.push('needs ' + p.needs_AP_spent + ' Ability Points spent');
+    return why.length ? no(why.join(' · ')) : yes();
+  }
+  function classStep(name) { return CLASS[name].step; }
+  function labelEarned(c, cls) { return !!cls && c.classAbilities.filter(x => x.cls === cls).length >= LABEL_AT; }
+  function treeOf(name) {
+    const c = CLASS[name];
+    if (c.step === 'advanced') return R.trees.filter(t => t.advanced === name);
+    if (c.step === 'apex') return R.trees.filter(t => t.apex === name);
+    return R.trees.filter(t => t.usual_bases.includes(name));
+  }
+  function canClass(c, name) {
+    const k = CLASS[name], why = unmet(c, k.needs);
+    if (k.step === 'advanced') {
+      if (!c.classes.base) why.push('needs a base class first');
+      else if (!labelEarned(c, c.classes.base)) why.push('needs the ' + c.classes.base + ' label (3 of its abilities)');
+      const ap = k.needs_AP_spent || STEP_AP.advanced; if (apSpent(c) < ap) why.push('needs ' + ap + ' Ability Points spent');
+    }
+    if (k.step === 'apex') {
+      if (!c.classes.advanced) why.push('needs an advanced class first');
+      else { if (!labelEarned(c, c.classes.advanced)) why.push('needs the ' + c.classes.advanced + ' label (3 of its abilities)');
+        if (!treeOf(name).some(t => t.advanced === c.classes.advanced)) why.push('not on the ' + c.classes.advanced + ' tree'); }
+      const ap = k.needs_AP_spent || STEP_AP.apex; if (apSpent(c) < ap) why.push('needs ' + ap + ' Ability Points spent');
+      if (!c.apexDoor) why.push('its door is met in play: the WM ticks it');
+    }
+    return why.length ? no(why.join(' · ')) : yes();
+  }
+  function canClassAbility(c, cls, ab) {
+    if (c.classAbilities.some(x => x.cls === cls && x.name === ab.name)) return yes('taken');
+    if (left(c).ap < 1) return no('no Ability Points left');
+    if (/tier 2/i.test(ab.kind) && apSpent(c) < 6) return no('needs the Intermediate tier (6 Ability Points spent)');
+    const k = CLASS[cls], capAP = (k && k.capstone_AP_spent) || 28;
+    if (/capstone/i.test(ab.kind || '') && apSpent(c) < capAP) return no('the capstone needs ' + capAP + ' Ability Points spent');
+    const u = unmet(c, ab.needs); if (u.length) return no(u.join(' · '));
+    return yes();
+  }
+  function canWeapon(c, w) {
+    const why = [];
+    for (const [k, v] of Object.entries(w.needs || {})) {
+      if (/^any_of/.test(k)) { if (!v.some(o => !unmet(c, o).length)) why.push('needs ' + v.map(needsText).join(' or ')); }
+      else if (value(c, k) < v) why.push('needs ' + k + ' ' + v);
+    }
+    return why.length ? no(why.join(' · ')) : yes();
+  }
+  function canGear(c, g) { const u = unmet(c, g.needs); return u.length ? no(u.join(' · ')) : yes(); }
+  // material step by level (LEAN IN FORCE: +0 at 1-9, +1 at 10-19, +2 at 20-29, +3 at 30); only on worn armour
+  function material(lv) { const m = ARM.material_by_level || {}; return lv >= 30 ? (m['30'] || 0) : lv >= 20 ? (m['20-29'] || 0) : lv >= 10 ? (m['10-19'] || 0) : 0; }
+  // what armour and shield put on each zone's Absorb. Proficiency and the main Aspect are NOT counted: both wait on his questions.
+  function armourInfo(c) {
+    const a = ARMOURS.find(x => x.class === (c.armour || 'None')) || ARMOURS[0], s = SHIELDS.find(x => x.name === c.shield) || null;
+    const mat = a.class === 'None' ? 0 : material(c.level), sh = s ? (s.gives.Absorb || 0) : 0, p = a.pieces;
+    const z = { head: p.head + mat + sh, body: p.torso + mat + sh, arm: p.arms + mat + sh, leg: p.legs + mat + sh };
+    const pr = a.price || {}, agi = (pr.Agility || 0) + (pr.Agility_full_set || 0);
+    return { armour: a.class, shield: s ? s.name : null, material: mat, absorb: z, agility: agi, noisy: !!pr.noisy_legs, evade: s ? (s.gives.Evade || 0) : 0,
+      stealthDisadvantage: a.class === 'Medium' || a.class === 'Heavy', ceiling: ceiling(c.level) };
+  }
+  const yes = w => ({ ok: true, why: w || '' }), no = w => ({ ok: false, why: w });
+
+  // ---- the whole character against every rule (used on import, presets and tests)
+  function validate(c) {
+    const out = [], b = budgets(c.level), l = left(c);
+    if (!c.main) out.push('no main Aspect marked');
+    if (l.aspects < 0) out.push('Aspect points over budget by ' + (-l.aspects));
+    if (l.scores < 0) out.push('score points over budget by ' + (-l.scores));
+    if (l.ap < 0) out.push('Ability Points over budget by ' + (-l.ap));
+    for (const s of SCORES) if (c.scores[s] > scoreCap(c, s)) out.push(s + ' ' + c.scores[s] + ' is above its cap ' + scoreCap(c, s));
+    const n = negInfo(c); if (n.total < -2 || n.count > 2) out.push('negative scores: at most −2 across two scores');
+    if (n.count && c.level !== 1) out.push('negative scores only at level 1');
+    for (const t of BT_LIST) { if (c.buildTypes[t] > c.scores[BT[t]]) out.push(t + ' ' + c.buildTypes[t] + ' is above ' + BT[t]); if (c.buildTypes[t] > BT_MAX) out.push(t + ' above ' + BT_MAX); }
+    for (const p of c.perks) { const k = PERK[p]; if (!k) { out.push('unknown perk ' + p); continue; }
+      const u = unmet(c, k.needs); if (k.needs_perk && !c.perks.includes(k.needs_perk)) u.push('needs ' + k.needs_perk);
+      if (u.length) out.push(p + ': ' + u.join(', ')); }
+    for (const st of ['base', 'advanced', 'apex']) { const nm = c.classes[st]; if (!nm) continue;
+      if (!CLASS[nm] || CLASS[nm].step !== st) { out.push(nm + ' is not a ' + st + ' class'); continue; }
+      const u = unmet(c, CLASS[nm].needs); if (u.length) out.push(nm + ': ' + u.join(', ')); }
+    if (c.classes.advanced && !labelEarned(c, c.classes.base)) out.push(c.classes.advanced + ' needs the base label');
+    if (c.classes.apex && !labelEarned(c, c.classes.advanced)) out.push(c.classes.apex + ' needs the advanced label');
+    if (c.weapon) { const w = WEAPONS.find(x => x.class === c.weapon); if (!w) out.push('unknown weapon class'); else { const r = canWeapon(c, w); if (!r.ok) out.push(c.weapon + ' weapon: ' + r.why); } }
+    if (c.armour && c.armour !== 'None') { const a = ARMOURS.find(x => x.class === c.armour); if (!a) out.push('unknown armour ' + c.armour); else { const r = canGear(c, a); if (!r.ok) out.push(c.armour + ' armour: ' + r.why); } }
+    if (c.shield) { const s = SHIELDS.find(x => x.name === c.shield); if (!s) out.push('unknown shield ' + c.shield); else { const r = canGear(c, s); if (!r.ok) out.push(c.shield + ' shield: ' + r.why); } }
+    if (c.level < 1 || c.level > 30) out.push('level must be 1 to 30');
+    return out;
+  }
+  function numbers(c) {
+    const st = c.scores.Stamina || 0, ap = apSpent(c);
+    return { ceiling: ceiling(c.level), hp: (10 + st) * c.level, movement: 25 + 5 * st, apSpent: ap, tier: tier(ap),
+      label: c.classes.apex && labelEarned(c, c.classes.apex) ? c.classes.apex : c.classes.advanced && labelEarned(c, c.classes.advanced) ? c.classes.advanced : labelEarned(c, c.classes.base) ? c.classes.base : '' };
+  }
+  // The object the S2 sheet draws.
+  function toSheet(c) {
+    const n = numbers(c), bt = {};
+    for (const t of BT_LIST) if (c.buildTypes[t]) bt[t] = c.buildTypes[t];
+    return { name: c.name, player: c.player, people: c.people, classLabel: n.label, level: c.level, pointsSpent: n.apSpent,
+      main: c.main, aspects: c.aspects, scores: c.scores, buildTypes: bt, hpNow: n.hp,
+      abilities: c.classAbilities.map(x => ({ name: x.name, what: x.cls + ' · ' + x.kind })).concat(c.perks.map(p => ({ name: p, step: PERK[p].step, what: PERK[p].effect }))),
+      weapon: c.weapon, classes: c.classes, tier: n.tier, armour: armourInfo(c) };
+  }
+
+  // ---- presets: one tap fills a whole character for a class at its step of the tree. Stays editable.
+  function chainFor(name) {
+    const k = CLASS[name];
+    if (k.step === 'base') return [name];
+    if (k.step === 'advanced') { const t = treeOf(name)[0]; return [t.usual_bases[0], name]; }
+    const t = treeOf(name)[0]; return [t.usual_bases[0], t.advanced, name];
+  }
+  function presetOrder(k) {
+    const m = /Abilities in order:\s*([^.]+)/i.exec(k.preset || k.needs_text || '');
+    const names = m ? m[1].split(/,\s*|\s+and\s+/).map(s => s.trim().toLowerCase()) : [];
+    const picked = [];
+    for (const nm of names) { const a = k.abilities.find(x => x.name.toLowerCase() === nm && !picked.includes(x)); if (a) picked.push(a); }
+    for (const a of k.abilities) if (!picked.includes(a) && !/tier 2/i.test(a.kind)) picked.push(a);
+    for (const a of k.abilities) if (!picked.includes(a)) picked.push(a);
+    return picked;
+  }
+  function presetScores(k) { const t = k.preset || ''; const m = /points into ([^,.]+)/i.exec(t); return m ? SCORES.filter(s => m[1].includes(s)) : []; }
+  function fillAt(name, level, base) {
+    const chain = chainFor(name), top = CLASS[name], c = blank();
+    Object.assign(c, { name: base.name || '', player: base.player || '', people: base.people || '', background: base.background || '', level, curse: false });
+    c.main = top.aspect; if (!ASPECTS.includes(c.main)) c.main = CLASS[chain[0]].aspect;
+    const B = budgets(level);
+    const need = {}; for (const nm of chain) for (const [k, v] of Object.entries(CLASS[nm].needs || {})) {
+      if (typeof v === 'number') need[k] = Math.max(need[k] || 0, v);
+      else if (/^any_of/.test(k)) for (const [k2, v2] of Object.entries(v[0])) need[k2] = Math.max(need[k2] || 0, v2); } // preset takes the first road of an "or"
+    // build-type needs lift their score; score needs lift their Aspect
+    for (const [k, v] of Object.entries(need)) if (BT[k]) need[BT[k]] = Math.max(need[BT[k]] || 0, v);
+    for (const s of SCORES) if (need[s]) { const a = ASPECT_OF[s], q = Math.ceil(need[s] / (c.main === a ? 2 : 1)); need[a] = Math.max(need[a] || 0, q); }
+    for (const a of ASPECTS) c.aspects[a] = need[a] || 0;
+    if (sum(c.aspects) > B.aspects) return null;
+    while (sum(c.aspects) < B.aspects) c.aspects[c.main]++;
+    for (const s of SCORES) c.scores[s] = need[s] || 0;
+    if (sum(c.scores) > B.scores) return null;
+    for (const s of SCORES) if (c.scores[s] > scoreCap(c, s)) return null;
+    const pref = presetScores(CLASS[chain[0]]).concat(BY_ASPECT[c.main]);
+    let guard = 0;
+    while (sum(c.scores) < B.scores && guard++ < 200) { const s = pref.find(x => c.scores[x] < scoreCap(c, x)) || SCORES.find(x => c.scores[x] < scoreCap(c, x)); if (!s) break; c.scores[s]++; pref.push(pref.shift()); }
+    const take = (cls, ab) => { if (canClassAbility(c, cls, ab).ok) { c.classAbilities.push({ cls, name: ab.name, kind: ab.kind }); return true; } return false; };
+    const padBT = target => { guard = 0; while (apSpent(c) < target && guard++ < 200) {
+        const t = Object.keys(need).filter(k => BT[k] && c.buildTypes[k] < need[k]).concat(BT_LIST.filter(t => BY_ASPECT[c.main].includes(BT[t])), BT_LIST).find(t => canBT(c, t, 1).ok);
+        if (t) { c.buildTypes[t]++; continue; }
+        let done = false;
+        for (const st of ['base', 'advanced']) { const nm = c.classes[st]; if (!nm || done) continue;
+          for (const ab of presetOrder(CLASS[nm])) if (!done && canClassAbility(c, nm, ab).ok && !c.classAbilities.some(x => x.cls === nm && x.name === ab.name)) { c.classAbilities.push({ cls: nm, name: ab.name, kind: ab.kind }); done = true; } }
+        if (!done) { const pk = Object.keys(PERK).find(n => !c.perks.includes(n) && canPerk(c, n).ok); if (pk) { c.perks.push(pk); done = true; } }
+        if (!done) return false; } return true; };
+    // needed build types first
+    for (const [k, v] of Object.entries(need)) if (BT[k]) while (c.buildTypes[k] < v && canBT(c, k, 1).ok) c.buildTypes[k]++;
+    for (let i = 0; i < chain.length; i++) {
+      const nm = chain[i], k = CLASS[nm], st = k.step;
+      if (st !== 'base') { const ap = k.needs_AP_spent || STEP_AP[st]; padBT(ap); if (apSpent(c) < ap) return null; }
+      if (st === 'apex') c.apexDoor = true;
+      c.classes[st] = nm;
+      if (!canClass(c, nm).ok && st !== 'base') return null;
+      const order = presetOrder(k), want = i < chain.length - 1 ? LABEL_AT : order.length;
+      let got = 0; for (const ab of order) { if (got >= want) break; if (left(c).ap < 1) break; if (take(nm, ab)) got++; }
+      if (got < LABEL_AT) return null;
+    }
+    padBT(apBudget(c));
+    const wPref = (CLASS[chain[0]].preset || '').toLowerCase();
+    const w = WEAPONS.find(x => wPref.includes(x.class.toLowerCase()) && canWeapon(c, x).ok) || WEAPONS.find(x => canWeapon(c, x).ok);
+    c.weapon = w ? w.class : null;
+    return validate(c).length ? null : c;
+  }
+  function preset(name, base) {
+    base = base || {};
+    const start = Math.max(1, base.level || 1);
+    for (let lv = start; lv <= 30; lv++) { const c = fillAt(name, lv, base); if (c) return c; }
+    return null;
+  }
+  return { R, ASPECTS, SCORES, BY_ASPECT, ASPECT_OF, BT, BT_LIST, LINES, PERK, CLASS, WEAPONS, budgets, ceiling, tier, blank, left, apSpent, apBudget,
+    scoreCap, canAspect, canScore, canBT, canPerk, canClass, canClassAbility, canWeapon, canGear, armourInfo, ARMOURS, SHIELDS, labelEarned, treeOf, validate, numbers, toSheet, preset, presetOrder, needsText };
+}
+root.Engine3MC = { make };
+if (typeof module !== 'undefined') module.exports = { make };
+})(typeof window !== 'undefined' ? window : globalThis);
