@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3MC - Campaign from a seed</title>
+<meta name="description" content="Type any word or number: the same seed always gives the same campaign on paper.">
+<style>
+ body{margin:0;background:#14110d;color:#e9e1d0;font:16px/1.5 Georgia,serif}
+ main{max-width:760px;margin:0 auto;padding:18px}
+ h1{color:#C9A227;font-size:1.6em;margin:.2em 0}
+ h2{color:#C9A227;font-size:1.1em;margin:1.2em 0 .3em;letter-spacing:.05em;text-transform:uppercase}
+ .row{display:flex;gap:8px;flex-wrap:wrap}
+ input{flex:1;min-width:0;padding:10px;font:inherit;background:#221d16;color:#e9e1d0;border:1px solid #5a4a2a;border-radius:6px}
+ button{padding:10px 14px;font:inherit;background:#C9A227;color:#14110d;border:0;border-radius:6px;cursor:pointer}
+ .card{background:#1d1913;border:1px solid #3b3122;border-radius:8px;padding:12px 14px;margin:8px 0}
+ .small{color:#a89c84;font-size:.88em}
+ ol{padding-left:1.3em}
+ a{color:#C9A227}
+</style>
+</head>
+<body>
+<main>
+ <h1>Campaign from a seed</h1>
+ <p class="small">Any word or number is a seed. The same seed always gives the same campaign; the address keeps it, so a link gives the same one. Every era has the same odds. DRAFT: the World Master chapter is being joined in, table by table.</p>
+ <div class="row"><input id="seed" aria-label="seed" placeholder="type a seed"><button id="go">Make it</button><button id="another">Another</button></div>
+ <div id="out"></div>
+ <p class="small"><a href="index.html">Back to the creator</a></p>
+</main>
+<script src="seed.js"></script>
+<script src="names.js"></script>
+<script src="campaign.js"></script>
+<script src="campaign_data.js"></script>
+<script>
+(function () {
+  var D = window.CAMPAIGN_DATA, box = document.getElementById('out'), input = document.getElementById('seed');
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function show(seed) {
+    var c = window.CAMPAIGN3MC.campaign(seed, D), h = '';
+    h += '<h2>When</h2><div class="card">' + esc(c.era) + '</div>';
+    if (c.people) h += '<h2>Who lives here</h2><div class="card">' + esc(c.people.people) + ' <span class="small">(size: ' + esc(c.people.size) + '; gift: ' + esc(c.people.gift) + ')</span></div>';
+    h += '<h2>Tone</h2><div class="card">' + esc(c.tone.tone) + ' <span class="small">(' + esc(c.tone.dominant) + ')</span></div>';
+    h += '<h2>The land</h2><div class="card">' + esc(c.look.tone) + ', ' + esc(c.look.architecture) + ' architecture. Weather: ' + esc(c.ground.weather) + '. Ground: ' + esc(c.ground.ground) + '.<br><span class="small">Alignment of the place: ' + esc(c.alignment.order) + ', ' + esc(c.alignment.heart) + '</span></div>';
+    h += '<h2>What history left here</h2><div class="card">' + esc(c.history.what) + (c.history.detail ? ': ' + esc(c.history.detail) : '') + '. <span class="small">(d20: ' + c.history.roll + ')</span></div>';
+    h += '<h2>Where it starts</h2><div class="card"><b>' + esc(c.start_name.name) + '</b> <span class="small">= ' + esc(c.start_name.meaning) + ' (' + esc(c.start_name.language) + ': ' + esc(c.start_name.roots.join(' + ')) + ')</span><br>' + esc(c.start_area) + '</div>';
+    h += '<h2>The zones</h2>' + c.zones.map(function (z, i) { return '<div class="card"><b>' + (i + 1) + '. ' + esc(z.name.name) + '</b> <span class="small">= ' + esc(z.name.meaning) + ' (' + esc(z.name.language) + ')</span><br>Level ' + z.level + ', ' + esc(z.tone) + '. Ground: ' + esc(z.ground) + '.<br>Tenant: ' + esc(z.tenant) + ' <span class="small">(signs: ' + esc(z.signs) + ')</span>. Second tenant: ' + esc(z.second_tenant) + '.<br>Clock: ' + esc(z.clock) + '. Safe square: ' + esc(z.safe_square) + '.' + (z.beasts || []).map(function (b) { return '<br><span class="small">' + esc(b.kind) + ', level ' + b.level + ': Attack ' + esc(b.Attack) + ', damage ' + esc(b.damage) + ', Absorb ' + esc(b.Absorb) + ', Evade ' + esc(b.Evade) + ', Stealth ' + esc(b.Stealth) + ', Sense ' + esc(b.Sense) + ', Nerve ' + esc(b.Nerve) + ', HP ' + esc(b.HP) + ', Move ' + esc(b.move) + '. Trick: ' + esc(b.trick) + '.</span>'; }).join('') + '<br><i>' + esc(z.rumour_that_is_wrong) + '</i> <span class="small">(wrong)</span></div>'; }).join('');
+    h += '<h2>The hook</h2><div class="card">' + esc(c.plot_hook.family) + ': ' + esc(c.plot_hook.hook) + '.</div>';
+    h += '<h2>A chain of five encounters</h2><div class="card"><ol>' + c.chain.map(function (e) { return '<li><b>' + esc(e.component) + '</b>: ' + esc(e.objective) + ', under ' + esc(e.pressure) + '.</li>'; }).join('') + '</ol></div>';
+    h += '<h2>When it gets predictable</h2><div class="card">' + esc(c.catalyst.charAt(0).toUpperCase() + c.catalyst.slice(1)) + '.</div>';
+    box.innerHTML = h; input.value = seed;
+    try { history.replaceState(null, '', '?seed=' + encodeURIComponent(seed)); } catch (e) {}
+  }
+  function fresh() { return String(Math.floor(Math.random() * 1e9)); }
+  var q = null; try { q = new URLSearchParams(location.search).get('seed'); } catch (e) {}
+  document.getElementById('go').onclick = function () { show(input.value || fresh()); };
+  document.getElementById('another').onclick = function () { show(fresh()); };
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') show(input.value || fresh()); });
+  show(q !== null && q !== '' ? q : fresh());
+})();
+</script>
+<footer style="text-align:center;font-size:12px;letter-spacing:.08em;opacity:.7;margin:28px 0 18px"><em>By the Fool’s law, all rights reversed: take it, twist it, keep it free.</em><br>Æ Starlyt Manifestation</footer>
+</body>
+</html>
