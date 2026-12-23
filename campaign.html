@@ -17,6 +17,7 @@
  .small{color:#a89c84;font-size:.88em}
  ol{padding-left:1.3em}
  a{color:#C9A227}
+ a.btn{display:inline-block;padding:10px 14px;background:#C9A227;color:#14110d;border-radius:6px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -24,6 +25,7 @@
  <h1>Campaign from a seed</h1>
  <p class="small">Any word or number is a seed. The same seed always gives the same campaign; the address keeps it, so a link gives the same one. Every era has the same odds. DRAFT: the World Master chapter is being joined in, table by table.</p>
  <div class="row"><input id="seed" aria-label="seed" placeholder="type a seed"><button id="go">Make it</button><button id="another">Another</button></div>
+ <p><a id="play" class="btn" href="play.html">Play this campaign</a></p>
  <div id="out"></div>
  <p class="small"><a href="index.html">Back to the creator</a></p>
 </main>
@@ -48,6 +50,7 @@
     h += '<h2>A chain of five encounters</h2><div class="card"><ol>' + c.chain.map(function (e) { return '<li><b>' + esc(e.component) + '</b>: ' + esc(e.objective) + ', under ' + esc(e.pressure) + '.</li>'; }).join('') + '</ol></div>';
     h += '<h2>When it gets predictable</h2><div class="card">' + esc(c.catalyst.charAt(0).toUpperCase() + c.catalyst.slice(1)) + '.</div>';
     box.innerHTML = h; input.value = seed;
+    document.getElementById('play').href = 'play.html?seed=' + encodeURIComponent(seed);
     try { history.replaceState(null, '', '?seed=' + encodeURIComponent(seed)); } catch (e) {}
   }
   function fresh() { return String(Math.floor(Math.random() * 1e9)); }

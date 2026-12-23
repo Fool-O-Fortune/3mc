@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>3MC - Play solo</title>
+<meta name="description" content="A first game master made from a seed: type any word and play its campaign alone. Five encounters, three ways past each, both dice shown.">
+<style>
+ *{box-sizing:border-box}
+ [hidden]{display:none!important}
+ body{margin:0;background:#14110d;color:#e9e1d0;font:16px/1.5 Georgia,serif;overflow-wrap:anywhere}
+ main{max-width:760px;margin:0 auto;padding:18px}
+ h1{color:#C9A227;font-size:1.6em;margin:.2em 0}
+ h2{color:#C9A227;font-size:1.1em;margin:1.4em 0 .3em;letter-spacing:.05em;text-transform:uppercase}
+ h3{color:#C9A227;font-size:1em;margin:1em 0 .3em}
+ p{margin:.5em 0}
+ .row{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+ input,select,textarea{min-width:0;padding:10px;font:inherit;background:#221d16;color:#e9e1d0;border:1px solid #5a4a2a;border-radius:6px}
+ .row>input{flex:1}
+ textarea{display:block;width:100%;min-height:110px;font:13px/1.4 monospace}
+ label{display:block;margin:8px 0}
+ label>span{display:block;color:#a89c84;font-size:.88em}
+ label>input,label>select{width:100%}
+ button{min-height:48px;padding:10px 14px;font:inherit;background:#C9A227;color:#14110d;border:0;border-radius:6px;cursor:pointer}
+ button.ghost{background:transparent;color:#C9A227;border:1px solid #5a4a2a}
+ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #e9e1d0;outline-offset:2px}
+ .card{background:#1d1913;border:1px solid #3b3122;border-radius:8px;padding:12px 14px;margin:8px 0}
+ .small{color:#a89c84;font-size:.88em}
+ a{color:#C9A227}
+ details{margin:10px 0}
+ summary{cursor:pointer;color:#C9A227;padding:12px 0}
+ .ways{display:grid;gap:10px;margin:14px 0}
+ .way{min-height:64px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:12px 14px;font-size:1.05em}
+ .way span{font-size:.82em;opacity:.9}
+ .status{position:sticky;top:0;z-index:2;background:#14110d;border-bottom:1px solid #3b3122;padding:8px 0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.95em}
+ .status b{color:#C9A227;font-weight:normal}
+ #tale>*{scroll-margin-top:84px}
+ .you{color:#C9A227;margin:1.2em 0 .2em}
+ .ask{font-style:italic}
+ .roll{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 2px}
+ .side{background:#1d1913;border:1px solid #3b3122;border-radius:8px;padding:8px 10px}
+ .side.won{border-color:#C9A227}
+ .side small{display:block;color:#a89c84}
+ .die{display:inline-block;min-width:2.1em;text-align:center;border:1px solid #C9A227;border-radius:6px;padding:2px 6px;margin:4px 4px 4px 0;font-weight:bold}
+ .die.drop{opacity:.45;text-decoration:line-through;border-color:#5a4a2a}
+ .end{border-color:#C9A227}
+ #note{color:#e8a08f}
+ @media(min-width:700px){.ways.three{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+ <h1>Play solo</h1>
+ <p class="small">DRAFT: a first game master, made from a seed. Any word or number is a seed: the same seed always tells the same campaign, and the dice are yours. Your game is kept in this browser only; nothing is sent anywhere.</p>
+ <p id="note" role="alert"></p>
+
+ <section id="start">
+  <h2>The seed</h2>
+  <div class="row"><input id="seed" aria-label="seed" placeholder="type a seed" autocomplete="off"><button id="another" class="ghost" type="button">Another seed</button></div>
+  <h2>The character</h2>
+  <div class="card" id="who"></div>
+  <details id="change">
+   <summary>Change the character</summary>
+   <h3>A quick character</h3>
+   <label><span>Name</span><input id="cName" maxlength="40" autocomplete="off"></label>
+   <label><span>Level, 1 to 30</span><input id="cLevel" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
+   <label><span>Best Ability Score</span><select id="cBest1"></select></label>
+   <label><span>Second best</span><select id="cBest2"></select></label>
+   <label><span>Third best</span><select id="cBest3"></select></label>
+   <div class="ways"><button id="useQuick" type="button">Use this quick character</button></div>
+   <h3>A character built at the table</h3>
+   <p class="small">The table keeps no character in the browser. To bring yours: at the table press “Download my character”, or on the sheet “Copy character data”, then give the file or the text here.</p>
+   <label><span>The file</span><input id="cFile" type="file" accept=".json,application/json"></label>
+   <label><span>Or the text</span><textarea id="cPaste" spellcheck="false" aria-label="character data"></textarea></label>
+   <div class="ways"><button id="usePaste" type="button">Use this character</button><button id="useDefault" class="ghost" type="button">Use the plain default</button></div>
+  </details>
+  <div class="ways"><button id="new" type="button">New game</button><button id="cont" class="ghost" type="button" hidden>Continue</button></div>
+ </section>
+
+ <section id="game" hidden>
+  <div class="status" id="status" role="status"></div>
+  <div id="tale"></div>
+  <div class="ways three" id="ways"></div>
+  <div class="ways" id="after" hidden><button id="again" type="button">Play this seed again</button><button id="fresh" class="ghost" type="button">A new seed</button></div>
+  <p><button id="quit" class="ghost" type="button">Back to the start</button></p>
+ </section>
+
+ <details id="port">
+  <summary>Export and import</summary>
+  <p class="small">The export holds the seed, the character, each choice and each die: enough to play the same game again, on any device.</p>
+  <label><span>This game, to copy</span><textarea id="xOut" readonly spellcheck="false" aria-label="exported game"></textarea></label>
+  <div class="ways"><button id="xCopy" class="ghost" type="button">Copy the game</button></div>
+  <label><span>The tale so far, as plain text</span><textarea id="xTale" readonly spellcheck="false" aria-label="the tale as text"></textarea></label>
+  <label><span>Paste an exported game here</span><textarea id="xIn" spellcheck="false" aria-label="game to import"></textarea></label>
+  <div class="ways"><button id="xImport" type="button">Import</button><button id="forget" class="ghost" type="button">Forget my game and my character in this browser</button></div>
+ </details>
+
+ <details id="simple">
+  <summary>What this first game master simplifies</summary>
+  <ol id="simpList"></ol>
+  <h3>How the ending is chosen: the first rule that fits</h3>
+  <ol id="endList"></ol>
+ </details>
+
+ <p class="small"><a href="index.html">Back to the table</a> · <a id="campLink" href="campaign.html">This campaign on paper</a></p>
+</main>
+<script src="rules.js"></script>
+<script src="engine.js"></script>
+<script src="seed.js"></script>
+<script src="names.js"></script>
+<script src="campaign.js"></script>
+<script src="campaign_data.js"></script>
+<script src="roll.js"></script>
+<script src="play_text.js"></script>
+<script src="play.js"></script>
+<script>
+(function () {
+  'use strict';
+  var P = window.PLAY3MC, KEY = 'play3mc.save.v1', KEYC = 'play3mc.character.v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var st = null, shown = 0, charIn = null;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function del(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  function note(t) { $('note').textContent = t || ''; }
+  function fresh() { return String(Math.floor(Math.random() * 1e9)); }
+  if (!P || !P.newGame) { note('The game could not load all its parts. Reload the page.'); return; }
+
+  // ---- the character
+  function readChar() { var t = get(KEYC); if (!t) return null; try { return JSON.parse(t); } catch (e) { return null; } }
+  function who() {
+    var c = P.character(charIn);
+    var src = c.from === 'table' ? 'a character brought from the table, kept in this browser' : c.from === 'quick' ? 'your quick character, kept in this browser' : 'the plain default: no character of yours is kept in this browser';
+    $('who').innerHTML = 'You will play <b>' + esc(c.name) + '</b>, level ' + c.level + ' (' + src + ').<br><span class="small">' + esc(P.sheetLine(c)) + '</span>';
+  }
+  function useChar(input, say) { charIn = input; if (input) set(KEYC, JSON.stringify(input)); else del(KEYC); who(); note(say || ''); $('change').open = false; }
+  ['cBest1', 'cBest2', 'cBest3'].forEach(function (id, i) {
+    $(id).innerHTML = P.SCORES.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('');
+    $(id).value = ['Strength', 'Awareness', 'Charisma'][i];
+  });
+  $('useQuick').onclick = function () {
+    useChar({ name: $('cName').value, level: Number($('cLevel').value) || 1, best: [$('cBest1').value, $('cBest2').value, $('cBest3').value] }, 'The quick character is ready.');
+  };
+  $('useDefault').onclick = function () { useChar(null, 'The plain default is ready.'); };
+  function takeText(t) {
+    var d; try { d = JSON.parse(t); } catch (e) { note('That text is not character data.'); return; }
+    var c = d && d.character && typeof d.character === 'object' ? d.character : d;
+    if (!c || typeof c !== 'object' || !c.scores || typeof c.scores !== 'object') { note('That text is not character data from the table.'); return; }
+    useChar(P.character(d), 'Your character from the table is ready.');
+  }
+  $('usePaste').onclick = function () { takeText($('cPaste').value); };
+  $('cFile').onchange = function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var r = new FileReader(); r.onload = function () { $('cPaste').value = String(r.result); takeText(String(r.result)); }; r.onerror = function () { note('That file could not be read.'); }; r.readAsText(f);
+  };
+
+  // ---- the tale on the page
+  function side(s, won) {
+    return '<div class="side' + (won ? ' won' : '') + '"><small>' + esc(s.name) + ' · ' + esc(s.what) + '</small><div>' +
+      s.dice.map(function (v, i) { var drop = s.dice.length > 1 && i !== s.dice.indexOf(s.die); return '<span class="die' + (drop ? ' drop' : '') + '">' + v + '</span>'; }).join('') + '</div><div>' +
+      s.die + ' ' + (s.num < 0 ? '\u2212' : '+') + ' ' + Math.abs(s.num) + (s.step ? ' ' + (s.step < 0 ? '\u2212' : '+') + ' ' + Math.abs(s.step) : '') + ' = <b>' + s.total + '</b></div>' +
+      (s.adv < 0 ? '<small>disadvantage die: the lower is kept</small>' : s.adv > 0 ? '<small>advantage die: the higher is kept</small>' : '') + '</div>';
+  }
+  function entry(e) {
+    var el;
+    if (e.k === 'title' || e.k === 'head') { el = document.createElement('h2'); el.textContent = e.t; return el; }
+    if (e.k === 'roll') {
+      el = document.createElement('div');
+      el.innerHTML = '<div class="roll">' + side(e.a, e.win === 'a') + side(e.b, e.win === 'b') + '</div><p class="small">' + esc(e.why.charAt(0).toUpperCase() + e.why.slice(1)) + '.</p>';
+      return el;
+    }
+    if (e.k === 'end') { el = document.createElement('div'); el.className = 'card end'; el.textContent = e.t; return el; }
+    el = document.createElement('p'); el.textContent = (e.k === 'you' ? '\u25b8 ' : '') + e.t;
+    el.className = e.k === 'fact' ? 'small' : e.k === 'you' ? 'you' : e.k === 'ask' ? 'ask' : '';
+    return el;
+  }
+  function status() {
+    var s = P.status(st), dots = '';
+    for (var i = 0; i < s.ticks; i++) dots += i < s.clock ? '\u25cf' : '\u25cb';
+    $('status').innerHTML = '<span><b>Hit Points</b> ' + s.hp + ' of ' + s.hpMax + '</span><span><b>Clock</b> ' + dots + ' ' + s.clock + ' of ' + s.ticks + '</span><span><b>Encounter</b> ' + s.encounter + ' of ' + s.of + '</span>' +
+      (s.zone ? '<span>' + esc(s.zone) + '</span>' : '') + (s.beast ? '<span><b>' + esc(s.beast.kind) + '</b> ' + s.beast.hp + ' of ' + s.beast.max + '</span>' : '') + (s.phase === 'end' ? '<span><b>Ended</b></span>' : '');
+  }
+  function buttons() {
+    var box = $('ways'); box.innerHTML = '';
+    P.ways(st).forEach(function (x) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'way'; b.setAttribute('data-id', x.id);
+      b.innerHTML = '<b>' + esc(x.label) + '</b><span>' + esc(x.detail) + '</span>';
+      b.onclick = function () { go(x.id); };
+      box.appendChild(b);
+    });
+    $('after').hidden = !P.done(st);
+  }
+  function port() { if (!st) { $('xOut').value = ''; $('xTale').value = ''; return; } $('xOut').value = P.exportGame(st); $('xTale').value = P.tell(st).join('\n\n'); }
+  function render(all) {
+    var tale = $('tale'), first = null, el;
+    if (all) { tale.innerHTML = ''; shown = 0; }
+    for (; shown < st.log.length; shown++) { el = entry(st.log[shown]); tale.appendChild(el); if (!first) first = el; }
+    status(); buttons(); port();
+    $('campLink').href = 'campaign.html?seed=' + encodeURIComponent(st.seed);
+    try { if (all) (tale.lastElementChild || tale).scrollIntoView({ block: 'center' }); else if (first) first.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+  }
+  function keep() { if (!set(KEY, P.save(st))) note('This browser refused to keep the game: use Export to keep it yourself.'); }
+  function go(id) {
+    note('');
+    try { P.act(st, id); } catch (e) { note('That step did not work (' + e.message + '). The game is unchanged.'); return; }
+    keep(); render(false);
+  }
+  function view(game) { $('start').hidden = game; $('game').hidden = !game; }
+  function begin(seed) {
+    note('');
+    try { st = P.newGame(seed, charIn); } catch (e) { note('The game could not start (' + e.message + ').'); return; }
+    keep(); view(true); render(true);
+    try { window.scrollTo(0, 0); history.replaceState(null, '', '?seed=' + encodeURIComponent(st.seed)); } catch (e) {}
+  }
+  function saved() { var t = get(KEY); if (!t) return null; try { return P.load(t); } catch (e) { return null; } }
+  function startScreen() {
+    var s = saved(), b = $('cont');
+    b.hidden = !s;
+    if (s) { var x = P.status(s); b.textContent = (P.done(s) ? 'See the last game' : 'Continue') + ': seed ' + s.seed.slice(0, 24) + ', encounter ' + x.encounter + ' of ' + x.of; }
+    who(); view(false);
+  }
+  $('new').onclick = function () { var v = $('seed').value || fresh(); $('seed').value = v; begin(v); };
+  $('another').onclick = function () { $('seed').value = fresh(); };
+  $('cont').onclick = function () { var s = saved(); if (!s) { note('No saved game was found.'); startScreen(); return; } st = s; note(''); view(true); render(true); };
+  $('again').onclick = function () { begin(st.seed); };
+  $('fresh').onclick = function () { var v = fresh(); $('seed').value = v; begin(v); };
+  $('quit').onclick = function () { startScreen(); try { window.scrollTo(0, 0); } catch (e) {} };
+  $('seed').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('new').click(); });
+  $('xCopy').onclick = function () {
+    var t = $('xOut'), b = $('xCopy'), done = function (w) { b.textContent = w; setTimeout(function () { b.textContent = 'Copy the game'; }, 1500); };
+    if (!t.value) { done('No game yet'); return; }
+    try { navigator.clipboard.writeText(t.value).then(function () { done('Copied'); }, function () { t.focus(); t.select(); done('Select and copy'); }); } catch (e) { t.focus(); t.select(); done('Select and copy'); }
+  };
+  $('xImport').onclick = function () {
+    var g; try { g = P.replay($('xIn').value); } catch (e) { note('That text is not an exported game (' + e.message + ').'); return; }
+    st = g; note('The game is back, die for die.'); keep(); view(true); render(true);
+  };
+  $('forget').onclick = function () { del(KEY); del(KEYC); st = null; charIn = null; port(); $('tale').innerHTML = ''; shown = 0; note('Forgotten: this browser keeps no game and no character now.'); startScreen(); };
+  $('simpList').innerHTML = P.SIMPLIFIES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  $('endList').innerHTML = P.ENDING_RULES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+
+  // ---- arrival: the seed of the address fills the box; a saved game waits under Continue
+  var q = null; try { q = new URLSearchParams(location.search).get('seed'); } catch (e) {}
+  charIn = readChar();
+  $('seed').value = q !== null && q !== '' ? q : fresh();
+  startScreen();
+})();
+</script>
+<footer style="text-align:center;font-size:12px;letter-spacing:.08em;opacity:.7;margin:28px 0 18px"><em>By the Fool’s law, all rights reversed: take it, twist it, keep it free.</em><br>Æ Starlyt Manifestation</footer>
+</body>
+</html>
