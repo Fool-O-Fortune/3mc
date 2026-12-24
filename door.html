@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3MC: Æviternus Edition</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root { --stone:#2b2723; --stone2:#3a342e; --bar:#1e1b18; --cream:#ece2cc; --gold:#c9a24a; --warm:#7a4a22; }
+* { box-sizing:border-box; }
+html, body { margin:0; min-height:100%; }
+body {
+  color:var(--cream); font-family:"Cormorant Garamond", Georgia, serif; font-size:19px;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.05), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 2px, transparent 2px 64px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 2px, transparent 2px 128px),
+    repeating-linear-gradient(90deg, transparent 0 64px, rgba(0,0,0,.10) 64px 66px, transparent 66px 128px),
+    linear-gradient(160deg, var(--stone2), var(--stone));
+}
+.hall { display:grid; grid-template-columns:minmax(90px,1fr) minmax(0,560px) minmax(90px,1fr); gap:28px; align-items:start; max-width:1200px; margin:0 auto; padding:32px 20px 24px; }
+.window { position:sticky; top:32px; height:min(70vh,520px); border:6px solid #15120f; border-radius:999px 999px 6px 6px; overflow:hidden;
+  box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 3px #4a4239, 0 10px 30px rgba(0,0,0,.5); background:#111; }
+.window canvas { width:100%; height:100%; display:block; }
+.window::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent 48%, #15120f 48% 52%, transparent 52%); pointer-events:none; }
+main { min-width:0; }
+.plate { text-align:center; padding:22px 16px 18px; margin-bottom:22px; border:2px solid var(--gold); border-radius:4px;
+  background:linear-gradient(180deg,#24201c,#191613); box-shadow:inset 0 0 0 4px #191613, inset 0 0 0 5px rgba(201,162,74,.5); }
+.plate h1 { margin:0; font-family:Cinzel, Georgia, serif; font-weight:600; letter-spacing:.12em; color:var(--gold); font-size:clamp(26px,6vw,44px); }
+.plate p { margin:6px 0 0; font-style:italic; opacity:.85; }
+nav.rows { display:flex; flex-direction:column; gap:10px; }
+.row { display:block; width:100%; min-height:56px; padding:14px 18px; text-align:left; text-decoration:none; color:var(--cream);
+  font:inherit; font-family:Cinzel, Georgia, serif; font-size:19px; letter-spacing:.06em; cursor:pointer;
+  background:linear-gradient(180deg,#26221e,var(--bar)); border:1px solid #4a4239; border-left:4px solid #4a4239; border-radius:3px; }
+.row small { display:block; font-family:"Cormorant Garamond", Georgia, serif; letter-spacing:0; font-size:16px; opacity:.8; margin-top:2px; }
+.row:hover, .row:focus-visible { border-left-color:var(--gold); background:linear-gradient(90deg,var(--warm),#3a2616 70%,var(--bar)); outline:none; }
+.row.closed { cursor:default; opacity:.7; border-style:dashed; }
+.row.closed:hover { background:linear-gradient(180deg,#26221e,var(--bar)); border-left-color:#4a4239; }
+.row[hidden] { display:none; }
+.view { display:none; } .view.on { display:block; }
+h2 { font-family:Cinzel, Georgia, serif; font-weight:500; color:var(--gold); letter-spacing:.08em; font-size:22px; margin:22px 0 10px; }
+.back { display:inline-block; margin:18px 0 0; color:var(--gold); text-decoration:none; font-family:Cinzel, Georgia, serif; }
+.note { opacity:.85; font-style:italic; margin:8px 2px; }
+.sky-line { text-align:center; font-style:italic; opacity:.75; margin-top:18px; font-size:16px; }
+footer { text-align:center; padding:18px; opacity:.75; font-size:15px; }
+footer a { color:var(--cream); } footer a:hover { color:var(--gold); }
+@media (max-width: 720px) {
+  .hall { grid-template-columns:44px minmax(0,1fr) 44px; gap:10px; padding:16px 8px; }
+  .window { height:52vh; border-width:3px; }
+  .window::after { display:none; }
+  body { font-size:18px; }
+}
+</style>
+</head>
+<body>
+<div class="hall">
+  <div class="window" aria-hidden="true"><canvas class="sky"></canvas></div>
+  <main>
+    <div class="plate"><h1>3MC</h1><p>Two games, one door.</p></div>
+
+    <section class="view" id="v-door">
+      <nav class="rows">
+        <a class="row" href="vulgaris.html">Vulgaris<small>The game in three dimensions.</small></a>
+        <a class="row" href="#aeviternus">Æviternus<small>The tabletop game: solo, together, and its rules.</small></a>
+      </nav>
+    </section>
+
+    <section class="view" id="v-aeviternus">
+      <nav class="rows">
+        <a class="row" href="#solo">Solo<small>One player and a game master.</small></a>
+        <a class="row" href="#coop">Coop<small>Several players, one table.</small></a>
+        <a class="row" href="#codex">Codex<small>The rules, to look up.</small></a>
+      </nav>
+      <a class="back" href="#door">‹ Back</a>
+    </section>
+
+    <section class="view" id="v-solo">
+      <h2>Your character</h2>
+      <nav class="rows">
+        <a class="row" href="index.html">Create a character<small>The character creator, the sheet and the dice.</small></a>
+        <a class="row" id="continue" href="index.html" hidden>Continue<small id="continue-name"></small></a>
+        <a class="row" href="index.html">Load<small>A character file, or pasted character data: press Load at the top of the table.</small></a>
+      </nav>
+      <h2>Choose your game master</h2>
+      <nav class="rows">
+        <a class="row" href="play.html">From a seed<small id="play-line">A campaign drawn from any word or number. Plays at once.</small></a>
+        <div class="row closed" role="note">From a model, local or online<small>Not open yet. It will let you connect a model of your own. Nothing to sign in to, and nothing is sent anywhere today.</small></div>
+      </nav>
+      <a class="back" href="#aeviternus">‹ Back</a>
+    </section>
+
+    <section class="view" id="v-coop">
+      <h2>Coop</h2>
+      <p class="note">Today each player keeps the table on their own device: the sheet and the dice. A shared table is still to be designed.</p>
+      <nav class="rows">
+        <a class="row" href="index.html">Open the table<small>Sheet and dice on this device.</small></a>
+      </nav>
+      <a class="back" href="#aeviternus">‹ Back</a>
+    </section>
+
+    <section class="view" id="v-codex">
+      <h2>Codex</h2>
+      <nav class="rows">
+        <a class="row" href="classes.html">The classes<small>Every class, its door and its abilities.</small></a>
+        <a class="row" href="campaign.html">Campaign from a seed<small>What a World Master draws, for any seed.</small></a>
+      </nav>
+      <a class="back" href="#aeviternus">‹ Back</a>
+    </section>
+
+    <p class="sky-line" data-sky-label></p>
+  </main>
+  <div class="window" aria-hidden="true"><canvas class="sky"></canvas></div>
+</div>
+<footer><a href="index.html">The table</a> · <a href="play.html">Play solo</a> · <a href="campaign.html">Campaign from a seed</a> · <a href="classes.html">Classes</a> · <a href="vulgaris.html">Vulgaris</a><br><em>By the Fool’s law, all rights reversed: take it, twist it, keep it free.</em><br>Æ Starlyt Manifestation</footer>
+<script src="seed.js"></script>
+<script src="door_sky.js"></script>
+<script>
+(function () {
+  var VIEWS = ['door', 'aeviternus', 'solo', 'coop', 'codex'];
+  var CHAR_KEY = '3mc.character.v1', GAME_KEY = 'play3mc.save.v1';
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function keptName() {
+    var t = get(CHAR_KEY); if (!t) return null;
+    try { var d = JSON.parse(t), c = d && (d.character || d); if (!c || typeof c !== 'object') return null;
+      var n = typeof c.name === 'string' ? c.name.trim() : '';
+      var any = n || ['people', 'race', 'kind', 'era', 'background'].some(function (f) { return typeof c[f] === 'string' && c[f].trim(); });
+      return any ? (n || 'Unnamed') : null; } catch (e) { return null; }
+  }
+  function show() {
+    var h = (location.hash || '#door').slice(1); if (VIEWS.indexOf(h) < 0) h = 'door';
+    VIEWS.forEach(function (v) { document.getElementById('v-' + v).classList.toggle('on', v === h); });
+    if (h === 'solo') {
+      var n = keptName(), c = document.getElementById('continue'); c.hidden = !n;
+      document.getElementById('continue-name').textContent = n || '';
+      if (get(GAME_KEY)) document.getElementById('play-line').textContent = 'A campaign drawn from any word or number. Your game in this browser is kept: continue it there.';
+    }
+  }
+  window.addEventListener('hashchange', show); show();
+  if (window.DOORSKY) window.DOORSKY.mount('canvas.sky');
+})();
+</script>
+</body>
+</html>

@@ -1133,6 +1133,12 @@ function draw() {
 (function start() {
   const t = store.get(KEY);
   if (t) { try { const x = L.fromText(t); if (!L.isBlank(x)) { c = x; note = 'Your character was kept in this browser: here it is. New starts another.'; } } catch (e) { /* not a character: start empty */ } }
+  // opened for a campaign of another era: the character kept here goes to My characters first, and a new one begins
+  if (solo && solo.era && c.era !== solo.era && !L.isBlank(c)) {
+    if (c.era) { const a = readList(), text = L.toText(c); let n = 1; for (const x of a) n = Math.max(n, (parseInt(String(x.id).slice(1), 10) || 0) + 1);
+      const kept = a.some(x => x.text === text) || (a.push({ id: 'c' + n, name: c.name || 'Unnamed', text }), store.set(KEYS, JSON.stringify(a)));
+      if (kept) { note = '\u201C' + (c.name || 'Unnamed') + '\u201D is of another era: it waits in My characters, and here is a new one for this campaign.'; c = L.fresh(); } }
+  }
   c = forEra(c);
   const tb = document.getElementById('tLoad'); if (tb) tb.onclick = () => { loadOpen = !loadOpen; loadMsg = ''; asking = null; drawLoad(); if (loadOpen) { try { root.scrollTo(0, 0); } catch (e) { /* nothing */ } } };
   draw();

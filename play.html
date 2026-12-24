@@ -54,6 +54,8 @@
  .way.quiet{min-height:52px;padding:8px 14px}
  #tale h3{margin:1.2em 0 .2em}
  .way .warn{font-size:.82em;font-weight:bold}
+ a.makeit{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 14px;border:1px solid #C9A227;border-radius:6px;color:#C9A227;text-decoration:none}
+ a.makeit[hidden]{display:none}
  #look{width:100%;margin:14px 0 0;min-height:48px;padding:8px 14px;font-size:1em}
  #own{margin:14px 0}
  #own h3{margin:0 0 .2em}
@@ -84,6 +86,8 @@
  <section id="start">
   <h2>The seed</h2>
   <div class="row"><input id="seed" aria-label="seed" placeholder="type a seed" autocomplete="off"><button id="another" class="ghost" type="button">Another seed</button></div>
+  <div class="card" id="where" aria-live="polite"></div>
+  <div class="ways"><a id="make" class="makeit" href="index.html">Make a character for this campaign</a></div>
   <h2>The character</h2>
   <div class="card" id="who"></div>
   <details id="change">
@@ -185,6 +189,7 @@
     else how = charSource === 'page' ? ', the plain default, by your choice.' : ', the plain default: no character of yours was found in this browser.';
     $('who').innerHTML = 'Using <b>' + esc(c.name) + '</b>, level ' + c.level + how + '<br><span class="small">' + esc(P.sheetLine(c)) + (charSource === 'table' ? ' To play another, open “Change the character”.' : '') + '</span>';
     $('useTable').hidden = !(tableThere && charSource !== 'table');
+    where();
   }
   function useChar(input, say) { set(KEYC, JSON.stringify(input || { plain: true })); pick(); who(); note(say || ''); $('change').open = false; }
   $('useTable').onclick = function () { del(KEYC); pick(); who(); note('The character made at the table is ready.'); $('change').open = false; };
@@ -322,6 +327,16 @@
     keep(); view(true); render(true);
     try { window.scrollTo(0, 0); history.replaceState(null, '', '?seed=' + encodeURIComponent(st.seed)); } catch (e) {}
   }
+  // the era comes first: what the seed has drawn, before any character is made or chosen
+  function where() {
+    var v = $('seed').value, c = null, mine = P.character(charIn), h = '';
+    if (v) { try { var g = P.newGame(v, null, null, { guide: false }); c = P.campaignOf(g); v = g.seed; } catch (e) { c = null; } }
+    $('make').hidden = !c; $('where').hidden = !c; if (!c) return;
+    h = 'This seed draws <b>' + esc(c.era) + '</b>. Who lives there: ' + esc(c.people ? c.people.people : 'many peoples') + '. It starts in ' + esc(c.start_name ? c.start_name.name : 'a place without a name') + '.';
+    if (mine.era && mine.era !== c.era) h += '<br><span class="small">' + esc(mine.name) + ' comes from another era (' + esc(mine.era) + '). You can still play: a traveller from elsewhere may be a wonder there.</span>';
+    $('where').innerHTML = h;
+    $('make').href = 'index.html?era=' + encodeURIComponent(c.era) + '&seed=' + encodeURIComponent(v) + '&from=solo';
+  }
   function saved() { var t = get(KEY); if (!t) return null; try { return P.load(t); } catch (e) { return null; } }
   function startScreen() {
     var s = saved(), b = $('cont');
@@ -332,7 +347,8 @@
   // a game that comes back takes the switch of this page
   function takeGame(g) { st = g; P.setGuide(st, guideOn); }
   $('new').onclick = function () { var v = $('seed').value || fresh(); $('seed').value = v; begin(v); };
-  $('another').onclick = function () { $('seed').value = fresh(); };
+  $('another').onclick = function () { $('seed').value = fresh(); where(); };
+  $('seed').addEventListener('input', where);
   $('cont').onclick = function () { var s = saved(); if (!s) { note('No saved game was found.'); startScreen(); return; } var as = P.aspectsFor(s.char, get(KEYT)); if (as) s.char.aspects = as; takeGame(s); note(''); view(true); render(true); };
   $('again').onclick = function () { begin(st.seed); };
   $('fresh').onclick = function () { var v = fresh(); $('seed').value = v; begin(v); };
