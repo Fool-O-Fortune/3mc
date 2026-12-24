@@ -180,6 +180,7 @@
     },
     block_other: ["Something makes this harder than it should be."],
     ways: ["Three ways are open.", "You see three ways to do it.", "There are three ways through."],
+    ways_own: ["Or make a move of your own.", "Or do something of your own.", "Or try an idea of your own."],
     // ---- the three ways, as acts in this scene (by objective, then by way). Written as orders: "You ..." and "You try to ..." are made from them
     act: {
       Recovery: {
@@ -234,6 +235,26 @@
       wits: ["You are noticed too soon.", "A noise gives you away.", "You misjudge the ground and must pull back.", "It does not go as planned."],
       words: ["Your words change nothing.", "Your voice does not carry.", "It makes no difference.", "Nothing gives way."]
     },
+    // ---- a move of the player's own, told after the words the player wrote (which are only quoted, never read)
+    own: {
+      win: ["It works. The {beast} sees it too late.", "{zone} gives way to you, and the {beast} does not stop it.", "The {beast} did not expect that. It works.", "It is your own idea, and it holds {at}.", "The {beast} is a moment too slow {at}. A moment is enough.", "Nobody has tried that in {zone} before. It works.", "It goes the way you meant it to, with the {beast} close by."],
+      clean: ["It could not go better. Even the {beast} lets you be.", "It goes so well that {zone} hardly stirs.", "Not a thing goes wrong {at}. The {beast} has no answer.", "It works at once, and the {beast} never gets near you.", "You make it look easy. The {beast} keeps its distance.", "It works twice as well as you hoped, right {at}."],
+      loss: ["It does not work. The {beast} is still there, and so is your task.", "{zone} does not play along. You pull back.", "The {beast} is in the way before you are done.", "It was worth a try. It fails {at}, and you step back.", "The idea was sound. {zone} was not the place for it.", "It comes apart {at}, under the eyes of the {beast}."]
+    },
+    // ---- a look around before the ways: one true thing about the place, or a noise
+    scout: {
+      sign: {
+        Charger: ["Every broken fence points the same way: the Charger runs in one line.", "The trodden ground shows where the Charger runs, and where it never goes."],
+        Prowler: ["The birds are silent on one side only. That is where the Prowler is.", "You find the collar of the missing guard dog, and the Prowler's way in."],
+        Ambusher: ["One path is too clean. That is where the Ambusher waits.", "Dust lies on every path but one, and that one is watched."],
+        Juggernaut: ["The walls bend outward on one side. The Juggernaut always leaves that way.", "The bent stone tells you how the Juggernaut turns, and how slowly."],
+        Scavenger: ["The Scavengers all face the bones. Nobody watches the far side.", "The Scavengers hide nothing: you can count every one of them."]
+      },
+      sign_other: ["The ground {at} shows where the {beast} walks, and where it does not."],
+      safe: ["You find the one safe corner of {zone}. It is not where most would hide.", "There is one safe corner in {zone}, and now you know where.", "You spot one safe corner {at}, well away from the {beast}."],
+      edge: ["You know the ground now: your next roll here takes the higher of two dice.", "That helps. On your next roll here you keep the higher of two dice.", "Now you have the measure of it. Roll two dice next time and keep the higher."],
+      loss: ["You look too long, and something looks back.", "You learn nothing {at}, and you are seen.", "All you find is the {beast}, looking at you.", "A stone slips under your foot. {zone} hears it."]
+    },
     again: ["The {beast} is still between you and your goal.", "Nothing is settled yet {at}.", "You pull back and think again."],
     tries: ["One try remains here.", "Two tries remain here."],
     lost: ["You have used every chance here. You leave {zone} with the task undone.", "It cannot be done today. You go on without it.", "Three tries have failed. You must leave {zone} as it is.", "You give this one up and move on."],
@@ -243,6 +264,11 @@
       wits: ["In {prev} you got what you wanted by wits, without a fight.", "{prev} is behind you: you won there by wits.", "You left {prev} unseen, having won by wits."],
       words: ["In {prev} you got what you wanted by words alone.", "{prev} is behind you: you won there by words.", "You left {prev} with an agreement, won by words."],
       lost: ["In {prev} you failed, and the task there stays undone.", "{prev} is behind you, and you failed there.", "You left {prev} with nothing: you failed there."],
+      own_won: ["In {prev} your own move got you what you wanted: {own}", "{prev} is behind you, won by your own move: {own}", "You left {prev} as the winner, by your own move: {own}"],
+      own_won_plain: ["In {prev} your own move got you what you wanted.", "{prev} is behind you: your own move won it.", "You left {prev} as the winner, by your own move."],
+      own_lost: ["You failed in {prev}, and your own move did not save it: {own}", "{prev} is behind you. You failed there, by your own move: {own}"],
+      own_lost_plain: ["You failed in {prev}, and your own move did not save it.", "{prev} is behind you. You failed there, by your own move."],
+      own_fight: ["It was your own move that opened the fight for you.", "In that fight, your own move made the difference."],
       fled: ["You ran from the {pbeast}.", "You had to flee the {pbeast}."],
       hurt: ["You are still hurt from the fight there.", "Your wounds from {prev} ache."],
       badly: ["You are badly hurt, and it slows you.", "You have lost more than half your strength."],
@@ -269,6 +295,10 @@
       foe_yields: ["After {rounds} rounds the {beast} is worse hurt than you. It backs away.", "The {beast} has had enough and gives ground.", "The {beast} breaks off first, bleeding more than you."],
       you_yield: ["After {rounds} rounds you are worse hurt than the {beast}. You back away.", "You cannot win this fight today, and you give ground.", "You break off first; the {beast} has hurt you more."],
       down: ["You have no Hit Points left. You fall.", "The last blow takes all you had. You go down.", "You fall, and you do not get up."],
+      own_win: ["It works. The {beast} does not strike this round.", "The {beast} did not see that coming. No blow falls on you.", "It works, and the {beast} hesitates. It does not strike.", "The {beast} gives you the moment you wanted. It does not strike.", "For once the {beast} has no answer {at}. Its blow never comes.", "It goes the way you meant. The {beast} holds back."],
+      own_clean: ["It works better than you hoped. The {beast} is lost for a moment.", "The {beast} has no idea what to do about that. It does not strike.", "All at once the fight {at} is yours. The {beast} does not strike.", "It is perfect. The {beast} stands there and does nothing.", "Nothing could have gone better. The {beast} forgets to strike.", "The {beast} reels, and for one round it does nothing at all."],
+      own_loss: ["The {beast} is not fooled, and it comes on.", "It does not work, and the {beast} comes at you.", "The {beast} shrugs it off and moves in.", "It fails, and now the {beast} has its chance.", "You lose the moment {at}. The {beast} does not.", "It was worth a try. The {beast} attacks anyway."],
+      own_open: ["Your next blow takes the higher of two dice.", "You have an opening: your next blow rolls two dice, and the higher counts.", "It leaves itself open. Roll two dice for your next blow and keep the higher."],
       round: ["Round {round} of {rounds}."]
     },
     // ---- the rumour (told once in a game, then shown false after the first roll in that place) and the safe corner (when you are hurt, or the place warns)
@@ -324,6 +354,10 @@
     recall: {
       held: ["In {zone} you chose to {act}. It worked.", "Back in {zone}, you chose to {act}. It worked."],
       lost: ["In {zone} you tried to {act}. It failed.", "Back in {zone}, you tried to {act}. It failed."],
+      own_held: ["In {zone} you made your own move: {own} It worked.", "Back in {zone}, you made your own move: {own} It worked."],
+      own_held_plain: ["In {zone} you made your own move, and it worked.", "Back in {zone}, your own move worked."],
+      own_lost: ["In {zone} you made your own move: {own} It failed.", "Back in {zone}, you made your own move: {own} It failed."],
+      own_lost_plain: ["In {zone} you made your own move, and it failed.", "Back in {zone}, your own move failed."],
       fell: ["In {zone} you fell to the {beast}.", "It ended in {zone}, under the {beast}."]
     },
     tally: ["You held {won} of the {of} tasks.", "Of the {of} tasks, you held {won}."]

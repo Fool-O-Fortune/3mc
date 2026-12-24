@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>3MC - Play solo</title>
-<meta name="description" content="A first game master made from a seed: type any word and play its campaign alone. Five encounters, three ways past each, both dice shown.">
+<meta name="description" content="A first game master made from a seed: type any word and play its campaign alone. Five encounters, three ways past each or a move of your own, both dice shown.">
 <style>
  *{box-sizing:border-box}
  [hidden]{display:none!important}
@@ -48,6 +48,13 @@
  .saying{margin:1em 0;padding-left:1.2em;color:#d9c98f}
  .way .lab{font-size:.82em;opacity:.9}
  .way .warn{font-size:.82em;font-weight:bold}
+ #look{width:100%;margin:14px 0 0;min-height:48px;padding:8px 14px;font-size:1em}
+ #own{margin:14px 0}
+ #own h3{margin:0 0 .2em}
+ #own textarea{min-height:76px;font:inherit}
+ #own select,#own button{min-height:48px;width:100%}
+ #ownErr{color:#e8a08f}
+ #ownErr:empty{display:none}
  #tale>*{scroll-margin-top:84px}
  .you{color:#C9A227;margin:1.2em 0 .2em}
  .ask{font-style:italic}
@@ -98,7 +105,20 @@
   <div class="status"><div class="stat" id="status" role="status"></div><div class="switches"><button id="gTog" class="ghost switch" type="button" aria-pressed="true">Guide: on</button><button id="nTog" class="ghost switch" type="button" aria-pressed="true">Numbers: on</button></div></div>
   <div id="tale"></div>
   <p class="guide" id="advice" hidden></p>
+  <button id="look" class="way ghost" type="button" hidden></button>
   <div class="ways three" id="ways"></div>
+  <form id="own" class="card" hidden>
+   <h3>Your own move</h3>
+   <p class="small" id="ownAbout"></p>
+   <label><span>What you do, in your own words (up to 140 characters)</span><textarea id="ownText" maxlength="140" rows="2" autocomplete="off"></textarea></label>
+   <label><span>Do it with</span><select id="ownScore"></select></label>
+   <p class="small" id="ownDice"></p>
+   <p class="small num" id="ownDetail"></p>
+   <p class="guide" id="ownChance" hidden></p>
+   <p class="guide" id="ownAdvice" hidden></p>
+   <p id="ownErr" role="alert"></p>
+   <button id="ownGo" type="submit">Make this move</button>
+  </form>
   <div class="ways" id="after" hidden><button id="again" type="button">Play this seed again</button><button id="fresh" class="ghost" type="button">A new seed</button></div>
   <p><button id="quit" class="ghost" type="button">Back to the start</button></p>
  </section>
@@ -236,9 +256,43 @@
       b.onclick = function () { go(x.id); };
       box.appendChild(b);
     });
+    lookButton(); ownBox();
     $('after').hidden = !P.done(st);
     var ad = P.advice(st); $('advice').hidden = !ad; $('advice').innerHTML = ad ? '<b>Guide</b>' + esc(ad) : '';
   }
+  function lookButton() {
+    var x = P.look(st), b = $('look'); b.hidden = !x; if (!x) { b.innerHTML = ''; return; }
+    b.innerHTML = '<span class="act">' + esc(x.act) + '</span><span class="lab">' + esc(x.label) + '</span><span class="num">' + esc(x.detail) + '</span>' + (x.guide ? '<span class="g">' + esc(x.guide) + '</span>' : '');
+  }
+  $('look').onclick = function () { go('look'); };
+  // the player's own move: the box stays on the page, so a draft is never lost; only the list and the lines around it are drawn again
+  var ownNow = null, ownWas = '', ownGame = '';
+  function ownBox() {
+    var o = ownNow = P.own(st), sel = $('ownScore'), game = st.seed + '|' + JSON.stringify(st.char), html = '', kind = '';
+    $('own').hidden = !o; $('ownErr').textContent = ''; if (!o) return;
+    o.list.forEach(function (x) {
+      if (x.kind !== kind) { html += (kind ? '</optgroup>' : '') + '<optgroup label="' + (x.kind === 'aspect' ? 'Aspects' : 'Ability Scores') + '">'; kind = x.kind; }
+      html += '<option value="' + esc(x.name) + '">' + esc(x.label) + '</option>';
+    });
+    var keepIt = game === ownGame && sel.value ? sel.value : o.best;      // the score chosen last stays chosen; a new character starts at the highest number
+    if (html !== ownWas) { sel.innerHTML = html + '</optgroup>'; ownWas = html; }
+    sel.value = keepIt; ownGame = game;
+    $('ownAbout').textContent = o.about; $('ownDetail').textContent = o.detail;
+    $('ownAdvice').hidden = !o.advice; $('ownAdvice').innerHTML = o.advice ? '<b>Guide</b>' + esc(o.advice) : '';
+    ownChance();
+  }
+  function ownChance() {                          // the lines that follow the score chosen in the list
+    var v = $('ownScore').value, x = ownNow && ownNow.list.filter(function (y) { return y.name === v; })[0], g = x && x.guide;
+    $('ownDice').textContent = x ? 'd20 ' + x.label.slice(x.name.length + 1) + x.dice + '.' + (ownNow.fight ? '' : ' It counts with ' + x.way + '.') : '';
+    $('ownChance').hidden = !g; $('ownChance').innerHTML = g ? '<b>Guide</b>' + esc(g.replace(/^Guide: /, '')) : '';
+  }
+  $('ownScore').onchange = ownChance;
+  $('ownText').oninput = function () { $('ownErr').textContent = ''; };
+  $('own').onsubmit = function (e) {
+    e.preventDefault();
+    if (!P.ownText($('ownText').value)) { $('ownErr').textContent = P.EMPTY; $('ownText').focus(); return; }
+    if (go({ c: 'own', t: $('ownText').value, s: $('ownScore').value })) $('ownText').value = '';
+  };
   function port() { if (!st) { $('xOut').value = ''; $('xTale').value = ''; return; } $('xOut').value = P.exportGame(st); $('xTale').value = P.tell(st, { numbers: numbersOn }).join('\n\n'); }
   function render(all) {
     var tale = $('tale'), first = null, el;
@@ -251,8 +305,8 @@
   function keep() { if (!set(KEY, P.save(st))) note('This browser refused to keep the game: use Export to keep it yourself.'); }
   function go(id) {
     note('');
-    try { P.act(st, id); } catch (e) { note('That step did not work (' + e.message + '). The game is unchanged.'); return; }
-    keep(); render(false);
+    try { P.act(st, id); } catch (e) { note('That step did not work (' + e.message + '). The game is unchanged.'); return false; }
+    keep(); render(false); return true;
   }
   function view(game) { $('start').hidden = game; $('game').hidden = !game; }
   function begin(seed) {
@@ -272,7 +326,7 @@
   function takeGame(g) { st = g; P.setGuide(st, guideOn); }
   $('new').onclick = function () { var v = $('seed').value || fresh(); $('seed').value = v; begin(v); };
   $('another').onclick = function () { $('seed').value = fresh(); };
-  $('cont').onclick = function () { var s = saved(); if (!s) { note('No saved game was found.'); startScreen(); return; } takeGame(s); note(''); view(true); render(true); };
+  $('cont').onclick = function () { var s = saved(); if (!s) { note('No saved game was found.'); startScreen(); return; } var as = P.aspectsFor(s.char, get(KEYT)); if (as) s.char.aspects = as; takeGame(s); note(''); view(true); render(true); };
   $('again').onclick = function () { begin(st.seed); };
   $('fresh').onclick = function () { var v = fresh(); $('seed').value = v; begin(v); };
   $('quit').onclick = function () { startScreen(); try { window.scrollTo(0, 0); } catch (e) {} };

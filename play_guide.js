@@ -11,13 +11,13 @@
     ],
     first_clock: [
       "That was the clock. Each zone has one, with {max} ticks. A loss adds a tick, and so does choosing force. Full, it turns every roll of yours here into the worse of two.",
-      "The clock of this zone just moved. Losses and fights fill it; a clean win by wits or by words takes a tick off. Try not to let it fill.",
+      "The clock of this zone just moved. Losses and fights fill it; a clean win by wits, by words or by your own move takes a tick off. Try not to let it fill.",
       "Meet the clock: {max} ticks to a zone. It fills when you lose or fight. At two it warns you. Full, the hazard comes."
     ],
     first_clean: [
-      "A clean win is a win by {open} or more. By wits or by words it takes a tick off the clock. By force it never does.",
-      "Winning by {open} or more is called clean. It is the only thing that turns the clock back, and only by wits or by words.",
-      "That margin, {open} or more, makes it a clean win. Clean wins by wits or by words calm the clock by one tick."
+      "A clean win is a win by {open} or more. By wits, by words or by your own move it takes a tick off the clock. By force it never does.",
+      "Winning by {open} or more is called clean. It is the only thing that turns the clock back, and never by force.",
+      "That margin, {open} or more, makes it a clean win. Clean wins by wits, by words or by your own move calm the clock by one tick."
     ],
     first_hazard: [
       "The clock is full, so the hazard is out. Until you leave this zone you roll two dice and keep the lower. Finish here quickly.",
@@ -40,9 +40,19 @@
       "Natural 20. It wins on the spot, unless the answer is a natural 20 too."
     ],
     first_again: [
-      "Using the same way twice in one encounter costs 5. A third time costs 5 and takes the lower of two dice. The other ways are fresh.",
-      "A way you already used here rolls at 5 less. Another way does not carry that.",
-      "The same way again means 5 less on the roll; a third use adds a disadvantage die. That is the game nudging you elsewhere."
+      "Using the same score twice in one encounter costs 5. A third time costs 5 and takes the lower of two dice. The other scores are fresh.",
+      "A score you already used here rolls at 5 less. Another score does not carry that.",
+      "The same score again means 5 less on the roll; a third use adds a disadvantage die. That is the game nudging you elsewhere."
+    ],
+    first_own: [
+      "Your own move: the words are yours, the score decides. It rolls like the other ways and uses a try. A clean win takes a tick off, a loss adds one.",
+      "Nothing here judges your words. The score you pick rolls against the die on the other side, and the same score again here costs 5.",
+      "A move of your own is one roll of the score you pick. Body and its scores count with force, Mind with wits, Spirit with words, when the ending is chosen."
+    ],
+    first_look: [
+      "Looking around is Awareness against the ground, once an encounter. It never costs a try. A win gives your next roll here two dice, the higher kept; a loss adds a tick.",
+      "A look around is a small bet: one tick if it fails, the higher of two dice on your next roll here if it works. It is not one of your tries.",
+      "You look with Awareness, once an encounter. Won, your next roll here keeps the better of two dice. Lost, the clock moves by one."
     ],
     // ---- why a roll of yours went the way it did
     why_need: [
@@ -92,14 +102,19 @@
       "The numbers favour {way}: {pct} to win.",
       "If you ask the dice: {way}, at {pct}."
     ],
+    adv_own: [
+      "For a move of your own, {score} is your best number here: {pct}.",
+      "If you do it your own way, do it with {score}: {pct}.",
+      "Your own move is safest with {score}, at {pct}."
+    ],
     adv_tie: [
       "By wits and by words stand equal here, at {pct}. Take your pick.",
       "Wits or words: the same chance, {pct}. Choose the one you like telling.",
       "No difference between wits and words here: {pct} each."
     ],
     adv_used: [
-      "You already used that way here, so it rolls at 5 less. The chance shown counts it.",
-      "That way was used before in this encounter: 5 less, already counted in the chance.",
+      "You already used that score here, so it rolls at 5 less. The chance shown counts it.",
+      "That score was used before in this encounter: 5 less, already counted in the chance.",
       "It is a second use here, at 5 less. The number shown knows."
     ],
     adv_force_deadly: [
