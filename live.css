@@ -1,0 +1,27 @@
+/* 3MC - live play: only what the page's own classes do not have. No colours here: they come from the look of the site */
+#live p { margin: .3em 0; }
+#liveMore { margin: 0 0 -8px; }
+#liveSaid { max-height: 8.2em; overflow: auto; overscroll-behavior: contain; }
+#liveSaid:empty, #liveHow:empty, #liveNow:empty { display: none; }
+#liveSaid p { margin: .15em 0; }
+#liveSay > input, #liveSay > select { flex: 1 1 12em; min-width: 0; }
+#liveSay > button { flex: 0 0 auto; }
+.liveBtns { display: grid; gap: 10px; margin: 10px 0; }
+.liveBtns > button { width: 100%; }
+.tables { height: min(56vh, 400px); overflow: auto; overscroll-behavior: contain; position: relative; padding: 10px; margin: 10px 0; }
+.tables > button { display: flex; width: 100%; margin: 0 0 10px; }
+.tables > .liveOff { opacity: .55; }
+.tables .who { min-height: 2.7em; }
+#tabNew { position: sticky; bottom: 0; }
+.seats { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+.seats li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: space-between; }
+.seats li > button { min-height: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+ .liveNew { animation: liveNew .7s ease-out both; }
+ @keyframes liveNew { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
+#liveFor > button { flex: 1 1 9em; }
+#tabRow > button { flex: 1 1 7em; }
+#tables > h2 { margin-top: .2em; }
+#tabHide { width: 100%; }
+#tabSay:empty { display: none; }

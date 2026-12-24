@@ -11,10 +11,13 @@ const FULL_SIMPLIFIES = [
   'A turn has three actions. An attack, a Guard, a Move, a word, a hold cost 1; a spell 2 with both hands, or 1 with one hand when it does damage, its dice one step smaller; a miracle 2, a Minor miracle 1; Lay on Hands on yourself 2. An ability costs what its text says; a reaction ability is made ready on your turn for 1 action. An ability whose text names no action costs none.',
   'The repeat rule: the second attack of a turn rolls at 5 less, the third at 5 less and with a disadvantage die; a word, a threat, a grapple or a score of your own move used again in the turn follows the same rule. A turn never holds more than three attacks; a spell that strikes counts as one.',
   'What you have left when you end your turn is held, two actions at most: a reaction before your next turn ends, or +5 on your next roll (two held: an advantage die too). Without a held action you may borrow one from your next turn, once a round. The reactions here: +5 on an answer, raise your guard, strike a beast that leaves your reach or left itself open.',
-  'The weapon: the sheet names a class, not the weapon. A Mechanical weapon is played as a shot (2 actions, near and far, no reload), a Strong or Ultra weapon of a Bowmaster as a bow; every other weapon strikes near. Deflect uses the number of the class (Mechanical 5; the table names none for Arcane and Divine, so 1). Bare hands Deflect only with Empty Hand.',
+  'The weapon in a full fight: its Deflect, its Absorb, its Evade and its trick count. A bow, a crossbow and a gun cost 2 actions a shot, loading included; a thrown weapon costs 1, never runs out, and a throw at a foe who is far takes 5 less, except a javelin or a throw with Mastery. A short-spear may be thrown for 2 actions, one of them to have it back. A weapon for both hands leaves the shield on the back. The second blade is a twin of the first; beside a keen one it is a wakizashi. Arcane and Divine weapons take the shape of another. Bare hands Deflect only with Empty Hand.',
+  'A weapon that reaches 10 ft also strikes a foe one step away: a person, a Prowler, a Scavenger or an Ambusher that has just backed off, whoever was pushed, and in a narrow place whoever stands behind the first. A run is a Move that brings you to a foe who was not one step away. A saddle, a climb and the two kinds of harm of Galvaknuckles do not come up here.',
+  'The techniques of a weapon class: a blow and a silent attack of each are played, with a button under Use an ability or by themselves; the third kind parries a bolt, and nobody here throws one. The Fisher has nothing to fetch, the sheet names no charges for Two at Once, and nobody walks beside you for No Trumpets. Called to Account counts a foe that struck you while you were Prone, Held, Bound or Stunned.',
+  'A silent weapon (every Fast one, a small thrown one, a Mid-Range one with Mastery) may leave you unseen after a blow from hiding: the roll of your hiding stands, everybody else answers it once more with Sense, and whoever you struck knows at least that you are near. An opening, for a blow that Pierces: a foe who is Prone, Held, bound, open or surprised, or who came at you since your last turn. For whoever strikes at you it is the same. Momentum counts the hits in a row, your reactions included.',
   'Your answers: Absorb (your armour on the body, your shield, your weapon) never tires, except armour of the self; Evade and each Deflecting hand tire apart: clean, 5 less, then 5 less and a disadvantage die. A beast answers as its card says: a Charger, a Juggernaut and an Ambusher Absorb, a Prowler and a Scavenger Evade, a Herbivore Evades once and then Absorbs. No beast here Deflects.',
   'An aimed blow (head, arm, leg) costs 5, the head also a disadvantage die; Accuracy points give back the 5. It pays on a critical hit, and with the leg of a Juggernaut. Beasts always strike at the body.',
-  'A critical hit: a natural 20 whose total also wins. The dice of the weapon are rolled twice and count no less than half of what they could give. Bare hands crush, a shot pierces, every other weapon is taken to slash. It leaves the beast Bleeding; on an arm or a leg Dismembered (Bare hands: Crippled), on the head beaten. Horns, claws and teeth leave you Bleeding.',
+  'A critical hit: a natural 20 whose total also wins. The dice of the weapon are rolled twice and count no less than half of what they could give. Slash and Pierce leave the beast Bleeding; on an arm or a leg Slash and Chop leave it Dismembered, Crush leaves it Crippled; on the head it is beaten, unless it was a shot. Horns, claws and teeth leave you Bleeding.',
   'Conditions that this fight plays: Frightened, Panicked, Stunned, Dazed, Bound, Held, Prone, Open, Weakened, Winded, Spent, Bleeding, Burning, Freezing, Choking, Crippled, Dismembered, Paralysed. They end as the table of the rulebook says, and at the latest with the fight: when it is over you bind what bleeds. Silenced and Poisoned do not come up. A beast does not bind its wounds.',
   'From round 6 everyone is Winded: 5 less on the rolls of your own turn. A beast never catches its breath; you may, for a whole turn. After ' + LAST + ' rounds both break off, and the side that lost the larger share of its Hit Points gives ground.',
   'A rage follows its table: it is free to begin on your turn, it feeds on blood, it leaves you Spent when it starves, and its tiers forbid the Guard. A goblinkin people gives one tier by birth. That it must strike the nearest foe is your own affair.',
@@ -40,7 +43,7 @@ const HARD = 'Deep, closed, one way in', OPENLAND = 'Open and flat';
 
 const DUEL_SIMPLIFIES = [
   'A fight that stands alone is a full fight without a campaign around it: the same turns, answers, conditions and abilities. What only a campaign plays (a clock, a fallen hazard) is not in it. Two foes at once at most; the others wait behind, and one steps in when a place is empty. If one of theirs is out already, the nerve of the next one is tested first: lost, that one leaves (not the one who leads, nor an Indoctrinated one).',
-  'People have the numbers of the rulebook for a person with a trade: the ceiling of the level on the trade, a bare d20 on the rest. For whoever fights by trade that is the attack, the Absorb and the Sense, and 12 Hit Points for each level; anyone else has 10 and strikes with a bare die. The rulebook names no damage: here it is the die of the weapon, and for a fighter the number of the attack on top.',
+  'People have the numbers of the rulebook for a person with a trade: the ceiling of the level on the trade, a bare d20 on the rest. For whoever fights by trade that is the attack, the Absorb and the Sense, and 12 Hit Points for each level; anyone else has 10 and strikes with a bare die. The rulebook names no damage: here it is the die of the weapon, and for a fighter the number of the attack on top. They hold a weapon of the rulebook and wear what their trade wears, unless the world around the fight says otherwise; their blows have a kind too, and climb on what you wear. The tricks of the weapons are yours alone.',
   'A person answers a blow with the better of Absorb and Deflect. The number of the Deflect is that of the weapon class or of the shield (Small 2, Large 3, Tower 4), held to the ceiling; it tires within a turn like yours. A shield protects a person of any trade that much. Nobody Deflects a shot without a shield.',
   'Four ways to fight, drawn by the trade, the trait and the weapon, or named by the world around it: holding the line (a guard first, then two blows and a guard), going for your back (out of sight, one blow, away), one hard blow (an action to aim gives it 5 more) and a step away, hanging back to shoot or throw.',
   'A word or an offer of money follows the reaction table. Whoever fights you is Hostile unless the world around it says otherwise. Money moves the agenda one step, and so does a word when what they love is in danger; for a Greedy one money is the price itself. What someone loves or believes is not for sale: no money for an Indoctrinated one, or when what they love is in danger. Lost, that door is shut until something changes: first blood, half the Hit Points, fear, a lost weapon, one of theirs gone. How much is paid is settled by whoever runs the world.',
@@ -53,7 +56,7 @@ const DUEL_SIMPLIFIES = [
 ];
 
 function make(K) {
-  const { S, CG, DATA, C, T, X, PW, num, upperFirst, lowerFirst, plus, fill, put, die, rollOff, rollExpr, odds, putRoll, gput, settle, small, unsuited, BARE, zone, zoneIx, camp, clockFull, scene, vars, held, auto, valueOf, ceilingOf,
+  const { S, CG, DATA, C, T, X, PW, num, upperFirst, lowerFirst, plus, fill, put, die, rollExpr, odds, putRoll, gput, settle, small, unsuited, BARE, zone, zoneIx, camp, clockFull, scene, vars, held, auto, valueOf, ceilingOf,
     wayScore, tick, won, lostTry, result, finish, rumourCheck, heldLine, useLend, lendFits, spellLevel, powerRoll, powerDice, average, diceMax, pay, lacks, isBlow, isCast, saysOf, SAYS, mods, serves, blowDice, blowText, weaponDie, stepUp, answerList, rankOf, sideView, sideText,
     OPEN, LETTER, ASPECT_OF, shown, mirOf, tale, pickOf, poolMax, fillPools, rageDis, readOwn, quoted, noClass, weaponDice, hpMaxOf, buildN, manyDice, listArms, gsay } = K;
   const gwhy = (st, r, spec, mine, who) => { const f = st.fight, n = st.log.length; if (st.duel && f && f.told === st.steps.length) return; K.gwhy(st, r, spec, mine, who); if (st.duel && f && st.log.length > n) f.told = st.steps.length; };
@@ -79,7 +82,7 @@ function make(K) {
   const named = (t, e, o) => t.replace(/\b([Tt])he ([\u0002\u0003])/g, (m, c, w) => { const y = w === NAME ? e : o || e; return c === 'T' ? The(y) : the(y); }).replace(/\u0002/g, () => bare(e)).replace(/\u0003/g, () => bare(o || e));
   const SHE = { he: 'she', him: 'her', his: 'her', himself: 'herself' }, HE = { he: 'he', him: 'him', his: 'his', himself: 'himself' }, IT = { he: 'it', him: 'it', his: 'its', himself: 'itself' }, pro = e => (!man(e) ? IT : e.b.she ? SHE : HE);
   function words(e) {                             // the words that stand for one foe in a line
-    if (!e) return {}; const q = pro(e), w = the(e), arm = e.b.arm ? q.his + ' ' + e.b.arm : q.his + ' ' + (e.b.shield ? 'shield' : 'fists'), blade = e.lost ? q.his + ' bare hands' : e.b.arm ? arm : q.his + ' fists', parry = e.b.shield ? q.his + ' shield' : blade;
+    if (!e) return {}; const q = pro(e), w = the(e), arm = e.b.arm ? q.his + ' ' + e.b.arm : q.his + ' ' + (e.b.shield ? 'shield' : 'fists'), blade = e.lost ? q.his + ' bare hands' : e.b.arm ? arm : q.his + ' fists', parry = e.b.shield && !e.axed && e.hook !== 1 && e.by !== 'w' ? q.his + ' shield' : blade;
     return { who: w, Who: cap1(w), he: q.he, He: cap1(q.he), him: q.him, his: q.his, His: cap1(q.his), himself: q.himself, blade: blade, Blade: cap1(blade), dropped: arm, parry: parry, Parry: cap1(parry) };
   }
   // where it happens: in a duel the place has a few ways to be named, taken in turn
@@ -88,7 +91,7 @@ function make(K) {
   const smooth = (st, t) => (st.duel ? cap1(t.replace(/\bin (in|on|at|by) /g, 'up $1 ').replace(/\bclose close by\b/g, 'close').replace(/\bclose right here\b/g, 'close')) : t);
   function say(st, kind, i, x, sub) {
     const f = F(st), e = f.foes[i == null ? f.tgt : i], bank = man(e) && T.folk && T.folk[kind] ? T.folk : TF, list = sub ? bank[kind][sub] || bank[kind].Prowler || Object.values(bank[kind])[0] : bank[kind], key = kind + (sub || '') + (bank === TF ? '' : '~'), k = f.said[key] = (f.said[key] == null ? S.draw(st.seed, 'full ' + key + ' ' + st.at, list.length) : f.said[key] + 1);
-    const o = f.foes.find((y, j) => j !== (i == null ? f.tgt : i)), arm = armWord(st), v = Object.assign({}, scene(st), here(st, k), { beast: NAME, other: OTHER, who2: o ? the(o) : '', Who2: o ? The(o) : '', arm: arm, Arm: cap1(arm), its: e ? (man(e) ? TF.with_arm.none : TF.with_arm[e.b.kind] || TF.with_arm.none) : '', guard: guardWord(st), Guard: cap1(guardWord(st)), round: f.round }, words(e), x);
+    const o = f.foes.find((y, j) => j !== (i == null ? f.tgt : i)), arm = armWord(st), v = Object.assign({}, scene(st), here(st, k), { beast: NAME, other: OTHER, who2: o ? the(o) : '', Who2: o ? The(o) : '', arm: arm, Arm: cap1(arm), its: e ? (man(e) ? TF.with_arm.none : TF.with_arm[e.b.kind] || TF.with_arm.none) : '', guard: guardWord(st), Guard: cap1(guardWord(st)), round: f.round, hide: e && lawOf(st) > 2 ? K.skinOf(e.b).word : 'hide' }, words(e), x);
     v.Zone = cap1(v.zone); if (!e) v.beast = 'beast'; if (x && x.other) v.other = x.other;
     let t = smooth(st, named(fill(list[k % list.length], v), e, o)); if (t === f.lastSaid && list.length > 1) { f.said[key]++; t = smooth(st, named(fill(list[(k + 1) % list.length], v), e, o)); }
     f.lastSaid = t; return t;
@@ -100,8 +103,15 @@ function make(K) {
   const lentLine = (st, lent, win) => { if (!lent) return; if (!st.duel) return K.lentLine(st, lent, win); if (F(st)) put(st, 'text', sayUse(st, win ? 'e_win' : 'e_loss', { say: lent }, {}), { part: 'edge', win: win, nm: lent }); };
   const tag1 = e => (e.proper || e.nm ? the(e) : e.b.kind);      // how play.js names the other side of a roll that luck may turn
   const tell = (st, kind, i, x, sub, tag) => put(st, 'text', say(st, kind, i, x, sub), Object.assign({ part: 'full' }, tag));
-  const armWord = st => { const f = F(st); if (f && f.mods.some(m => m.k.mid || m.k.aw)) return TF.arm.Mid; return TF.arm[st.char.weapon || 'none'] || TF.arm.Mid; };
-  const guardWord = st => (st.char.shield ? 'your shield' : !st.char.weapon || st.char.weapon === 'Unarmed' ? 'your open hand' : armWord(st));
+  const armWord0 = st => { const f = F(st); if (f && f.mods.some(m => m.k.mid || m.k.aw)) return TF.arm.Mid; return TF.arm[st.char.weapon || 'none'] || TF.arm.Mid; };
+  // the weapon by its name: gr = everything about it (null in a game without names), trickIs = this very weapon, and no blade of force in its place
+  const gr = st => K.gear(st.char), forced = st => F(st).mods.some(m => m.k.mid || m.k.aw), trickIs = (st, n) => { const g = gr(st); return !!g && g.n === n && !forced(st); };
+  const ARM_WORD = { Claws: 'clawed hand', Knuckles: 'iron fist', Galvaknuckles: 'charged fist', Star: 'throwing star', Longbow: 'arrow', 'Great Bow': 'great arrow', Crossbow: 'bolt', Pistol: 'shot', 'Long gun': 'shot', 'Hand-cannon': 'shot' }, SHAPE_WORD = { Arcane: 'arcane ', Divine: 'bright ' };
+  const armWord = st => { const g = gr(st); if (!g) return armWord0(st); if (F(st) && forced(st)) return TF.arm.Mid; if (g.bare) return TF.arm.none; return 'your ' + (st.duel && st.duel.word ? st.duel.word : (SHAPE_WORD[g.cls] || '') + (ARM_WORD[g.n] || g.n.toLowerCase())); };
+  const guardWord = st => (gr(st) && !gr(st).bare && !(st.char.shield && !gr(st).noShield) ? (gr(st).shot && !(st.duel && st.duel.word) ? 'your ' + gr(st).n.toLowerCase() : armWord(st)) : gr(st) && gr(st).bare && !st.char.shield ? 'your open hand' : guardWord0(st));
+  const guardWord0 = st => (st.char.shield ? 'your shield' : !st.char.weapon || st.char.weapon === 'Unarmed' ? 'your open hand' : armWord0(st));
+  // a roll of a foe whose rhythm is spoiled takes 5 less, once
+  function rollOff(st, rng, a, d) { const x = K.rollOff(st, rng, a, d); for (const y of [a, d]) if (y.sp) { const f = F(st); if (f && f.foes[y.sp - 1]) f.foes[y.sp - 1].spoil = 0; delete y.sp; } return x; }
 
   // ---------- the beast, with its size: as the campaign page shows it
   function sizedOf(st) {                          // the first beast of the zone, with the size that the campaign of the seed gives it
@@ -113,36 +123,60 @@ function make(K) {
     const b = CG.beast(kind, z.level, DATA); return L && CG.sized ? CG.sized(b, S.pick(st.seed, 'zone ' + (zoneIx(st) + 1) + ' second size', L), DATA) : b;
   }
   function mkFoe(st, b, near, hp) {
-    const lv = b.level, big = (DATA.tables.beasts.sizes || []).find(s => s.size === b.size), max = Math.max(1, num(b.HP) || 1), q = { kind: b.kind, level: lv, damage: b.damage, size: b.size || '', Stamina: Math.max(0, Math.round(max / ((big && big.hp_times) || 1) / lv) - 10) };
-    for (const k of ['Attack', 'Absorb', 'Evade', 'Stealth', 'Sense', 'Nerve']) q[k] = num(b[k]);
+    const lv = b.level, big = (DATA.tables.beasts.sizes || []).find(s => s.size === b.size), max = Math.max(1, num(b.HP) || 1), q = { kind: b.kind, level: lv, damage: lawOf(st) > 2 ? K.levelled(b.damage, lv) : b.damage, size: b.size || '', Stamina: Math.max(0, Math.round(max / ((big && big.hp_times) || 1) / lv) - 10) };
+    for (const k of ['Attack', 'Absorb', 'Evade', 'Stealth', 'Sense', 'Nerve']) q[k] = num(b[k]); if (b.skin) q.skin = b.skin;
     return { b: q, hp: hp || max, max: max, near: !!near, hid: '', c: {}, lose: 0, act: 0, n: 0, ans: 0, tests: {}, calm: 0, corner: b.kind === 'Herbivore' || (!st.duel && zone(st).ground === HARD), did: {}, reacted: 0, open: 0, ome: 0, out: '' };
   }
   const sizeWord = b => SIZE_WORD[b.size] || b.size || '';
   // ---------- PEOPLE (rulebook 1.2.1.2): a person with a trade rolls the ceiling of the level on that trade and a bare d20 on the rest; the trade of a fighter is the attack, the Absorb and the Sense
-  const WEAPONS = C.weapons.classes.map(w => w.class), splitDie = x => { const m = /^(\d*d\d+(?:\+\d*d\d+)*)([+-]\d+)?$/.exec(String(x).replace(/\s+/g, '').replace(/\u2212/g, '-')); return m ? { dice: m[1], add: Number(m[2] || 0) } : { dice: 'd4', add: -1 }; }, withAdd = (x, n) => { const p = splitDie(x), a = p.add + n; return p.dice + (a ? (a > 0 ? '+' : '') + a : ''); };
+  const WEAPONS = C.weapons.classes.map(w => w.class).concat(K.AR ? Object.keys(K.AR.classes) : []).filter((c, i, l) => l.indexOf(c) === i), splitDie = x => { const m = /^(\d*d\d+(?:\+\d*d\d+)*)([+-]\d+)?$/.exec(String(x).replace(/\s+/g, '').replace(/\u2212/g, '-')); return m ? { dice: m[1], add: Number(m[2] || 0) } : { dice: 'd4', add: -1 }; }, withAdd = (x, n) => { const p = splitDie(x), a = p.add + n; return p.dice + (a ? (a > 0 ? '+' : '') + a : ''); };
   function mkPerson(st, q, key) {
     const lv = Math.min(30, Math.max(1, Math.round(Number(q.level)) || 1)), top = K.ceiling(lv), trade = String(q.trade || (kinds.indexOf(q.kind) >= 0 ? '' : q.kind) || ''), fighter = q.fighter == null ? WILL_FIGHT.test(trade) : !!q.fighter, trait = ['Emotional', 'Free-thinking', 'Indoctrinated'].find(t => t === q.trait) || null, pick = (n, l) => l[S.draw(st.seed, key + ' ' + n, l.length)];
-    let cls = [q.weapon, q.weaponClass, q['weapon class'], q.class].find(w => WEAPONS.indexOf(w) >= 0) || (/bow|sling|shot|gun|rifle|pistol/i.test(String(q.weapon || q.arm || '')) ? 'Mechanical' : null);
+    const law3 = lawOf(st) > 2, said = law3 ? [q.weaponName, q.weapon, q.arm].map(K.armRow).find(Boolean) || null : null;      // a weapon of the rulebook, by its name
+    let cls = (said && said.cls) || [q.weapon, q.weaponClass, q['weapon class'], q.class].find(w => WEAPONS.indexOf(w) >= 0) || (/bow|sling|shot|gun|rifle|pistol/i.test(String(q.weapon || q.arm || '')) ? 'Mechanical' : null);
     // four ways to fight, drawn by the trade, the trait and what is in the hand
     const w = { line: 2, back: 1, hard: 1, far: 1 }; if (fighter) w.line += 2; if (SLY.test(trade)) w.back += 5; if (FAR_HAND.test(trade)) w.far += 5; if (STRONG_ARM.test(trade)) w.hard += 4; if (trait === 'Indoctrinated') w.line += 4; if (trait === 'Emotional') w.hard += 3; if (trait === 'Free-thinking') { w.back += 2; w.far += 2; } if (cls === 'Mechanical') w.far += 30; if (cls === 'Strong' || cls === 'Ultra') w.hard += 3; if (cls === 'Fast') w.back += 2; if (cls === 'Mid') w.line += 2;
     let style = ['line', 'back', 'hard', 'far'].indexOf(q.style) >= 0 ? q.style : ''; if (!style) { let n = S.draw(st.seed, key + ' way', w.line + w.back + w.hard + w.far); for (const k of ['line', 'back', 'hard', 'far']) if (!style && (n -= w[k]) < 0) style = k; }
     if (!cls) cls = fighter ? { line: 'Mid', back: 'Fast', hard: 'Strong', far: pick('weapon', ['Mechanical', 'Fast']) }[style] : pick('weapon', ['Unarmed', 'Fast', 'Mid']);
-    const shield = q.shield ? (['Small', 'Large', 'Tower'].indexOf(q.shield) >= 0 ? q.shield : 'Small') : '', bareH = cls === 'Unarmed', shoot = style === 'far', skill = fighter || (shoot && FAR_HAND.test(trade)) ? top : 0, base = K.weaponDice(cls), dp = shield ? { Small: 2, Large: 3, Tower: 4 }[shield] : Math.max(1, num((C.weapons.classes.find(x => x.class === cls) || {}).base_DP) || 1);
+    const shield = q.shield ? (['Small', 'Large', 'Tower'].indexOf(q.shield) >= 0 ? q.shield : 'Small') : '', bareH = cls === 'Unarmed', shoot = style === 'far', skill = fighter || (shoot && FAR_HAND.test(trade)) ? top : 0, base = K.weaponDice(cls, false), dp = shield ? { Small: 2, Large: 3, Tower: 4 }[shield] : Math.max(1, num((K.W1.classes.find(x => x.class === cls) || {}).base_DP) || 1);
     const b = { kind: trade || 'stranger', person: true, she: q.she == null ? S.draw(st.seed, key + ' she', 2) === 1 : !!q.she, level: lv, trade: trade, trait: trait, fighter: fighter, style: style, weapon: cls, shield: shield, arm: bareH ? '' : String(q.arm || (typeof q.weapon === 'string' && WEAPONS.indexOf(q.weapon) < 0 ? q.weapon : '') || { Fast: 'knife', Strong: 'heavy weapon', Ultra: 'great weapon' }[cls] || 'weapon').slice(0, 24), size: '',
       Attack: skill, Absorb: fighter ? top : shield ? Math.min(top, { Small: 2, Large: 3, Tower: 4 }[shield]) : 0, Evade: 0, Deflect: bareH && !shield ? null : fighter ? Math.min(top, dp) : 0, Sense: fighter || FAR_HAND.test(trade) ? top : 0, Stealth: SLY.test(trade) || FAR_HAND.test(trade) ? top : 0, Nerve: 0, Strength: fighter || STRONG_ARM.test(trade) ? top : 0, Charisma: LEADS.test(trade) || q.leads ? top : 0, Stamina: fighter ? 2 : 0,
       damage: withAdd(base, skill), fists: withAdd('d4-1', skill), shot: shoot ? (cls === 'Mechanical' ? 2 : 1) : 0, bond: q.bond === true || q.bond === 1 || q.danger === true, order: q.order == null ? !!q.leader : !!q.order, near: !!q.leader, leads: !!q.leads, agenda: String(q.agenda || 'Hostile'), says: q.says && typeof q.says === 'object' ? q.says : null, price: q.price == null ? '' : String(q.price).slice(0, 30) };
-    if (shoot && cls !== 'Mechanical') b.damage = cls === 'Fast' ? b.damage : withAdd('d4-1', skill);      // what is at hand is thrown: a knife with its own die, anything else like a bare fist
+    if (law3) armMan(b, q, said, pick, { cls: cls, shoot: shoot, skill: skill, top: top });
+    else if (shoot && cls !== 'Mechanical') b.damage = cls === 'Fast' ? b.damage : withAdd('d4-1', skill);      // what is at hand is thrown: a knife with its own die, anything else like a bare fist
     const max = (fighter ? 12 : 10) * lv; return Object.assign(mkBare(b, max), { hp: Math.max(1, Math.min(max, Math.round(Number(q.hp)) || max)), defl: 0, dials: {} });
+  }
+  // what a person holds and wears, by the weapons of the rulebook: a named one, else one of the class; its dice, its Deflect and its kinds of blow. The tricks are the hero's alone
+  const WEARS = [['Heavy', /plate|splint|cuirass|full armou?r|heavy/i], ['Medium', /mail|scale|leather|lamellar|brigandine|hide|medium/i], ['Light', /padded|quilt|gambeson|cloth|light/i]], IN_PLATE = /knight|paladin|champion|templar|marshal/i, IN_MAIL = /guard|soldier|trooper|warrior|mercenar|captain|sergeant|gladiator|warden|jailer|officer|bodyguard|bailiff|commander/i, IN_CLOTH = /bandit|raider|pirate|hunter|scout|ranger|poacher|smuggl|deserter|duel|archer|slinger|watch|thug|enforcer/i;
+  function armMan(b, q, said, pick, o) {
+    const AR = K.AR, handy = o.cls === 'Fast' ? ['Dagger', 'Knuckles'] : o.cls === 'Mid' ? ['Longsword', 'Mace', 'Waraxe', 'Flail', 'Short-spear', 'Warhammer'] : o.cls === 'Strong' ? ['Greatsword', 'Greataxe', 'Maul', 'Spear', 'Poleaxe', 'Broadsword'] : null, l = K.allArms.filter(w => w.cls === o.cls && (!handy || handy.indexOf(w.n) >= 0) && w.dp !== null), nw = said || (o.cls === 'Unarmed' || !l.length ? null : b.fighter ? pick('named', l) : l.find(w => w.n === 'Longsword') || l[0]), f = AR.classes[nw ? nw.cls : 'Unarmed'], t = f.steps || {}, thrown = o.shoot && nw && nw.cls !== 'Mechanical' && nw.dp !== null && nw.cls !== 'Thrown' && nw.cls !== 'Fast';
+    const step = nw && nw.step ? nw.step : t.small ? t[nw.size || 'small'][0] : t.one && t.two ? (b.shield ? t.one : t.two)[0] : (t.two || t.one || [2])[0], hands = b.shield && ['Flowing', 'Sweeping'].indexOf(nw && nw.cls) >= 0; if (hands) b.shield = '';
+    b.a3 = nw && !thrown ? { n: nw.n, form: nw.cls, size: nw.size || '', kinds: nw.kinds.slice(), bare: false, step: step } : { n: '', form: 'Unarmed', size: '', kinds: ['Crush'], bare: true, step: 2 };      // at a distance anything that is no knife is thrown like a bare fist
+    const less = b.a3.bare ? f.less || 1 : 0; b.skill = o.skill; b.damage = withAdd(K.levelled(K.rung(b.a3.step), b.level), o.skill - (b.a3.bare ? 1 : 0)); b.fists = withAdd(K.levelled('d4', b.level), o.skill - 1); if (less) b.a3.less = 1;
+    b.dpArm = nw ? (b.fighter ? Math.min(o.top, nw.dp || f.dp || 1) : 0) : null; b.dpShield = b.shield ? (b.fighter ? Math.min(o.top, { Small: 2, Large: 3, Tower: 4 }[b.shield]) : 0) : null; b.Deflect = b.shield ? b.dpShield : b.dpArm; if (o.shoot && nw && nw.dp === null) b.shot = 2;
+    if (nw && b.arm && (said || b.fighter) && (!q.arm || K.armRow(q.arm))) b.arm = ({ Claws: 'hooked glove', Knuckles: 'iron glove', Galvaknuckles: 'charged glove', Star: 'throwing star' })[nw.n] || nw.n.toLowerCase();
+    const word = String(q.armour || q.armor || q.wears || ''), w0 = ['None', 'Light', 'Medium', 'Heavy'].indexOf(word) >= 0 ? word : (WEARS.find(x => x[1].test(word)) || [''])[0]; b.armour = w0 === 'None' ? '' : w0 || (word || !b.fighter ? '' : IN_PLATE.test(b.trade) ? 'Heavy' : IN_MAIL.test(b.trade) ? 'Medium' : IN_CLOTH.test(b.trade) ? 'Light' : ['', 'Light', 'Medium'][Math.min(2, Math.floor(b.level / 5))]);
+    b.worn = word && !/^(?:None|Light|Medium|Heavy)$/.test(word) && w0 ? word.toLowerCase().slice(0, 24) : K.WORN[b.armour];
   }
   const mkBare = (b, max) => ({ b: b, hp: max, max: max, near: false, hid: '', c: {}, lose: 0, act: 0, n: 0, ans: 0, tests: {}, calm: 0, corner: false, did: {}, reacted: 0, open: 0, ome: 0, out: '' });
   const leaves = e => (man(e) ? !e.b.fighter && e.b.trait !== 'Indoctrinated' : LEAVERS.indexOf(e.b.kind) >= 0), strikesBack = e => (man(e) ? e.b.fighter && !e.lost && !e.b.shot : STRIKERS.indexOf(e.b.kind) >= 0), draws = e => (man(e) ? !e.lost && e.b.weapon !== 'Unarmed' : EDGED.indexOf(e.b.kind) >= 0);      // who runs when afraid; who strikes at your back; whose critical hit draws blood
 
   // ---------- who can do what
-  const shoots = st => { const w = st.char.weapon; return w === 'Mechanical' || ((w === 'Strong' || w === 'Ultra') && held(st.char).some(h => h.cls === 'Bowmaster')); };
+  const shoots = st => { const g = gr(st); if (g) return g.shot; const w = st.char.weapon; return w === 'Mechanical' || ((w === 'Strong' || w === 'Ultra') && held(st.char).some(h => h.cls === 'Bowmaster')); };
   const inForce = (st, re) => F(st).mods.some(m => re.test(m.nm)), blade = st => inForce(st, /^The Blade$/);
-  const blowCost = st => (shoots(st) && !blade(st) ? (st.char.weapon === 'Mechanical' || !has(st, 'Quickshot') ? 2 : 1) : 1);
-  const far = st => (shoots(st) && !blade(st)) || (blade(st) && has(st, 'Throw and Recall')) || inForce(st, /^Reach of Thought$/);
-  const reach = (st, i) => F(st).foes[i].near || far(st);
+  const blowCost = st => (shoots(st) && !blade(st) ? (st.char.weapon === 'Mechanical' || !has(st, 'Quickshot') ? 2 : 1) + (F(st).me.reload ? 1 : 0) : 1);
+  const throws = st => !!(gr(st) && gr(st).thrown);
+  const far = st => ((shoots(st) || throws(st)) && !blade(st)) || (blade(st) && has(st, 'Throw and Recall')) || inForce(st, /^Reach of Thought$/);
+  // a long weapon also strikes a foe who is one step away: who has just backed off or was pushed, and in a narrow place whoever stands behind the first
+  const oneStep = (st, i) => { const f = F(st), e = f.foes[i]; return !e.near && !!(e.step || (st.duel && st.duel.narrow && f.foes.some((x, j) => j !== i && !x.out && x.near))); };
+  const reach = (st, i) => F(st).foes[i].near || far(st) || (!!gr(st) && gr(st).long && !blade(st) && oneStep(st, i));
+  // the techniques of the weapon in the hand; iron on the knuckles still counts as an empty hand
+  const tech = (st, n) => { const g = gr(st); return !!g && !forced(st) && held(st.char).some(h => { if (h.name !== n) return false; const c = (listArms(n) || {}).cls; return c === g.cls || (c === 'Unarmed' && g.empty); }); };
+  const busy = st => { const me = ME(st), e = me.busy ? F(st).foes[me.busy - 1] : null; return e && !e.out && e.c.Held === 1 ? me.busy : 0; };      // the weapon that holds somebody strikes nobody
+  // what a blow of yours meets: what the foe wears, whether it is an opening, a run, a tired answer, and the steps of momentum
+  function meets(st, i) {
+    const f = F(st), me = f.me, e = f.foes[i], w = K.skinOf(e.b); return { wear: w.wear, word: w.word, open: !!(e.c.Prone || e.c.Held || e.c.Bound || e.c.Paralysed || e.open > 0 || e.came || me.hid === 'hidden'), ran: !!me.ran, tired: e.ans > 0 || e.defl > 0, up: forced(st) ? 0 : K.flowOf(gr(st), me.flow), only: trickIs(st, 'Kusarigama') ? (e.near ? 'Slash' : 'Crush') : '' };
+  }
   const fatigue = st => {                         // 0 fresh, 1 Winded, 2 Spent (rulebook 1.3)
     const f = F(st), me = f.me; if (f.rage) return 0;
     const from = has(st, 'Tireless') ? 99 : (has(st, 'Long Fight') ? 9 : 6) + (curse(st, 3) ? 2 : 0);
@@ -181,15 +215,19 @@ function make(K) {
   }
   function foeSide(st, i, value, o) {             // the side of a beast; o.own = on its own turn, o.body = a roll of its body
     const e = F(st).foes[i], a = { level: e.b.level, number: value || 0 }; let p = 0;
-    if (o.own && foeFat(st)) p -= 5; if (o.body && e.c.Weakened) p -= 5; if (e.c.Frightened || o.dis) a.dis = true; if (o.adv) a.adv = true; if (p + (o.plus || 0)) a.plus = p + (o.plus || 0); return a;
+    if (o.own && foeFat(st)) p -= 5; if (o.body && e.c.Weakened) p -= 5; if (e.c.Frightened || o.dis) a.dis = true; if (o.adv) a.adv = true; if (e.spoil) { p -= 5; a.sp = i + 1; } if (p + (o.plus || 0)) a.plus = p + (o.plus || 0); return a;
   }
   const lifted = (st, i, n) => { const me = ME(st); return me.cup || (n === 2 ? has(st, 'Second Strike') || (has(st, 'Two Fronts') && me.last != null && me.last !== i) || (has(st, 'Closing In') && quarry(st, i)) || (has(st, 'Two Edges') && blade(st)) : has(st, 'Third Strike')); };
+  function manGuard(st, e) {                      // what a person can Deflect with now, and what is left of the Absorb: a shield can be passed by, hooked aside or weighed down
+    const b = e.b; if (lawOf(st) < 3 || !b.a3) return { deflect: b.Deflect, absorb: b.Absorb || 0, shield: !!b.shield, empty: !!e.lost }; const sh = !!b.shield && !e.axed && e.hook !== 1 && !trickIs(st, 'Flail'), arm = e.lost || e.hook === 2 ? null : b.dpArm;
+    return { deflect: sh ? b.dpShield : arm, absorb: b.shield && !sh && !b.fighter ? 0 : b.Absorb || 0, shield: sh, second: !!b.shield, arm: arm, empty: false };
+  }
   function foeAnswer(st, i, k, vs) {              // how the beast answers a blow or a spell of the body: by its card, and by what it still can do
     const e = F(st).foes[i], b = e.b, can = b.Evade != null && !e.c.Held && !e.c.Bound && !e.c.Prone && !e.c.Paralysed && !k.ab, ev = { name: 'Evade', number: b.Evade || 0, type: 'Evade' }, ab = { name: 'Absorb', number: b.Absorb || 0, type: 'Absorb' };
     if (man(e)) {
-      const free = !e.c.Held && !e.c.Bound && !e.c.Prone && !e.c.Paralysed, top = K.ceiling(b.level), me = F(st).me, cost = n => (n > 2 ? 9 : n > 1 ? 5 : 0), l = [], arrow = vs === 'spell' || vs === 'shot';
-      if (vs !== 'Evade' && b.Deflect != null && !e.c.Paralysed && !e.lost && !k.nd && !me.hid && !(arrow && !b.shield)) l.push({ name: 'Deflect', number: b.Deflect, type: 'Deflect', no: e.defl + 1 });
-      if (free && !k.ab) l.push({ name: 'Evade', number: b.Evade || 0, type: 'Evade', no: e.ans + 1 }); if (vs !== 'Evade' && !k.na) l.push({ name: 'Absorb', number: b.Absorb || 0, type: 'Absorb', no: 1 });
+      const gd = manGuard(st, e), free = !e.c.Held && !e.c.Bound && !e.c.Prone && !e.c.Paralysed, top = K.ceiling(b.level), me = F(st).me, cost = n => (n > 2 ? 9 : n > 1 ? 5 : 0), l = [], arrow = vs === 'spell' || vs === 'shot';
+      if (vs !== 'Evade' && gd.deflect != null && !e.c.Paralysed && !gd.empty && !k.nd && !me.hid && !(arrow && !gd.shield)) l.push({ name: 'Deflect', number: gd.deflect, type: 'Deflect', no: (gd.second && !gd.shield ? e.defl2 || 0 : e.defl) + 1, hand: gd.second && !gd.shield ? 'w' : '' }); if (gd.shield && gd.arm != null && !arrow && vs !== 'Evade' && !e.c.Paralysed && !k.nd && !me.hid) l.push({ name: 'Deflect', number: gd.arm, type: 'Deflect', no: (e.defl2 || 0) + 1, hand: 'w' });      // a shield and a weapon tire each on its own
+      if (free && !k.ab) l.push({ name: 'Evade', number: b.Evade || 0, type: 'Evade', no: e.ans + 1 }); if (vs !== 'Evade' && !k.na) l.push({ name: 'Absorb', number: gd.absorb, type: 'Absorb', no: 1 });
       if (!l.length) return { name: 'Evade', number: 0, type: 'Absorb', no: 1 }; const v = x => Math.min(top, x.number) - cost(x.no); let a = l[0]; for (const x of l) if (k.wa ? v(x) < v(a) : v(x) > v(a)) a = x;
       if (k.an && (b.Nerve || 0) < v(a)) a = { name: 'Nerve', number: b.Nerve || 0, type: 'Absorb', no: 1 }; return a;
     }
@@ -200,7 +238,7 @@ function make(K) {
   function answerSide(st, i, a, k) {
     const e = F(st).foes[i], d = foeSide(st, i, a.number, { body: a.type === 'Evade', dis: !!k.hd }); d.answer = a.type; if (a.type === 'Evade' || a.type === 'Deflect') d.answerNo = a.no || e.ans + 1; if (a.type === 'Evade' && st.duel && st.duel.bad) d.dis = true; return d;
   }
-  const answered = (e, a) => { if (a.type === 'Evade') e.ans++; else if (a.type === 'Deflect') e.defl++; };
+  const answered = (e, a) => { if (a.type === 'Evade') e.ans++; else if (a.type === 'Deflect') { if (a.hand === 'w') e.defl2 = (e.defl2 || 0) + 1; else e.defl++; if (a.hand != null) e.by = a.hand; } };
   const useNo = (st, key) => { const me = ME(st); return Math.min(3, curse(st, 4) ? me.rolled + 1 : (me.rep[key] || 0) + 1); };
   function countUse(st, key) { const me = ME(st); me.rep[key] = (me.rep[key] || 0) + 1; me.rolled++; }
   function blowSpec(st, i, o) {                   // your blow: { spec, ans, name, n }
@@ -208,9 +246,10 @@ function make(K) {
     return on(st, i, () => {
       const k = mods(st, 'blow'), at = wayScore(st, 'force'), carry = me.carry && !o.react, n = o.react || carry ? 1 : curse(st, 4) ? useNo(st, 'attack') : Math.min(3, me.atk + 1), up = k.h5 ? 5 : 0;
       let zone = o.part ? (o.part === 'head' ? 'head' : 'limb') : 'body', p = up; const first = o.part && !e.struck && has(st, 'First Blood');
-      if (first) zone = zone === 'head' ? 'limb' : 'body'; if (k.best) zone = 'body'; if (zone !== 'body' && !(first && o.part === 'head')) p += Math.min(5, buildN(st.char, 'Accuracy'));
+      if (first) zone = zone === 'head' ? 'limb' : 'body'; if (k.best || (o.part === 'leg' && trickIs(st, 'Naginata'))) zone = 'body'; if (zone !== 'body' && !(first && o.part === 'head')) p += Math.min(5, buildN(st.char, 'Accuracy'));
       if (first && o.part === 'head') p += Math.min(5, buildN(st.char, 'Accuracy'));
-      const a = side(st, at.name, k.top ? 99 : at.value, { own: !o.react, plus: p - (curse(st, 7) ? 1 : 0), adv: !!(k.ha || e.any || e.open > 0 || (e.c.Prone && e.near) || e.c.Stunned || (me.hid === 'hidden')), dis: e.hid === 'suspected' || !!me.c.Bound });
+      if ((o.hurl || (throws(st) && !forced(st) && !trickIs(st, 'Javelin') && !(gr(st).rank > 0))) && !e.near && !oneStep(st, i)) p -= Math.max(0, 5 - buildN(st.char, 'Accuracy'));      // a throw is near up to 20 ft
+      const a = side(st, at.name, k.top ? 99 : at.value, { own: !o.react, plus: p - (curse(st, 7) ? 1 : 0), adv: !!(k.ha || e.any || e.open > 0 || (e.c.Prone && e.near) || e.c.Stunned || (me.hid === 'hidden')), dis: e.hid === 'suspected' || !!me.c.Bound || !!st.char.raw });
       if (zone !== 'body') a.zone = zone; if (n > 1) { a.attackNo = n; if (lifted(st, i, n)) { a.second = true; a.third = true; } }
       unsuited(st, a); ground(st, i, a, far(st) && shoots(st)); if (o.fixed) { a.fixed = o.fixed; a.adv = a.dis = false; }
       const ans = foeAnswer(st, i, k, o.vs || (man(e) && shoots(st) && !blade(st) ? 'shot' : '')); return { spec: [a, answerSide(st, i, ans, k)], ans: ans, name: at.name, n: n };
@@ -218,14 +257,18 @@ function make(K) {
   }
   function ground(st, i, a, afar) {               // what the place does to a blow of yours
     const D = st.duel, e = F(st).foes[i]; if (e.guard) a.dis = true; if (!D) return a; const more = n => { const p = (a.plus || 0) + n; if (p) a.plus = p; else delete a.plus; };
-    if (D.dark && !D.sight && !afar) a.dis = true; if (D.dark && !D.sight && afar) a.dis = true; if (afar && !e.near && e.cover) more(-5 + Math.min(5, buildN(st.char, 'Accuracy'))); if (!afar && D.narrow && ['Strong', 'Ultra'].indexOf(st.char.weapon) >= 0 && !(st.char.weapon === 'Strong' && rankOf(st.char, 'Strong').n > 0)) more(-5); return a;
+    if (D.dark && !D.sight && !afar) a.dis = true; if (D.dark && !D.sight && afar) a.dis = true; if (afar && !e.near && e.cover && !F(st).me.aim) more(-5 + Math.min(5, buildN(st.char, 'Accuracy'))); if (!afar && D.narrow && (gr(st) ? gr(st).cramped && !forced(st) : ['Strong', 'Ultra'].indexOf(st.char.weapon) >= 0 && !(st.char.weapon === 'Strong' && rankOf(st.char, 'Strong').n > 0))) more(-5); return a;
   }
   function myAnswers(st, bl) {                    // the ways you can meet a blow: [{ name, id, number, type, no }]
     const f = F(st), me = f.me, ch = st.char, e = f.foes[bl.i], k = on(st, bl.i, () => mods(st, 'def')), list = on(st, bl.i, () => answerList(ch, st)), cap = ceilingOf(ch), out = [], down = curse(st, 55) && me.after10 ? 2 : 0;
     const absorb = list.find(x => x.name === 'Absorb'), evade = list.find(x => x.name === 'Evade'), pane = list.find(x => x.name === 'Arcane Construct');
     const put1 = (id, name, number, type, no, extra) => out.push(Object.assign({ id: id, name: name, number: k.topa ? 99 : number, type: type, no: no, down: down }, extra));      // what a curse takes is taken after the ceiling
     if (!bl.grab) put1('Absorb', 'Absorb', absorb.number + (curse(st, 52) && me.still ? 2 : 0), ch.selfAbs ? 'Evade' : 'Absorb', ch.selfAbs ? me.ans.a + 1 : 1);
-    if (bl.sur !== 'hidden' && bl.sur !== 'suspected') {      // it needs a blow seen coming
+    const g3 = gr(st); if (g3) { if (bl.sur !== 'hidden' && bl.sur !== 'suspected') {
+      const steel = has(st, 'Wall of Steel'), hands = []; if (g3.dp && !busy(st) && (!g3.bare || has(st, 'Empty Hand'))) { hands.push(['w', g3.bare ? 'your open hand' : guardWord(st) === 'your shield' ? 'your weapon' : guardWord(st), g3.dp]); if (g3.off) hands.push(['v', 'your second weapon', K.armRow(g3.off).dp || 1]); } if (bl.shot) hands.length = 0; if (ch.shield && !g3.noShield) hands.push(['s', 'your shield', { Small: 2, Large: 3, Tower: 4 }[ch.shield] || 2]);
+      let best = null; for (const h of hands) { const own = h[0] === 'w', used = me.ans[h[0]], no = steel || (own && me.staff) ? 1 : own && g3.n === 'Three-section staff' ? Math.max(1, used) : used + 1, v = Math.min(cap, h[2]) - (no > 2 ? 9 : no > 1 ? 5 : 0); if (!best || v > best.v) best = { v: v, h: h, no: no }; }      // two clean Deflects with a three-section staff, one that does not tire after a blow with a quarterstaff
+      if (best) put1('Deflect', 'Deflect', best.h[2], 'Deflect', best.no, { hand: best.h[0], plus: (me.fg ? 5 : 0) - (me.lung ? 5 : 0), what: best.h[1] }); } }
+    else if (bl.sur !== 'hidden' && bl.sur !== 'suspected') {      // it needs a blow seen coming
       const bare = !ch.weapon || ch.weapon === 'Unarmed', w = C.weapons.classes.find(x => x.class === (ch.weapon || 'Unarmed')), dp = Math.max(1, num(w && w.base_DP) || 1), steel = has(st, 'Wall of Steel'), hands = [];
       if (!bare || has(st, 'Empty Hand')) { hands.push(['w', bare ? 'your open hand' : 'your weapon', dp]); if (auto(ch).dual && !ch.shield && (ch.weapon === 'Fast' || ch.weapon === 'Mid')) hands.push(['v', 'your second weapon', dp]); }
       if (bl.shot) hands.length = 0;               // only a shield Deflects a shot
@@ -292,8 +335,8 @@ function make(K) {
     if (surprise) { f.ord = [0, 'you']; tell(st, 'surprise', 0); if (curse(st, 51)) addMine(st, rng, 'Stunned'); }
     else if (curse(st, 33)) { f.ord = [0, 'you']; tell(st, 'first_foe', 0); }
     else {
-      const cap = ceilingOf(st.char), m = Math.min(cap, valueOf(st.char, 'Agility') + (st.char.agi || 0)), t = f.foes[0].b.Evade || 0; let x, y, g = 0; do { x = die(st, rng, 20); y = die(st, rng, 20); } while (x + m === y + t && ++g < 50);
-      const v = (name, what, d, n) => ({ name: name, what: what, dice: [d], die: d, num: n, step: 0, adv: 0, total: d + n }), A = v('You', 'Agility', x, m), B = v('The ' + b.kind, 'who begins', y, t), mine = A.total > B.total;
+      const cap = ceilingOf(st.char), sheath = trickIs(st, 'Katana'), m = Math.min(cap, valueOf(st.char, 'Agility') + (st.char.agi || 0)) + (sheath ? 5 : 0), t = f.foes[0].b.Evade || 0; let x, y, g = 0; do { x = die(st, rng, 20); y = die(st, rng, 20); } while (x + m === y + t && ++g < 50);
+      const v = (name, what, d, n) => ({ name: name, what: what, dice: [d], die: d, num: n, step: 0, adv: 0, total: d + n }), A = v('You', sheath ? 'Agility, the katana in its sheath' : 'Agility', x, m), B = v('The ' + b.kind, 'who begins', y, t), mine = A.total > B.total;
       put(st, 'roll', sideText(A) + '. ' + sideText(B) + '. ' + (mine ? 'You begin.' : 'It begins.'), { a: A, b: B, win: mine ? 'a' : 'b', why: mine ? 'you begin' : 'it begins', mini: 1 });
       f.ord = mine ? ['you', 0] : [0, 'you']; tell(st, mine ? 'first_you' : 'first_foe', 0);
     }
@@ -334,7 +377,7 @@ function make(K) {
     if (st.duel) { if (f.wait.length && alive(st).length < 2) stepIn(st, rng); return; }
     if (f.foes.length < 2 && clockFull(st) && S.draw(st.seed, 'fight second ' + st.at, 2) === 0) { const b = secondOf(st); if (b && b.kind !== f.foes[0].b.kind) { f.foes.push(mkFoe(st, b, false)); f.ord.push(f.foes.length - 1); f.top = Number(num(b.Attack) > f.foes[0].b.Attack); tell(st, 'second', 0, { other: b.kind }); put(st, 'num', foeLine(st, b)); gfirst(st, 'full_two', vars(st)); } }
   }
-  const foeLine = (st, b) => b.kind + (b.size ? ', ' + sizeWord(b).toLowerCase() : '') + ', level ' + b.level + ': Attack ' + b.Attack + ', damage ' + b.damage + ', Absorb ' + b.Absorb + ', Evade ' + b.Evade + ', Nerve ' + b.Nerve + ', ' + b.HP + ' Hit Points.';
+  const foeLine = (st, b) => b.kind + (b.size ? ', ' + sizeWord(b).toLowerCase() : '') + ', level ' + b.level + ': Attack ' + b.Attack + ', damage ' + (lawOf(st) > 2 ? K.levelled(b.damage, b.level) : b.damage) + ', Absorb ' + b.Absorb + ', Evade ' + b.Evade + ', Nerve ' + b.Nerve + ', ' + b.HP + ' Hit Points.' + (lawOf(st) > 2 ? ' It wears ' + K.skinOf(b).word + '.' : '');
   function breakOff(st, rng) {
     const f = F(st), LAST = lastOf(f), sum = k => f.foes.reduce((n, e) => n + e[k], 0), foeLost = f.foe0 + f.foes.slice(1).reduce((n, e) => n + e.max, 0) - sum('hp'), meLost = f.hp0 - st.hp, yields = foeLost * st.hpMax > meLost * sum('max');
     tell(st, yields ? 'limit' : 'limit_you'); put(st, 'num', 'After ' + LAST + ' rounds: ' + (st.duel ? 'the other side' : 'it') + ' lost ' + foeLost + ' of ' + sum('max') + ' Hit Points, you lost ' + meLost + ' of ' + st.hpMax + '.');
@@ -354,19 +397,19 @@ function make(K) {
     if (i != null && f.twin === i && ['Held', 'Crippled', 'Bleeding'].indexOf(name) >= 0) addFoe(st, rng, i, name, 1, true);
   }
   function startMine(st, rng) {
-    const f = F(st), me = f.me, a = auto(st.char); f.mine = 1; Object.assign(me, { atk: 0, hits: 0, rolled: 0, rep: {}, guard: 0, fg: 0, ans: { e: 0, w: 0, v: 0, s: 0, a: 0 }, moves: 0, still: 1, qc: 0, last: null, carry: 0, cup: 0, free: 0, hr: 0, off: 0, broke: 0 });
+    const f = F(st), me = f.me, a = auto(st.char); f.mine = 1; Object.assign(me, { atk: 0, hits: 0, rolled: 0, rep: {}, guard: 0, fg: 0, ans: { e: 0, w: 0, v: 0, s: 0, a: 0 }, moves: 0, still: 1, qc: 0, last: null, carry: 0, cup: 0, free: 0, hr: 0, off: 0, broke: 0 }); if (gr(st)) { me.gs = me.turned = me.aim = me.ran = me.staff = me.went = me.lunged = me.lung = 0; if (me.busy && !busy(st)) me.busy = 0; for (const e of f.foes) e.hook = 0; }
     f.mods = f.mods.filter(m => m.span !== 'turn');
     const base = me.legs ? 1 : me.c.Dazed || fatigue(st) >= 2 ? 2 : 3; me.max = 3; me.act = Math.max(0, base - me.lose - me.debt); me.lose = 0; me.debt = 0; me.base = base;
     const n = Math.max(0, st.char.scores.Stamina || 0) * (a.regen || 0); if (f.round > 1 && n && st.hp * 2 < st.hpMax) { st.hp = Math.min(st.hpMax, st.hp + n); put(st, 'num', 'Final Stand gives back ' + n + ' Hit Points. You: ' + st.hp + ' of ' + st.hpMax + '.'); }
     if (f.round > 1 && a.breath && st.pool.Breath != null) st.pool.Breath = Math.min(poolMax(st.char, 'Breath'), st.pool.Breath + 1);
     if (me.c.Bleeding) { const x = bleed(st, rng, 'Bleeding', st.char.level, 4); st.hp = Math.max(0, st.hp - x.n); tell(st, 'bleed_you', null, { dmg: x.n }); put(st, 'num', x.line + '. You: ' + st.hp + ' of ' + st.hpMax + '.'); if (st.hp <= 0 && drop(st, rng)) return; }
     if (me.act > 0) put(st, 'ask', say(st, 'turn') + (me.act < 3 ? ' You have ' + (me.act === 1 ? 'one action.' : 'two actions.') : ''), { part: 'turn' }); else put(st, 'ask', 'Round ' + f.round + '. You have no action this turn.', { part: 'turn' });
-    gfirst(st, 'full_turn', vars(st));
+    gfirst(st, 'full_turn', vars(st)); if (gr(st) && held(st.char).some(h => FULL[h.name] && FULL[h.name].tech && tech(st, h.name))) gfirst(st, 'tech', vars(st));
   }
   function endMine(st, rng) {
     const f = F(st), me = f.me; const left = Math.max(0, me.act), hold = me.c.Dazed || me.c.Stunned ? 0 : Math.min(2, me.hold2 + left); me.act = 0; me.hold = hold; me.hold2 = 0; me.still = me.moves ? 0 : 1; me.wild = 0; me.cup = 0; me.sweep = 0;
     if (me.c.Stunned) delete me.c.Stunned; if (me.c.Dazed) delete me.c.Dazed; if (me.fresh > 0) me.fresh--;
-    for (const e of f.foes) if (e.open > 0) e.open--;
+    for (const e of f.foes) { if (e.open > 0) e.open--; if (e.came) e.came = 0; } if (me.flow && !me.atk) me.flow = 0;      // a turn without a blow stops the momentum
     if (has(st, 'Shake It Off')) { const c = BAD.concat(['Weakened']).find(x => me.c[x]); if (c) { const lv = f.foes[f.tgt].b.level, spec = [Object.assign(side(st, 'Stamina', valueOf(st.char, 'Stamina'), { hold: false }), { adv: false }), { level: lv, number: f.foes[f.tgt].b.Attack, answer: 'Absorb' }], r = rollOff(st, rng, spec[0], spec[1]); putRoll(st, r, 'You', 'Stamina, Shake It Off', The(tgt(st)), 'the wound'); if (r.win === 'attack') { delete me.c[c]; tell(st, 'shaken'); } } }
     if (f.rage) {
       if (!me.drew && !(f.did.last)) me.empty++; me.drew = 0;
@@ -377,7 +420,7 @@ function make(K) {
 
   // ---------- the turn of a beast
   function startFoe(st, rng, i) {
-    const f = F(st), e = f.foes[i]; f.q = 1; e.n = 0; e.ans = 0; e.did = {}; e.leaving = false; if (man(e)) { e.defl = 0; e.guard = 0; }
+    const f = F(st), e = f.foes[i]; f.q = 1; e.n = 0; e.ans = 0; e.did = {}; e.leaving = false; if (man(e)) { e.defl = 0; e.guard = 0; if (e.defl2) e.defl2 = 0; }
     let base = e.c.Dazed ? 2 : 3; if (e.c.Paralysed || e.c.Unconscious) base = 0; e.act = Math.max(0, base - e.lose); if (e.lose >= 2 && e.c.Stunned) e.act = Math.min(e.act, 1); e.lose = 0;
     for (const [name, sides, kind] of [['Bleeding', 4, 'bleed_foe'], ['Burning', 6, 'burn_foe'], ['Freezing', 4, 'cold_foe'], ['Choking', 4, 'choke_foe']]) if (e.c[name]) {
       const lv = name === 'Burning' || (name === 'Freezing' && e.c[name] > 1) ? e.c[name] : e.b.level, x = bleed(st, rng, name, lv, sides); e.hp = Math.max(0, e.hp - x.n); tell(st, kind, i, { dmg: x.n }); put(st, 'num', x.line + '. ' + foeHp(e)); if (name === 'Bleeding' || name === 'Choking') f.me.drew = 1;
@@ -401,8 +444,9 @@ function make(K) {
   const stuck = e => !!(e.c.Held || e.c.Bound || e.c.Crippled || e.c.Dismembered || e.c.Prone);
   function foeStep(st, rng, i) {                  // one thing a beast does, by the card of its kind
     const f = F(st), me = f.me, e = f.foes[i], b = e.b, kind = b.kind, d = e.did, spend = n => { e.act -= n; }, stop = () => { e.act = 0; };
-    if (e.leaving) { e.leaving = false; if (!e.near) return; e.near = false; tell(st, kind === 'Charger' || kind === 'Herbivore' || (man(e) && !e.c.Frightened) ? 'past' : 'backs', i); if (me.c.Held === 1 + i) delete me.c.Held; return; }
+    if (e.leaving) { e.leaving = false; if (!e.near) return; e.near = false; e.step = (man(e) || kind === 'Scavenger' || kind === 'Prowler' || kind === 'Ambusher') && !e.c.Frightened ? 1 : 0; tell(st, kind === 'Charger' || kind === 'Herbivore' || (man(e) && !e.c.Frightened) ? 'past' : 'backs', i); if (me.c.Held === 1 + i) delete me.c.Held; return; }
     if (e.c.Burning) { spend(1); delete e.c.Burning; tell(st, 'f_douse', i); return; }
+    if (e.pin) { spend(1); e.pin = 0; tell(st, 'trick', i, null, 'unpin'); return; }
     if (e.c.Choking || e.c.Held === 1) {          // your hold: a choke takes two actions, each a won roll-off
       spend(1); const s = side(st, 'Strength', valueOf(st.char, 'Strength'), { own: false }), spec = [foeSide(st, i, b.Attack, { own: true, body: true, dis: has(st, 'Iron Grip') }), Object.assign(s, { answer: 'Absorb' })]; d.tries = (d.tries || 0) + 1; if (d.tries > 1) spec[0].attackNo = d.tries; const r = rollOff(st, rng, spec[0], spec[1]); putRoll(st, r, The(e), 'to break free', 'You', 'Strength');
       if (r.win === 'attack') { d.free = (d.free || 0) + 1; if (!e.c.Choking || d.free > 1) { delete e.c.Choking; delete e.c.Held; tell(st, 'f_loose', i); } else tell(st, 'f_loose_no', i); } else tell(st, 'f_loose_no', i); return;
@@ -417,7 +461,7 @@ function make(K) {
     const scared = !!e.c.Frightened, maimed = !!(e.c.Crippled || e.c.Dismembered); if (man(e)) return manTurn(st, rng, i, scared, maimed);
     if (scared && leaves(e) && (!e.corner || kind === 'Herbivore') && !maimed) { if (e.near) { spend(1); d.backed = 1; return leaveMe(st, i); } stop(); if (!d.backed) tell(st, 'cower', i); return; }
     if (!e.near && (scared || maimed)) { stop(); tell(st, 'cower', i); return; }      // frightened: it cannot move closer
-    const go = n => { spend(n || 1); e.near = true; tell(st, 'come', i, null, TF.come[kind] ? kind : 'Prowler'); };
+    const go = n => { spend(n || 1); e.near = true; e.came = 1; e.step = 0; tell(st, 'come', i, null, TF.come[kind] ? kind : 'Prowler'); comes(st, i); };
     switch (kind) {
       case 'Charger': if (!e.near && d.atk) return stop(); if (!e.near) { d.charge = 1; return go(); } if (!d.atk) return strike(st, i); if (!d.past && !maimed && me.c.Held !== 1 + i) { d.past = 1; spend(1); return leaveMe(st, i); } return stop();
       case 'Juggernaut': if (!e.near) return go(); if ((d.atk || 0) < 2) return strike(st, i); return stop();
@@ -435,7 +479,7 @@ function make(K) {
         if (!e.near) {
           if (e.act < 2) { stop(); if (!e.hid) return sneak(st, rng, i, 'f_hide', 'f_hide_no'); tell(st, 'f_wait', i); return; }
           spend(2); d.crept = 1; if (e.hid !== 'hidden') { sneak(st, rng, i, '', 'f_seen'); if (!e.hid && F(st) === f && !e.out) { if (nerve(st, rng, i, 'kind')) return; if (e.c.Frightened) { stop(); return; } } }
-          e.near = true; if (e.hid) tell(st, 'come', i, null, 'Prowler'); return;
+          e.near = true; e.came = 1; e.step = 0; if (e.hid) tell(st, 'come', i, null, 'Prowler'); return;
         }
         if (!d.atk) return strike(st, i); if (d.crept || maimed) return stop();
         if (!d.past) { d.past = 1; spend(1); return leaveMe(st, i); } stop(); if (!e.near) return sneak(st, rng, i, 'f_hide', 'f_hide_no');
@@ -445,15 +489,16 @@ function make(K) {
   const crowded = (st, i) => !!(st.duel && st.duel.narrow && alive(st).some(j => j !== i && F(st).foes[j].near));      // a narrow place: one foe at a time can reach you
   function manTurn(st, rng, i, scared, maimed) {
     const f = F(st), e = f.foes[i], b = e.b, d = e.did, spend = n => { e.act -= n; }, stop = () => { e.act = 0; }, guard = () => { stop(); if (!e.guard) { e.guard = 1; tell(st, 'f_guard', i); } };
+    if (e.axed) { spend(1); e.axed = 0; tell(st, 'trick', i, null, 'unstuck'); return; }
     if (e.lost === 1 && (e.near || !scared)) { spend(1); e.lost = 0; tell(st, 'f_pick', i); return; }
     if (e.c.Bleeding && e.act >= 2 && !d.atk && e.hp * 2 <= e.max) { spend(2); delete e.c.Bleeding; tell(st, 'f_bind', i); return; }
     if (scared && leaves(e) && !e.corner && !maimed) { if (e.near) { spend(1); d.backed = 1; return leaveMe(st, i); } stop(); if (!d.backed) tell(st, 'cower', i); return; }
-    const shot = b.shot && !e.lost, style = shot ? 'far' : b.style === 'far' ? 'line' : b.style, go = () => { spend(1); e.near = true; e.cover = 0; tell(st, 'come', i, null, style); };
+    const shot = b.shot && !e.lost, style = shot ? 'far' : b.style === 'far' ? 'line' : b.style, go = () => { spend(1); e.near = true; e.came = 1; e.step = 0; e.cover = 0; tell(st, 'come', i, null, style); comes(st, i); };
     if (!e.near && !shot && (scared || maimed || crowded(st, i))) return guard();
     if (style === 'line') { if (!e.near) { if (f.round === 1 && !f.hurt && !(f.struckIt && Object.keys(f.struckIt).length)) return guard(); return go(); } if ((d.atk || 0) < 2) return strike(st, i); return guard(); }
     if (style === 'back') {
       if (!e.near && d.atk) return guard();
-      if (!e.near) { if (e.act > 2 && (hiding(st) || alive(st).some(j => j !== i && f.foes[j].near))) { spend(2); d.crept = 1; if (e.hid !== 'hidden') sneak(st, rng, i, '', 'f_seen'); e.near = true; e.cover = 0; if (e.hid) tell(st, 'come', i, null, 'back'); return; } return go(); }
+      if (!e.near) { if (e.act > 2 && (hiding(st) || alive(st).some(j => j !== i && f.foes[j].near))) { spend(2); d.crept = 1; if (e.hid !== 'hidden') sneak(st, rng, i, '', 'f_seen'); e.near = true; e.came = 1; e.step = 0; e.cover = 0; if (e.hid) tell(st, 'come', i, null, 'back'); return; } return go(); }
       if (!d.atk) return strike(st, i); if (d.crept || maimed || d.past) return guard(); d.past = 1; spend(1); return leaveMe(st, i);
     }
     if (style === 'hard') {
@@ -481,6 +526,7 @@ function make(K) {
     // while you hold a beast, it can stand in the way of the blow of another
     const s = has(st, 'Living Shield') && !f.shield && !grab ? f.foes.findIndex((x, j) => j !== i && !x.out && x.c.Held) : -1;
     if (s >= 0) { f.shield = 1; const h = f.foes[s], spec = [foeSide(st, i, e.b.Attack, { own: true, body: true }), foeSide(st, s, h.b.Absorb, {})], r = rollOff(st, rngOf(st), spec[0], Object.assign(spec[1], { answer: 'Absorb' })); tell(st, 'shield', s); putRoll(st, r, The(e), 'Attack', The(h), 'Absorb'); if (r.win === 'attack') { const d = rollExpr(st, rngOf(st), hurts), n = Math.max(0, d.total); h.hp = Math.max(0, h.hp - n); put(st, 'num', 'Damage: ' + hurts + ' = ' + n + shown(d.dice) + '. ' + foeHp(h)); if (h.hp <= 0) fall(st, rngOf(st), s, false); } return; }
+    if (!grab && (me1 => me1.c.Prone || me1.c.Held || me1.c.Bound || me1.c.Stunned)(f.me)) e.shame = 1;      // it struck the helpless
     f.blow = { i: i, n: grab ? 1 : e.n, sur: sur, grab: grab ? 1 : 0, then: '' }; if (shot) f.blow.shot = 1; if (e.did.aim) { f.blow.aim = 1; e.did.aim = 2; }
   }
   const foeDamage = e => (man(e) && e.lost ? e.b.fists : e.b.damage);
@@ -489,30 +535,38 @@ function make(K) {
     const free = has(st, 'Long Stride') && !f.follow, follow = has(st, 'No Escape') && quarry(st, i);
     if ((canReact(st) && meleeReady(st)) || (follow && !ME(st).c.Held)) f.re = { i: i, why: 'leaves', follow: follow ? (free ? 2 : 1) : 0, strike: canReact(st) && meleeReady(st) ? 1 : 0 };
   }
-  const meleeReady = st => !(shoots(st) && !blade(st)) && !(curse(st, 26) && F(st).round === 1) && !(ME(st).hid);
+  const comes = (st, i) => { const f = F(st), g = gr(st); if (g && g.form === 'Sweeping' && !g.shaped && g.rank > 0 && !forced(st) && f.foes[i].hid !== 'hidden' && canReact(st) && meleeReady(st)) f.re = { i: i, why: 'comes', follow: 0, strike: 1 }; };
+  const meleeReady = st => !busy(st) && !(shoots(st) && !blade(st)) && !(curse(st, 26) && F(st).round === 1) && !(ME(st).hid);
 
   // ---------- your answer to a blow
   function answer(st, rng, id, r) {
     const f = F(st), me = f.me, bl = f.blow, e = f.foes[bl.i], x = id === 'best' ? bestAnswer(st, bl, r).x : myAnswers(st, bl).find(y => y.id === id); if (!x) throw new Error('you cannot answer that way now');
     if (r) { if (!canReact(st)) throw new Error('you have no action to give for it'); }
     const spec = foeBlowSpec(st, bl, x, r); if (r) payReact(st);
-    if (x.id === 'Evade') me.ans.e++; else if (x.id === 'Deflect') { me.ans[x.hand]++; me.fg = 0; } else if (x.id === 'Absorb' && st.char.selfAbs) me.ans.a++; if (r === 'guard') me.guard = 1;
+    if (x.id === 'Evade') me.ans.e++; else if (x.id === 'Deflect') { if (x.hand === 'w' && me.staff) me.staff = 0; else me.ans[x.hand]++; me.fg = 0; me.lung = 0; } else if (x.id === 'Absorb' && st.char.selfAbs) me.ans.a++; if (r === 'guard') me.guard = 1;
+    const hb = !bl.grab && man(e) && e.b.a3 && !e.lost ? K.biteOf(e.b.a3, onMe(st, bl)) : null;
     me.after10 = 0; me.dis1 = 0; if (!bl.grab) { me.guard = 0; e.ome = 0; } f.blow = null; st.phase = 'fight';
     const roll = rollOff(st, rng, spec[0], spec[1]); putRoll(st, roll, The(e), bl.grab ? 'Grapple' : 'Attack', 'You', x.name + (r === 'brace' ? ', braced' : '')); gwhy(st, roll, spec, false, tag1(e));
-    return settle(st, rng, { k: 'answer', f: 1, i: bl.i, a: x.id, n: x.name, grab: bl.grab, sur: bl.sur, then: bl.then, beast: tag1(e), charge: e.did.charge || 0, shot: bl.shot || 0 }, roll, spec);
+    return settle(st, rng, { k: 'answer', f: 1, i: bl.i, a: x.id, n: x.name, grab: bl.grab, sur: bl.sur, then: bl.then, beast: tag1(e), charge: e.did.charge || 0, shot: bl.shot || 0, hb: hb }, roll, spec);
+  }
+  function onMe(st, bl) {                         // what a blow meets on you
+    const me = ME(st), e = F(st).foes[bl.i], k = on(st, bl.i, () => mods(st, 'def')), lv = spellLevel(st.char), suit = k.arm ? (lv >= 4 ? 'Heavy' : lv >= 2 ? 'Medium' : 'Light') : '', wear = suit || st.char.wears || ''; return { wear: wear, word: K.WORN[wear], open: !!(me.c.Prone || me.c.Held || me.c.Bound || me.c.Stunned || e.ome > 0 || bl.sur === 'hidden' || me.went === bl.i + 1) };
+  }
+  function manHurts(st, e, hb) {                  // the dice of a person with the steps of the kind of blow
+    const b = e.b, n = b.a3.step + (hb ? hb.n : 0), most = K.AR.ladder.length; return withAdd(K.levelled(K.rung(n), b.level), b.skill - (b.a3.bare ? 1 : 0) + Math.max(0, n - most));
   }
   function answerDone(st, rng, c, r) {
     const f = F(st), me = f.me, e = f.foes[c.i], b = e.b, k = on(st, c.i, () => mods(st, 'def')), first = !e.first; if (!c.grab) e.first = 1;
     if (c.grab) { if (r.win) { if (freeHold(st)) { tell(st, 'choke_hold', c.i); } else { addMine(st, rng, 'Held', c.i); tell(st, 'f_grab', c.i); } } else tell(st, 'f_grab_no', c.i); if (r.dt - r.at >= OPEN && !r.win) e.open = Math.max(e.open, 1); return run(st, rng); }
     const margin = r.at - r.dt;
     if (r.win) {
-      let expr = foeDamage(e); if (k.fs) expr = String(expr).replace(/\d*d\d+(\s*\+\s*d\d+)?/, m => stepUp(m, -1)); if (me.legs) me.legs = 2;
+      let expr = c.hb && c.hb.n ? manHurts(st, e, c.hb) : foeDamage(e); if (c.hb && c.hb.n) { const t = c.hb.k + ' on ' + c.hb.on + ': ' + splitDie(e.b.damage).dice.replace(/\+/g, ' + ') + ' becomes ' + splitDie(expr).dice.replace(/\+/g, ' + '); if (e.bit !== t) { e.bit = t; put(st, 'num', t + '.', { part: 'bite' }); } } if (k.fs) expr = String(expr).replace(/\d*d\d+(\s*\+\s*d\d+)?/, m => stepUp(m, -1)); if (me.legs) me.legs = 2;
       const crit = r.ad === 20 && r.at > r.dt, m = /^(.*?)([+-]\d+)?$/.exec(expr.replace(/\s+/g, '')), dice = m[1], add = Number(m[2] || 0), one = rollExpr(st, rng, dice), two = crit ? rollExpr(st, rng, dice) : null, main = two ? Math.max(one.total + two.total, diceMax(dice)) : one.total, full = Math.max(0, main + add), soak = Math.min(full, Math.max(0, (st.char.absorb || 0) - ceilingOf(st.char)));
       const after = full - soak, dmg = k.half ? Math.floor(after / 2) : after; st.hp = Math.max(0, st.hp - dmg);
       if (!dmg && st.duel) tell(st, 'foe_harmless', c.i); else tell(st, crit ? 'foe_crit' : 'foe_hit', c.i, { dmg: dmg }, crit ? null : man(e) ? (e.lost || b.weapon === 'Unarmed' ? 'hands' : c.shot ? 'shot' : 'arm') : b.kind);
-      put(st, 'num', 'Damage: ' + dice + (crit ? ' twice' : '') + (add ? ' ' + plus(add) : '') + ' = ' + full + shown(one.dice.concat(two ? two.dice : [])) + (soak ? ', your armour takes ' + soak : '') + (k.half ? ', halved: ' + dmg : '') + '. You: ' + st.hp + ' of ' + st.hpMax + '.'); if (dmg) speak(st, c.i, st.hp * 4 < st.hpMax ? 'winning' : 'hits', 3);
+      put(st, 'num', 'Damage: ' + dice + (crit ? ' twice' : '') + (add ? ' ' + plus(add) : '') + ' = ' + full + (lawOf(st) > 2 ? K.shownMany : shown)(one.dice.concat(two ? two.dice : [])) + (soak ? ', your armour takes ' + soak : '') + (k.half ? ', halved: ' + dmg : '') + '. You: ' + st.hp + ' of ' + st.hpMax + '.'); if (dmg) speak(st, c.i, st.hp * 4 < st.hpMax ? 'winning' : 'hits', 3);
       f.hurt = 1; if (k.back && after > dmg) { const n = after - dmg; e.hp = Math.max(0, e.hp - n); put(st, 'text', sayUse(st, 'back', { say: f.mods.find(m => m.k.back).nm }, { dmg: n }, c.i), { part: 'back' }); put(st, 'num', foeHp(e)); }
-      if (crit) { gfirst(st, 'full_crit', vars(st)); if (draws(e) && dmg) addMine(st, rng, 'Bleeding', c.i); }
+      if (crit) { gfirst(st, 'full_crit', vars(st)); if (draws(e) && dmg && !(e.b.a3 && ((c.hb && c.hb.k) || e.b.a3.kinds[0]) === 'Crush')) addMine(st, rng, 'Bleeding', c.i); }
       f.mods = f.mods.filter(m => m.span !== 'hit' || (m.on != null && m.on !== c.i));
       if (margin >= OPEN) { e.ome = 2; if (curse(st, 23)) addMine(st, rng, 'Crippled', c.i); }
       if (dmg * 4 >= st.hpMax) { if (curse(st, 28)) costMe(st, 1); if (curse(st, 43)) me.wild = 1; }
@@ -550,28 +604,41 @@ function make(K) {
 
   // ---------- what a blow of yours does
   function blow(st, rng, i, o) {                  // o: part, react, id (an ability that is a blow), sweep
-    const f = F(st), me = f.me, e = f.foes[i], q = blowSpec(st, i, o), h = o.id ? held(st.char).find(x => x.id === o.id) : null, dice = h ? on(st, i, () => powerDice(st, h)) : null;
+    const met = gr(st) ? meets(st, i) : null, tn = o.tech || '', f = F(st), me = f.me, e = f.foes[i], q = blowSpec(st, i, o), h = o.id ? held(st.char).find(x => x.id === o.id) : null, dice = h ? on(st, i, () => powerDice(st, h)) : null;
     if (!o.react) { me.atk++; me.rolled++; me.rep.attack = me.atk; me.carry = 0; if (q.n > 1 && q.spec[0].second && me.cup) me.cup = 0; if (q.n > 1) gfirst(st, 'full_repeat', vars(st)); }
-    const sur = me.hid; me.hid = ''; me.hs = null; const lent = o.react ? null : spent(st, q.name); e.open = 0; e.any = 0; e.calm = 0; f.struckIt = f.struckIt || {}; f.struckIt[i] = 1; e.struck = 1;
+    const sur = me.hid, sly = sur === 'hidden', still = sly && !me.moves && tech(st, 'Held Breath'), soft = !!met && sly && !forced(st) && (gr(st).silent || still || !!me.cloth || tech(st, 'Sleeping Light') || (throws(st) && tech(st, 'Look Over There')) || (!e.near && oneStep(st, i) && tech(st, 'Long Shadow'))), leaf = !!met && sly && !soft && tech(st, 'A Leaf Falls'), hush1 = !!met && sly && !soft && tech(st, 'Hand Over the Mouth'), hs = soft || leaf || hush1 ? me.hs : null;      // the last two are silent only when the target falls, or is held
+    if (met && !forced(st)) { const g = gr(st), xd = (still ? 1 : 0) + (sly && tech(st, 'Nobody Hears It Twice') ? 1 : 0) + (g.form === 'Keen' && !me.drawn && tech(st, 'The Draw') ? 1 : 0) + (tn === 'Both Barrels' ? 1 : 0) + (e.shame && tech(st, 'Called to Account') ? 1 : 0); if (xd) met.xd = xd; if (g.form === 'Keen') me.drawn = 1; if (g.shot) { me.cloth = 0; me.reload = tn === 'Both Barrels' ? 1 : 0; } if (tn === 'Lunge') me.lunged = me.lung = 1; }
+    me.hid = ''; me.hs = null; const lent = o.react ? null : spent(st, q.name); e.open = 0; e.any = 0; e.calm = 0; f.struckIt = f.struckIt || {}; f.struckIt[i] = 1; e.struck = 1;
     if (h) pay(st, h);
-    const r = rollOff(st, rng, q.spec[0], q.spec[1]); answered(e, q.ans); e.guard = 0;
-    putRoll(st, r, 'You', q.name + (o.disarm ? ', at the weapon' : o.part ? ', at the ' + o.part : '') + (h ? ', ' + h.say : '') + (lent ? ', with ' + lent : '') + (o.react ? ', a reaction' : ''), The(e), q.ans.name); gwhy(st, r, q.spec, true, tag1(e));
-    me.last = i;
-    return settle(st, rng, { k: 'fblow', f: 1, i: i, part: o.part || '', disarm: o.disarm ? 1 : 0, react: o.react ? 1 : 0, id: o.id || '', dice: dice, ans: q.ans.name, lent: lent, beast: tag1(e), sur: sur }, r, q.spec);
+    let r = rollOff(st, rng, q.spec[0], q.spec[1]); answered(e, q.ans); e.guard = 0; if (trickIs(st, 'Quarterstaff')) me.staff = 1; const what = q.name + (o.disarm ? ', at the weapon' : o.part ? ', at the ' + o.part : '') + (h ? ', ' + h.say : '') + (lent ? ', with ' + lent : '') + (o.react ? ', a reaction' : '') + (o.hurl ? ', thrown' : '') + (tn ? ', ' + tn : ''); putRoll(st, r, 'You', what, The(e), q.ans.name);
+    if (r.win !== 'attack' && !me.turned && r.answer.total - r.attack.total < 5 && trickIs(st, 'Washing Pole')) { me.turned = 1; tell(st, 'trick', i, null, 'back'); r = rollOff(st, rng, q.spec[0], q.spec[1]); putRoll(st, r, 'You', what + ', again', The(e), q.ans.name); }      // once a turn a narrow miss is rolled again
+    gwhy(st, r, q.spec, true, tag1(e)); me.last = i;
+    return settle(st, rng, { k: 'fblow', f: 1, i: i, part: o.part || '', disarm: o.disarm ? 1 : 0, react: o.react ? 1 : 0, id: o.id || '', dice: dice, ans: q.ans.name, lent: lent, beast: tag1(e), sur: sur, met: met, hurl: o.hurl ? 1 : 0, hs: hs, only: leaf ? 'leaf' : hush1 ? 'mouth' : '', tech: tn, step: !e.near && oneStep(st, i) ? 1 : 0 }, r, q.spec);
   }
-  function blowDone(st, rng, c, r) { blowEffect(st, rng, c, r); return run(st, rng); }
+  function blowDone(st, rng, c, r) { const f = F(st); blowEffect(st, rng, c, r); if (c.hs && F(st) === f) hush(st, rng, c); return run(st, rng); }
+  function hush(st, rng, c) {                     // a silent weapon (rulebook 1.3, After the blow): the roll of your hiding stands, and whoever could have heard the blow answers it once more with Sense. The one you struck knows that you are near, at best
+    const f = F(st), me = f.me, t = f.foes[c.i], hs = c.hs; if (me.hid) return; let state = t.out ? 'hidden' : 'suspected';
+    if ((c.only === 'leaf' && !t.out) || (c.only === 'mouth' && !t.out && !t.c.Held)) return; const deaf = (t.out && tech(st, 'A Leaf Falls')) || (c.step && tech(st, 'Long Shadow')); for (const j of deaf ? [] : alive(st)) { if (j === c.i || !state || (tech(st, 'Between Two Breaths') && !f.foes[j].near)) continue; const spec = [{ level: st.char.level, raised: st.char.curse || 0, number: hs.n, fixed: hs.d, plus: hs.p || 0, bare: st.char.bare || 0 }, Object.assign(foeSide(st, j, f.foes[j].b.Sense, { dis: tech(st, 'Look Over There') }), { answer: 'Absorb' })], r = rollOff(st, rng, spec[0], spec[1]); putRoll(st, r, 'You', 'your hiding still stands', The(f.foes[j]), 'Sense'); if (r.win !== 'attack') state = r.answer.total - r.attack.total >= 5 || r.answer.die === 20 ? '' : 'suspected'; }
+    me.hid = state; me.hs = state ? hs : null; tell(st, 'quiet', c.i, null, state || 'found');
+  }
   function blowEffect(st, rng, c, r) {
     const f = F(st), me = f.me, e = f.foes[c.i], margin = r.at - r.dt, h = c.id ? held(st.char).find(x => x.id === c.id) : null;
     if (!r.win) {
-      if (h) put(st, 'text', sayUse(st, 'a_loss', h, {}, c.i), { part: 'power', eff: 'a', win: false, nm: h.say }); else tell(st, 'miss_' + (TF['miss_' + c.ans] || (man(e) && T.folk['miss_' + c.ans]) ? c.ans : 'Absorb'), c.i, null, null, { part: 'full miss' }); lentLine(st, c.lent, false); spendMarks(st, 'blow', c.i); if (h) spendMarks(st, 'spell', c.i);
-      if (-margin >= OPEN) e.ome = Math.max(e.ome, 1); return;
+      if (h) put(st, 'text', sayUse(st, 'a_loss', h, {}, c.i), { part: 'power', eff: 'a', win: false, nm: h.say }); else tell(st, afar3(st, c) ? 'miss_far' : 'miss_' + (TF['miss_' + c.ans] || (man(e) && T.folk['miss_' + c.ans]) ? c.ans : 'Absorb'), c.i, null, null, { part: 'full miss' }); lentLine(st, c.lent, false); spendMarks(st, 'blow', c.i); if (h) spendMarks(st, 'spell', c.i);
+      if (-margin >= OPEN) e.ome = Math.max(e.ome, 1); if (me.flow) me.flow = gr(st).rank > 0 ? me.flow - 1 : 0; if (c.ans === 'Deflect' && e.b.a3 && e.by !== 'w' && manGuard(st, e).shield && trickIs(st, 'Throwing axe')) { e.axed = 1; tell(st, 'trick', c.i, null, 'stuck'); }
+      if (c.ans === 'Deflect' && -margin < 5 && !h && tech(st, 'Through the Shield')) { const n = Math.min(e.hp, Math.max(0, st.char.scores.Strength || 0)); if (n) { e.hp -= n; me.drew = 1; tell(st, 'trick', c.i, { dmg: n }, 'shield'); put(st, 'num', 'Damage: Strength = ' + n + '. ' + foeHp(e)); if (e.hp <= 0) down(st, rng, c.i); else afterWound(st, rng, c.i); } } return;
     }
     if (c.disarm) {                               // aimed at the arm: it does no harm, and the weapon falls; by 10 it flies out of reach
       const far10 = margin >= OPEN; if (r.ad === 20 && r.at <= r.dt) { tell(st, 'miss_Absorb', c.i); return; } e.lost = far10 ? 2 : 1; e.fell = 1; me.hits++; tell(st, far10 ? 'disarm_far' : 'disarm', c.i, null, null, { part: 'full hit' }); spendMarks(st, 'blow', c.i); lentLine(st, c.lent, true); if (far10) { e.open = c.react ? 1 : 2; after10(st); } speak(st, c.i, 'disarmed', 0); gfirst(st, 'disarm', vars(st), c.i); return;
     }
-    const clean10 = margin >= OPEN && !plainWin(st), w = on(st, c.i, () => blowDice(st)), a = auto(st.char); let dmg, line, dice = [], crit = false, ends = false;
+    if (margin >= 5 && (c.tech === 'Open Palm' || c.tech === 'The Chain Holds')) {      // no harm: Dazed, or Held by the weapon itself
+      me.hits++; if (c.tech === 'Open Palm') { addFoe(st, rng, c.i, 'Dazed', 1); tell(st, 'trick', c.i, null, 'dazed'); } else { addFoe(st, rng, c.i, 'Held', 1); me.busy = c.i + 1; tell(st, 'trick', c.i, null, 'wound'); } lentLine(st, c.lent, true); spendMarks(st, 'blow', c.i); if (margin >= OPEN) { if (!plainWin(st)) { e.open = c.react ? 1 : 2; gfirst(st, 'full_open', vars(st)); } after10(st); } return;
+    }
+    if (margin >= 5 && c.tech === 'Hook and Haul') c.half = 1;
+    const clean10 = margin >= OPEN && !plainWin(st), w = on(st, c.i, () => blowDice(st)), a = auto(st.char); let dmg, line, dice = [], crit = false, ends = false, w3 = null;
     if (h && h.x.arg === 'kill') { dmg = e.hp; line = 'all it has left'; }
     else if (h && h.x.arg === 'lay') { dmg = Math.min(st.pool.lay, e.hp); st.pool.lay -= dmg; line = 'from Lay on Hands'; }
+    else if (gr(st)) { const x = armHurts(st, rng, c, r, h); dmg = x.dmg; line = x.line; dice = x.dice; crit = x.crit; w3 = x.w; }
     else {
       const die1 = h && c.dice ? c.dice.expr.split(' + ')[0] : w.die, rest = h && c.dice ? c.dice.expr.split(' + ').slice(1).join(' + ') : ''; let base = h && c.dice ? weaponDie(st.char, st.char.weapon, 0) : w.die, extra = '';
       if (h && c.dice) { extra = c.dice.expr.slice(base.length).replace(/^\s*\+\s*/, ''); if (c.dice.expr.indexOf(base) !== 0) { base = die1; extra = rest; } }
@@ -582,20 +649,59 @@ function make(K) {
       line = base + (crit ? ' twice' : w.best ? ' twice, the higher kept' : '') + (more ? ' + ' + (h ? extra : w.more) : '') + (off ? ' + ' + w.two + ' for the second blade' : '') + (add ? ' ' + plus(add) : '');
       if (c.half) { dmg = Math.floor(dmg / 2); line += ', halved'; }
     }
-    e.hp = Math.max(0, e.hp - dmg); me.hits++; if (dmg) me.drew = 1; const real = c.part && !(r.ad === 20 && r.at <= r.dt) ? c.part : '';
-    if (h) put(st, 'text', sayUse(st, 'a_win', h, { dmg: dmg }, c.i), { part: 'power', eff: 'a', win: true, nm: h.say }); else if (!dmg && st.duel) tell(st, 'harmless', c.i, null, null, { part: 'full hit' }); else tell(st, crit ? 'crit' : real ? 'hit_part' : 'hit', c.i, { dmg: dmg, part: real }, null, { part: 'full hit' });
-    put(st, 'num', 'Damage: ' + line + ' = ' + dmg + shown(dice) + '. ' + foeHp(e)); lentLine(st, c.lent, true); spendMarks(st, 'blow', c.i); if (h) spendMarks(st, 'spell', c.i);
+    const spare = Math.max(0, dmg - e.hp); e.hp = Math.max(0, e.hp - dmg); me.hits++; if (dmg) me.drew = 1; const real = c.part && !(r.ad === 20 && r.at <= r.dt) ? c.part : '';
+    if (h) put(st, 'text', sayUse(st, 'a_win', h, { dmg: dmg }, c.i), { part: 'power', eff: 'a', win: true, nm: h.say }); else if (!dmg && st.duel) tell(st, 'harmless', c.i, null, null, { part: 'full hit' }); else tell(st, crit ? 'crit' : real ? 'hit_part' : afar3(st, c) ? 'hit_far' : 'hit', c.i, { dmg: dmg, part: real }, null, { part: 'full hit' });
+    if (w3) { const b = K.biteSay(w3); if (b && f.bit !== b) { f.bit = b; put(st, 'num', b + '.', { part: 'bite' }); gfirst(st, w3.bite.k === 'Pierce' ? 'opening' : 'kinds', vars(st)); } if (w3.g.form === 'Flowing' && !w3.force) me.flow = Math.min(3, Math.max(me.flow || 0, K.flowOf(w3.g, 0)) + 1); if (me.flow > 1) gfirst(st, 'momentum', vars(st)); if (st.char.level > 9) gfirst(st, 'level_die', vars(st)); }
+    put(st, 'num', 'Damage: ' + line + ' = ' + dmg + (w3 ? K.shownMany : shown)(dice) + '. ' + foeHp(e)); lentLine(st, c.lent, true); spendMarks(st, 'blow', c.i); if (h) spendMarks(st, 'spell', c.i);
     if (clean10 || (a.edge5 && margin >= 5)) { e.open = c.react ? 1 : 2; gfirst(st, 'full_open', vars(st)); } if (margin >= OPEN) after10(st);
     if (crit && r.ad === 20) {
-      gfirst(st, 'full_crit', vars(st)); const bare = !st.char.weapon || st.char.weapon === 'Unarmed', shot = st.char.weapon === 'Mechanical';
-      if (real === 'head' && !shot) ends = true; else if (real && !shot) addFoe(st, rng, c.i, bare ? 'Crippled' : 'Dismembered', 1); else if (!bare && dmg) addFoe(st, rng, c.i, 'Bleeding', 1);
+      gfirst(st, 'full_crit', vars(st)); const bare = !st.char.weapon || st.char.weapon === 'Unarmed', shot = w3 ? w3.g.shot && !w3.force : st.char.weapon === 'Mechanical', kd = w3 ? w3.bite.k : '';
+      if (real === 'head' && !shot) ends = true; else if (kd) { if (real && kd !== 'Pierce') addFoe(st, rng, c.i, kd === 'Crush' ? 'Crippled' : 'Dismembered', 1); else if (dmg && (kd === 'Pierce' || kd === 'Slash')) addFoe(st, rng, c.i, 'Bleeding', 1); } else if (real && !shot) addFoe(st, rng, c.i, bare ? 'Crippled' : 'Dismembered', 1); else if (!bare && dmg) addFoe(st, rng, c.i, 'Bleeding', 1);
     }
+    if (w3 && (!h || h.x.arg === 'strike') && tricks(st, rng, c, r, w3, dmg)) return; if (w3 && !h && techHits(st, rng, c, margin, real)) return;
     if (man(e) && c.ans === 'Deflect' && margin >= 5 && has(st, 'Breaker') && !me.broke && !e.lost && e.hp > 0) { me.broke = 1; e.lost = 1; e.fell = 1; tell(st, 'disarm', c.i); }
     if (man(e) && curse(st, 23) && margin >= OPEN && !f.did.breaks && e.hp > 0 && (e.b.shield || (!e.lost && e.b.arm))) { f.did.breaks = 1; const what = e.b.shield ? 'shield' : e.b.arm; f.broken.push(the(e) + ': ' + what); if (e.b.shield) { e.b.shield = ''; e.b.Deflect = e.b.weapon === 'Unarmed' ? null : e.b.Deflect; } else { e.lost = 2; } put(st, 'num', 'The Stripped Roof: ' + pro(e).his + ' ' + what + ' breaks.'); }
     if ((e.hp <= 0 || ends) && man(e) && me.flat && !h) { e.hp = 0; tell(st, 'taken', c.i); return out(st, rng, c.i, 'taken', clean10); }
-    if (e.hp <= 0 || ends) { if (ends) e.hp = 0; return fall(st, rng, c.i, margin >= OPEN && !plainWin(st, true)); }
+    if (e.hp <= 0 || ends) { if (ends) e.hp = 0; const done = fall(st, rng, c.i, margin >= OPEN && !plainWin(st, true)); if (w3 && spare > 0 && F(st) === f) goesOn(st, rng, spare); return done; }
     if (real === 'leg' && e.b.kind === 'Juggernaut' && !e.tests.leg) { e.tests.leg = 1; if (nerve(st, rng, c.i, 'kind')) return; }
     if (!afterWound(st, rng, c.i) && F(st) === f && man(e) && !e.out && !f.deal) speak(st, c.i, e.hp * 2 <= e.max ? 'low' : 'hurt', 2);
+  }
+  const afar3 = (st, c) => !!gr(st) && !forced(st) && (!!c.hurl || shoots(st) || (throws(st) && !blade(st)));      // the words of a shot or a throw
+  function armHurts(st, rng, c, r, h) {           // the damage of a named weapon: { dmg, line, dice, crit, w }
+    const me = ME(st), D = st.duel, a = auto(st.char), met = Object.assign({}, c.met || meets(st, c.i)); if (me.dp1 && !c.react) { met.up = (met.up || 0) + 1; me.dp1 = 0; }
+    const w = on(st, c.i, () => blowDice(st, met)), g = w.g, crit = (r.ad === 20 && r.at > r.dt) || w.crit, roll = x => K.rollArm(st, rng, x, w.least), one = roll(w.die), two = crit || w.best ? roll(w.die) : null, extra = h && c.dice ? c.dice.extra || '' : '', more = extra ? rollExpr(st, rng, extra) : w.more && !h ? roll(w.more) : null;
+    const off = !h && w.two && (!(D && D.narrow) || g.off === 'Wakizashi') && (has(st, 'Storm of Steel') || r.ad === 20 || r.at - 5 > r.dt || (!me.off && a.pair)) ? roll(w.two) : null; if (off) me.off = 1;
+    const knives = !h && !w.force && g.n === 'Throwing knife' ? [5, 10].filter(by => r.ad === 20 || r.at - by > r.dt).map(() => roll(w.die)) : [], main = crit ? Math.max(one.total + two.total, diceMax(w.die)) : w.best ? Math.max(one.total, two.total) : one.total;      // the second and the third knife of one throw
+    const add = (h ? w.plain : w.add) + (curse(st, 26) && me.atk === 1 && !c.react ? 2 : 0) + (curse(st, 55) && st.hp >= st.hpMax ? 2 : 0) + ((D && D.bonus) || 0), rest = [more, off].concat(knives).filter(Boolean); let dmg = Math.max(0, main + rest.reduce((n, x) => n + x.total, 0) + add);
+    let line = w.die + (crit ? ' twice' : w.best ? ' twice, the higher kept' : '') + (w.least ? ', no die under half' : '') + (more ? ' + ' + (h ? extra : w.more) : '') + (off ? ' + ' + w.two + ' for the second blade' : '') + (knives.length ? ' + ' + (knives.length > 1 ? 'twice ' : '') + w.die + ' for ' + (knives.length > 1 ? 'two more knives' : 'a second knife') : '') + (add ? ' ' + plus(add) : ''); if (c.half) { dmg = Math.floor(dmg / 2); line += ', halved'; }
+    return { dmg: dmg, line: line, dice: one.dice.concat(two ? two.dice : [], ...rest.map(x => x.dice)), crit: crit, w: w };
+  }
+  const down = (st, rng, j) => { if (man(F(st).foes[j]) && ME(st).flat) { tell(st, 'taken', j); return out(st, rng, j, 'taken', false); } return fall(st, rng, j, false); };      // with the flat of the weapon the last blow leaves a person alive, whoever it hits
+  function also(st, rng, j, n, line, sub) {       // somebody else is hit by the same blow. true: the fight is over
+    const f = F(st), e = f.foes[j]; e.hp = Math.max(0, e.hp - n); e.struck = 1; f.struckIt = f.struckIt || {}; f.struckIt[j] = 1; e.calm = 0; if (sub) tell(st, 'trick', j, { dmg: n }, sub); put(st, 'num', 'Damage: ' + line + ' = ' + n + '. ' + foeHp(e)); if (e.hp <= 0) down(st, rng, j); else afterWound(st, rng, j); return F(st) !== f;
+  }
+  function tricks(st, rng, c, r, w, dmg) {        // what a named weapon does besides its damage. true: the fight is over
+    const f = F(st), me = f.me, e = f.foes[c.i], g = w.g, n = w.force ? '' : g.n, by = r.at - r.dt, still = r.ad === 20 || r.at - 5 > r.dt, up = e.hp > 0, say1 = k => tell(st, 'trick', c.i, null, k), push = () => { if (!e.near || e.c.Held) return; e.near = false; e.step = 1; e.came = 0; say1('push'); };
+    const next = near => alive(st).find(j => j !== c.i && (!near || f.foes[j].near) && f.foes[j].hid !== 'hidden'), alone = j => { const x = on(st, j, () => blowDice(st, meets(st, j))); return { die: x.die, add: x.add, roll: K.rollArm(st, rng, x.die, x.least) }; };
+    if (up && !e.c.Prone && ((n === 'Great Maul' && by >= 5) || (n === 'Maul' && by >= OPEN))) { addFoe(st, rng, c.i, 'Prone', 1); say1('prone'); }
+    if (up && n === 'Warhammer' && by >= OPEN && (man(e) ? e.b.armour : K.skinOf(e.b).wear === 'Heavy') && e.b.Absorb > 0) { e.b.Absorb--; say1('dent'); put(st, 'num', The(e) + ': Absorb ' + e.b.Absorb + ' now.'); }
+    if (up && n === 'Waraxe' && by >= 5 && e.b.a3 && !e.hook && (e.b.shield || (!e.lost && e.b.dpArm != null))) { e.hook = e.b.shield ? 1 : 2; say1('hook'); }
+    if (up && n === 'Star') { e.spoil = 1; say1('star'); }
+    if (up && n === 'Kusarigama' && by >= 5 && !e.near && w.bite.k === 'Crush') { e.near = true; e.step = 0; say1('drag'); }
+    if (up && ((n === 'Guandao' && by >= 5) || (g.form === 'Ultra' && !w.force && g.rank > 2 && by >= OPEN))) push();
+    const j = still && (n === 'Greatsword' ? (!me.gs ? next(true) : null) : n === 'Chakram' || n === 'Great Bow' ? next(false) : null); if (j == null || j === false) return false; if (n === 'Greatsword') me.gs = 1;
+    const x = alone(j), full = n === 'Great Bow'; return also(st, rng, j, Math.max(0, x.roll.total + (full ? x.add : 0)), x.die + (full && x.add ? ' ' + plus(x.add) : ''), full ? 'through' : 'also');
+  }
+  function techHits(st, rng, c, margin, real) {   // the techniques that go with a blow that lands. true: the fight is over
+    const f = F(st), me = f.me, e = f.foes[c.i], up = e.hp > 0, by5 = margin >= 5, say1 = k => tell(st, 'trick', c.i, null, k), small1 = man(e) || ['Small', 'Miniscule, Tiny', ''].indexOf(e.b.size) >= 0;
+    if (up && by5 && c.tech === 'Hook and Haul') { if (!e.near) { e.near = true; e.step = 0; } if (!e.c.Prone) addFoe(st, rng, c.i, 'Prone', 1); say1('haul'); }
+    if (up && by5 && real === 'arm' && man(e) && !e.lost && e.b.arm && tech(st, 'Cut the Strap')) { e.lost = 1; e.fell = 1; tell(st, 'disarm', c.i); }
+    if (up && by5 && (c.hurl || throws(st)) && tech(st, 'Nailed Down') && !e.pin) { e.pin = 1; say1('pinned'); }
+    if (up && c.sur === 'hidden' && small1 && !e.c.Held && tech(st, 'Hand Over the Mouth')) { addFoe(st, rng, c.i, 'Held', 1); say1('mouth'); }
+    if (c.sur === 'hidden' && tech(st, 'Nobody Hears It Twice')) for (const j of alive(st)) { if (f.foes[j].hp > 0) nerve(st, rng, j, 'kind'); if (F(st) !== f) return true; } return e.out ? true : false;
+  }
+  function goesOn(st, rng, spare) {               // the damage that a fallen foe leaves goes to the next one in reach: once with a greataxe, on and on with an ultra greataxe
+    const all = trickIs(st, 'Ultra Greataxe'); if (!all && !trickIs(st, 'Greataxe')) return; let n = spare; for (let k = 0; k < 6 && n > 0; k++) { const f = F(st), j = alive(st).find(x => f.foes[x].near && f.foes[x].hid !== 'hidden'); if (j == null) return; const left = f.foes[j].hp; if (also(st, rng, j, n, 'what is left of the blow', 'also')) return; n -= left; if (!all) return; }
   }
   const plainWin = (st, peek) => { if (!curse(st, 3) || st.here.plain) return false; if (!peek) st.here.plain = 1; return true; };      // the first win by 10 of an encounter is a plain win
   function afterWound(st, rng, i) {               // the World Master calls the nerve test at first blood and at half its Hit Points
@@ -668,7 +774,7 @@ function make(K) {
   // ---------- the abilities in a full fight
   const isCost = c => c.p === 'cast';
   function costOf(st, h, q) {                     // in actions, by its own text
-    const x = h.x, full = manFull(st, h) || (x.e === 'f' && FULL[noClass(h.name)]); if (full) return full.cost; if (x.e === 'e') return 0; if (q) return 1; if (x.arg === 'lay' && x.e === 'b' && lawOf(st) > 1) return 2;
+    const x = h.x, full = manFull(st, h) || (x.e === 'f' && FULL[noClass(h.name)]); if (full) return h.name === 'Both Barrels' ? blowCost(st) : full.cost; if (x.e === 'e') return 0; if (q) return 1; if (x.arg === 'lay' && x.e === 'b' && lawOf(st) > 1) return 2;
     if (PW.ACTIONS && PW.ACTIONS[h.name] != null) return PW.ACTIONS[h.name]; const force = x.e === 'a' && /Telekinesis/.test(h.name) && has(st, 'Quick Force') && st.pool.Flux > 0;
     if (x.cost.some(isCost)) return force ? 1 : auto(st.char).cast5 && F(st) && ME(st).act === 3 ? 3 : 2; const m = x.cost.find(c => c.p === 'm' || c.p === 'mv'); if (m) return m.p === 'm' && m.n === 1 ? 1 : 2;
     const t = /(\d) actions?/.exec(h.text); if (t) return Number(t[1]); if (/a reaction|held or borrowed/.test(h.text)) return h.name === 'Jinx' && has(st, 'Every Thread') ? 0 : 1; return h.x.t === 'round' ? 2 : 0;
@@ -677,17 +783,26 @@ function make(K) {
   const quickable = h => h.x.cost.some(isCost) && ['point', '2d4'].indexOf(h.x.arg) >= 0 && h.x.e === 'a' && !(h.least > 1) && !/least Spell Level/.test(h.text) && h.name !== 'Grave Grip' && h.name !== 'Lance of Thought';
   // Feint and Breaker work on whoever Deflects: on people
   const manFull = (st, h) => (st.duel && F(st) && alive(st).some(i => man(F(st).foes[i])) ? FULL_MAN[noClass(h.name)] : null);
+  function whyNoTech(st, n) {                     // why a technique cannot be used now, or ''
+    const f = F(st), me = f.me, i = f.tgt, e = f.foes[i]; if (!tech(st, n)) return n === 'Open Palm' ? 'it needs your empty hand' : 'it needs a weapon of its own class in your hand';
+    if (n === 'The Draw') return me.drawn ? '' : 'the blade is in its sheath'; if (n === 'Wet Cloth') return me.cloth ? 'it is ready' : '';
+    if (busy(st)) return 'your weapon holds ' + the(f.foes[busy(st) - 1]); if (me.atk > 2) return 'three attacks a turn at most'; if (curse(st, 26) && f.round === 1) return 'not in the first round, says your curse';
+    if (n === 'The Harvest') return alive(st).filter(j => reach(st, j) && f.foes[j].hid !== 'hidden').length < 2 ? 'it needs two foes in your reach' : ''; if (e.hid === 'hidden') return (st.duel ? the(e) : 'the beast') + ' is hidden';
+    if (n === 'Lunge') return me.lunged ? 'once a turn' : e.near || !oneStep(st, i) ? 'it needs a foe one step away' : ''; if (!reach(st, i)) return (st.duel ? the(e) : 'the beast') + ' is far: close in first';
+    if (n === 'The Pommel') return me.hid !== 'hidden' ? 'it needs a foe that does not see you' : e.b.level > st.char.level ? 'only a foe of your level or lower' : e.pommel ? 'once on each foe' : ''; return '';
+  }
   function whyNot(st, h, q) {
     const f = F(st), me = f.me, x = h.x, e = tgt(st), fu = manFull(st, h) || (x.e === 'f' ? FULL[noClass(h.name)] : null); if (x.e === 'f' && !fu) return x.why; if (x.t === 'auto' || (fu && fu.how === 'auto')) return 'it is always on';
     if (st.phase !== 'fight') return 'not now: a blow is coming'; if (x.e === 'd') return 'not in the middle of a fight'; if (me.wild) return 'your temper has broken: this turn holds only attacks'; if (curse(st, 60) && st.here['did ' + h.id]) return 'The Measured Cup: once an encounter';
     if (x.e === 'e' && !fu) { if (st.edged) return st.lend ? 'an edge is already waiting for your next roll' : 'one edge an encounter, and it is used'; return lacks(st, h); }
     if (x.e === 'b' && st.hp >= st.hpMax && !me.c.Bleeding) return 'you are not hurt'; const cost = costOf(st, h, q); if (me.act < cost) return 'it takes ' + cost + ' actions, and you have ' + me.act;
+    if (fu && fu.tech) return whyNoTech(st, h.name);
     if (fu) {
       const n = noClass(h.name); if (n === 'Feint') return !man(e) ? 'a beast does not Deflect' : f.mods.some(m => m.nm === 'a feint' && m.on === f.tgt) ? 'it is in force' : ''; if (fu.once === 'day' && st.uses[h.id]) return 'used today: a night brings it back'; if (fu.once === 'fight' && f.did[h.id]) return 'used in this fight';
       if (n === 'Chokehold') return !e.c.Held ? 'you must hold ' + (st.duel ? the(e) : 'the beast') + ' first' : e.c.Choking ? pro(e).he + ' is choking already' : ''; if (n === 'Sweeping') return me.atk > 2 ? 'three attacks a turn at most' : alive(st).filter(i => f.foes[i].near).length < 2 ? 'it needs two foes near you' : (curse(st, 26) && f.round === 1) ? 'not in the first round, says your curse' : '';
       if (n === 'Wide Net') return alive(st).length < 2 ? 'it needs two foes' : me.wide ? 'it is ready' : ''; if (n === 'Empty the Cylinder') return st.char.weapon !== 'Mechanical' ? 'it needs a gun in your hand' : alive(st).length < 2 ? 'it needs two foes' : me.atk > 2 ? 'three attacks a turn at most' : ''; if (/^Destiny/.test(n)) { const m = 5; return f.twin != null ? 'it is in force' : (st.char.scores.Conviction || 0) < m ? 'it needs Conviction ' + m : (st.pool.mir || 0) < m ? 'not enough miracle levels left today' : ''; } return '';
     }
-    if (x.e === 'a') { if (me.atk > 2) return 'three attacks a turn at most'; if (e.hid === 'hidden') return (st.duel ? the(e) : 'the beast') + ' is hidden'; if (isBlow(h) && !reach(st, f.tgt)) return (st.duel ? the(e) : 'the beast') + ' is far: close in first'; if (h.name === 'Lay Trap' && (f.round > 1 || me.atk || e.did.atk)) return 'a trap is laid before the fight'; if (isBlow(h) && curse(st, 26) && f.round === 1) return 'not in the first round, says your curse'; }
+    if (x.e === 'a') { if (me.atk > 2) return 'three attacks a turn at most'; if (isBlow(h) && busy(st)) return 'your weapon holds ' + the(f.foes[busy(st) - 1]); if (e.hid === 'hidden') return (st.duel ? the(e) : 'the beast') + ' is hidden'; if (isBlow(h) && !reach(st, f.tgt)) return (st.duel ? the(e) : 'the beast') + ' is far: close in first'; if (h.name === 'Lay Trap' && (f.round > 1 || me.atk || e.did.atk)) return 'a trap is laid before the fight'; if (isBlow(h) && curse(st, 26) && f.round === 1) return 'not in the first round, says your curse'; }
     if (q === 1) { if (me.qc >= (has(st, 'Many Hands') ? 2 : 1)) return 'one Quick Cast a turn'; if (!(st.pool.cast > 0) && !(auto(st.char).freecast && !st.here.freecast)) return 'no casts left today'; return ''; }
     if (x.k.rage) return f.rage ? 'you already rage' : fatigue(st) ? 'not while you are Winded or Spent' : lacks(st, h); if (f.mods.some(m => m.id === h.id)) return 'it is in force'; if (h.name === 'Reckless Striker' && fatigue(st)) return 'never while you are Winded or Spent';
     if (h.name === 'Nature: Moderate miracle' && !e.near) return lacks(st, h); return lacks(st, h);
@@ -740,15 +855,25 @@ function make(K) {
   }
   const birthRage = ch => (/goblin|kobold|orc|troll|bugbear/i.test(ch.people || '') ? 1 : 0), rageTier = st => Math.min(5, held(st.char).filter(y => y.x.k.rage).length + birthRage(st.char));
   function rageOn(st) { const f = F(st); f.rage = Math.max(1, rageTier(st)); f.me.empty = 0; f.me.drew = 0; if (f.rage >= 1) gfirst(st, 'full_rage', vars(st)); }
+  function pommelSpec(st, i) {                    // a blow without harm, answered by Stamina
+    const e = F(st).foes[i], q = blowSpec(st, i, {}); return { name: q.name, spec: [q.spec[0], Object.assign(foeSide(st, i, e.b.Stamina || 0, {}), { answer: 'Absorb' })] };
+  }
+  function technique(st, rng, h, n) {             // the actions are paid
+    const f = F(st), me = f.me, i = f.tgt, e = f.foes[i], say1 = k => tell(st, 'trick', i, null, k);
+    if (n === 'The Draw') { me.drawn = 0; say1('sheath'); return run(st, rng); } if (n === 'Wet Cloth') { me.cloth = 1; say1('cloth'); return run(st, rng); }
+    if (n !== 'The Pommel') return blow(st, rng, i, { tech: n });
+    const q = pommelSpec(st, i), hs = me.hs; me.atk++; me.rolled++; me.rep.attack = me.atk; me.hid = ''; me.hs = null; e.pommel = 1; e.calm = 0; f.struckIt = f.struckIt || {}; f.struckIt[i] = 1; const lent = spent(st, q.name), r = rollOff(st, rng, q.spec[0], q.spec[1]); putRoll(st, r, 'You', q.name + ', ' + h.say, The(e), 'Stamina'); gwhy(st, r, q.spec, true, tag1(e));
+    return settle(st, rng, { k: 'ftest', f: 1, t: 'pommel', i: i, lent: lent, beast: tag1(e), id: h.id, hs: hs }, r, q.spec);
+  }
   function special(st, rng, h, n, cost) {         // the abilities that only a full fight plays
-    const f = F(st), me = f.me, i = f.tgt, e = f.foes[i], fu = FULL[n]; if (fu.once === 'day') st.uses[h.id] = 1; if (fu.once === 'fight') f.did[h.id] = 1; me.act -= cost;
+    const f = F(st), me = f.me, i = f.tgt, e = f.foes[i], fu = FULL[n]; if (fu.tech && n !== 'The Harvest') { me.act -= cost; return technique(st, rng, h, n); } if (fu.once === 'day') st.uses[h.id] = 1; if (fu.once === 'fight') f.did[h.id] = 1; me.act -= cost;
     if (n === 'Chokehold') { const q = testSpec(st, i, 'grapple'); countUse(st, 'grapple'); e.any = 0; const lent = spent(st, q.name), r = rollOff(st, rng, q.spec[0], q.spec[1]); putRoll(st, r, 'You', 'Strength and Agility, ' + h.say, The(e), q.vs); gwhy(st, r, q.spec, true, tag1(e)); return settle(st, rng, { k: 'ftest', f: 1, t: 'choke', i: i, lent: lent, beast: tag1(e), id: h.id }, r, q.spec); }
     if (n === 'Wide Net') { me.wide = 1; put(st, 'text', sayUse(st, 'c_set', h, {}, i), { part: 'power', eff: 'c', nm: h.say }); put(st, 'num', 'Wide Net: your next spell strikes both, at 5 less.'); return run(st, rng); }
     if (/^Destiny/.test(n)) { st.pool.mir -= 5; f.twin = i; put(st, 'text', sayUse(st, 'c_set', h, {}, i), { part: 'power', eff: 'c', nm: h.say }); put(st, 'num', upperFirst(h.say) + ': what ' + the(e) + ' lays on you lands on ' + pro(e).him + ' too.'); return run(st, rng); }
     // one roll against several foes: Sweeping and Empty the Cylinder. Each answers on its own; a Fortune Die is not offered
-    const gun = n === 'Empty the Cylinder', list = alive(st).filter(j => gun || f.foes[j].near), wide = has(st, 'Wide Arc') && ['Strong', 'Ultra'].indexOf(st.char.weapon) >= 0; let fixed = 0; const n0 = me.atk;
+    const gun = n === 'Empty the Cylinder', harvest = n === 'The Harvest', list = alive(st).filter(j => gun || (harvest ? reach(st, j) && f.foes[j].hid !== 'hidden' : f.foes[j].near)), wide = has(st, 'Wide Arc') && ['Strong', 'Ultra'].indexOf(st.char.weapon) >= 0; let fixed = 0; const n0 = me.atk;
     put(st, 'text', sayUse(st, 'c_set', h, {}, i), { part: 'power', eff: 'c', nm: h.say }); let lent = null;
-    for (const j of list) { me.atk = n0; const q = blowSpec(st, j, { fixed: fixed }), y = f.foes[j]; if (!fixed) lent = spent(st, q.name); y.open = 0; y.any = 0; y.struck = 1; f.struckIt = f.struckIt || {}; f.struckIt[j] = 1; const r = rollOff(st, rng, q.spec[0], q.spec[1]); fixed = r.attack.die; answered(y, q.ans); y.guard = 0; putRoll(st, r, 'You', q.name + ', ' + h.say, The(y), q.ans.name); me.atk = n0 + 1; blowEffect(st, rng, { i: j, part: '', react: 0, id: '', ans: q.ans.name, lent: null, half: !gun && !wide }, small(r)); if (F(st) !== f) return st; }
+    for (const j of list) { me.atk = n0; const q = blowSpec(st, j, { fixed: fixed }), y = f.foes[j]; if (!fixed) lent = spent(st, q.name); y.open = 0; y.any = 0; y.struck = 1; f.struckIt = f.struckIt || {}; f.struckIt[j] = 1; const r = rollOff(st, rng, q.spec[0], q.spec[1]); fixed = r.attack.die; answered(y, q.ans); y.guard = 0; putRoll(st, r, 'You', q.name + ', ' + h.say, The(y), q.ans.name); me.atk = n0 + 1; blowEffect(st, rng, { i: j, part: '', react: 0, id: '', ans: q.ans.name, lent: null, half: !gun && !wide && !harvest }, small(r)); if (F(st) !== f) return st; }
     me.rolled++; me.rep.attack = me.atk; return run(st, rng);
   }
   function spellDone(st, rng, c, r) {
@@ -797,6 +922,7 @@ function make(K) {
     else if (c.t === 'scare') { if (!r.win) tell(st, 'scare_no', c.i); else if (win10 || e.c.Frightened) { tell(st, 'flees', c.i); lentLine(st, c.lent, true); e.how = 'fled'; out(st, rng, c.i, 'words', win10); return run(st, rng); } else { e.c.Frightened = 1; e.fearR = f.round; tell(st, 'scare', c.i); gfirst(st, 'cond_Frightened', vars(st)); } }
     else if (c.t === 'grapple') { if (r.win) { addFoe(st, rng, c.i, 'Held', 1); tell(st, 'grab', c.i); } else tell(st, 'grab_no', c.i); }
     else if (c.t === 'choke') { if (r.win) { addFoe(st, rng, c.i, 'Choking', 1); put(st, 'text', sayUse(st, 'c_win', held(st.char).find(x => x.id === c.id), {}, c.i), { part: 'power', eff: 'c', win: true, nm: 'Chokehold' }); } else put(st, 'text', sayUse(st, 'c_loss', held(st.char).find(x => x.id === c.id), {}, c.i), { part: 'power', eff: 'c', win: false, nm: 'Chokehold' }); }
+    else if (c.t === 'pommel') { if (r.win) { tell(st, 'trick', c.i, null, 'pommel'); lentLine(st, c.lent, true); out(st, rng, c.i, 'taken', false); } else tell(st, 'trick', c.i, null, 'pommel_no'); if (F(st) === f) { if (c.hs) hush(st, rng, c); if (!r.win) lentLine(st, c.lent, false); } return run(st, rng); }
     else if (c.t === 'free') { if (r.win) { delete me.c.Held; delete me.c.Bound; tell(st, 'free', c.i); } else tell(st, 'free_no', c.i); }
     else if (c.t === 'hide') { me.hid = r.win ? 'hidden' : -margin >= 5 ? '' : 'suspected'; if (me.hid) me.hs = { d: r.ad, n: r.an, p: st.char.bare ? -BARE : 0 }; tell(st, me.hid === 'hidden' ? 'hide' : me.hid ? 'hide_half' : 'hide_no', c.i); }
     else if (c.t === 'sense') { if (r.win) { e.hid = ''; tell(st, 'sense', c.i); if (e.b.kind === 'Prowler' && nerve(st, rng, c.i, 'kind')) return run(st, rng); } else { tell(st, 'sense_no', c.i); } }
@@ -818,7 +944,7 @@ function make(K) {
   function leave(st, rng, then) {                 // you leave the reach of the beasts near you: each that can strikes once
     const f = F(st), me = f.me, safe = has(st, 'Slip Away') || has(st, 'Wade In') || (f.round === 1 && !f.hurt && !(f.struckIt && Object.keys(f.struckIt).length)) || me.hid === 'hidden';
     if (!safe) for (const i of alive(st)) { const e = f.foes[i]; if (e.near && !e.reacted && strikesBack(e) && !e.c.Frightened && !e.c.Stunned && !stuck(e) && !e.c.Paralysed) { e.reacted = 1; e.lose += 1; tell(st, 'leave_strike', i); f.blow = { i: i, n: 1, sur: '', grab: 0, then: then }; return; } }
-    if (then === 'away') { for (const i of alive(st)) f.foes[i].near = false; tell(st, 'away'); return; }
+    if (then === 'away') { for (const i of alive(st)) { f.foes[i].near = false; f.foes[i].step = 0; } tell(st, 'away'); return; }
     if (st.duel) { tell(st, 'flee'); return endDuel(st, false, 'I left'); }
     st.fled++; st.fledHere++; tell(st, 'flee'); tick(st, 'tick'); close(st); lostTry(st);
   }
@@ -842,6 +968,8 @@ function make(K) {
     }
     const kind = f.foes[i].b.kind, it = the(f.foes[i]);
     if (a === 'attack' || a === 'head' || a === 'arm' || a === 'leg') { you(a === 'attack' ? 'Attack ' + it + '.' : 'Attack ' + it + ': the ' + a + '.'); me.act -= blowCost(st); return blow(st, rng, i, { part: a === 'attack' ? '' : a }); }
+    if (a === 'unwind') { you('Let the chain go.'); delete f.foes[busy(st) - 1].c.Held; me.busy = 0; tell(st, 'trick', i, null, 'unwind'); return run(st, rng); }
+    if (a === 'hurl') { you('Throw the spear at ' + it + '.'); me.act -= 2; return blow(st, rng, i, { hurl: 1 }); } if (a === 'aim') { you('Take aim.'); me.act--; me.aim = 1; tell(st, 'trick', i, null, 'aim'); return run(st, rng); }
     if (a === 'disarm') { you('Disarm ' + it + '.'); me.act -= blowCost(st); return blow(st, rng, i, { part: 'arm', disarm: 1 }); }
     if (a === 'flat') { me.flat = me.flat ? 0 : 1; you(me.flat ? 'Strike with the flat from now on.' : 'Strike to kill again.'); gfirst(st, 'flat', vars(st)); return run(st, rng); }
     if (a === 'yield') { you('Call on ' + it + ' to yield.'); return test(st, rng, 'yield', 1); } if (a === 'pay') { you('Offer ' + (f.foes[i].b.price || 'money') + ' to ' + it + '.'); return test(st, rng, 'pay', 1); }
@@ -849,8 +977,9 @@ function make(K) {
     if (a === 'cover') { you('Take cover.'); me.act--; me.moves++; me.cover = 1; me.high = 0; tell(st, 'cover'); return run(st, rng); } if (a === 'high') { you('Take the high ground.'); me.act -= 2; me.moves++; me.high = 1; me.cover = 0; tell(st, 'high'); return run(st, rng); }
     if (a === 'give') { you('Give up.'); const p = alive(st).find(j => man(f.foes[j])); if (p == null) throw new Error('nobody here would understand that'); tell(st, 'give', p); return endDuel(st, false, 'I yielded'); }
     if (a === 'guard') { you('Raise your guard.'); me.act--; me.guard = 1; if (has(st, 'Firm Guard')) me.fg = 1; tell(st, 'guard'); gfirst(st, 'full_guard', vars(st)); return run(st, rng); }
-    if (a === 'close') { const hid = me.hid === 'hidden'; you(hid ? 'Creep up on ' + it + '.' : 'Close in on ' + it + '.'); me.act -= moveCost(st) + (hid ? 1 : 0); me.moves++; me.cover = me.high = 0; f.foes[i].near = true; f.foes[i].cover = 0; if (has(st, 'Hit and Run') && !me.hr) { me.hr = 1; me.free = 1; } tell(st, hid ? 'creep' : 'close', i); return run(st, rng); }
-    if (a === 'away') { you('Move away from ' + it + '.'); if (me.free) { me.free = 0; } else me.act -= moveCost(st); me.moves++; me.cover = me.high = 0; leave(st, rng, 'away'); return run(st, rng); }
+    if (a === 'close') { const hid = me.hid === 'hidden'; you(hid ? 'Creep up on ' + it + '.' : 'Close in on ' + it + '.'); me.act -= moveCost(st) + (hid ? 1 : 0); me.moves++; me.cover = me.high = 0; if (gr(st)) { if (!oneStep(st, i)) me.ran = 1; me.went = i + 1; if (gr(st).form === 'Keen' && gr(st).rank > 0) me.drawn = 0; }      // with Mastery a keen blade goes back into its sheath as you move
+      f.foes[i].near = true; f.foes[i].step = 0; f.foes[i].cover = 0; if (has(st, 'Hit and Run') && !me.hr) { me.hr = 1; me.free = 1; } tell(st, hid ? 'creep' : 'close', i); return run(st, rng); }
+    if (a === 'away') { you('Move away from ' + it + '.'); if (me.free) { me.free = 0; } else me.act -= moveCost(st); me.moves++; me.cover = me.high = 0; if (gr(st) && gr(st).form === 'Keen' && gr(st).rank > 0) me.drawn = 0; leave(st, rng, 'away'); return run(st, rng); }
     if (a === 'flee') { you('Run from the fight.'); me.act -= 1; leave(st, rng, 'flee'); return run(st, rng); }
     if (a === 'talk') { you('Talk to ' + it + '.'); return test(st, rng, 'talk', 1); } if (a === 'scare') { you('Frighten ' + it + '.'); return test(st, rng, 'scare', 1); }
     if (a === 'grapple') { you('Seize ' + it + '.'); return test(st, rng, 'grapple', 1); } if (a === 'free') { you('Break free.'); return test(st, rng, 'free', curse(st, 40) ? 2 : 1); }
@@ -904,7 +1033,8 @@ function make(K) {
     const ch = (o, w) => (o ? { chance: { win: o.win, of: o.of }, guide: G ? 'Guide: ' + per(o.win, o.of) + ' ' + w : null } : {});
     const t2 = (kind, cost, a, l, w, m) => { if (left < cost) return; const q = testSpec(st, i, kind), o = plain ? null : odds(q.spec); (m ? fold : add)(kind, a, acts(cost) + '. ' + l + ' ' + plus(capN(q.spec[0].number)) + shownSide(q.spec[0]), ch(o, w)); };
     const him = pro(e).him, mine = man(e), D = st.duel, shut = mine && e.shut === doorOf(st, e), ready = mine && (e.c.Frightened || e.hp * 2 <= e.max || e.lost || !e.b.fighter), reachable = e.b.trait !== 'Indoctrinated' || !e.b.order;
-    const strikeNo = me.atk > 2 ? 'three attacks a turn at most' : curse(st, 26) && f.round === 1 ? 'not in the first round, says your curse' : '';
+    const strikeNo = me.atk > 2 ? 'three attacks a turn at most' : curse(st, 26) && f.round === 1 ? 'not in the first round, says your curse' : busy(st) ? 'the weapon is busy' : '';
+    if (busy(st)) add('unwind', 'Let the chain go', 'free. Your weapon holds ' + the(f.foes[busy(st) - 1]) + ', and strikes nobody');
     // 1. the blow, or the way to it
     if (reach(st, i) && e.hid !== 'hidden') { if (left >= bc && !strikeNo) { const q = blowSpec(st, i, {}), o = plain ? null : odds(q.spec); add('attack', me.hid === 'hidden' ? 'Strike unseen' : 'Attack', acts(bc) + '. ' + q.name + ' ' + plus(capN(q.spec[0].number)) + shownSide(q.spec[0]), Object.assign({ detail: 'Damage ' + on(st, i, () => blowText(st)) + '. ' + ['', 'First', 'Second', 'Third'][me.atk + 1] + ' attack of three.' }, ch(o, 'to land.')));
       if (left >= 2 * bc && me.atk < 2 && !me.c.Bleeding && !me.c.Held) add('all', 'Strike until my turn ends', Math.min(3 - me.atk, Math.floor(left / bc)) + ' attacks, one after the other', { go: { macro: 'all' } }); } }
@@ -931,6 +1061,8 @@ function make(K) {
     if (wild && !(reach(st, i) && left >= bc && !strikeNo) && canMove && !e.near && left >= mc) add('close', 'Close in', acts(mc) + '. Your temper drives you');
     add('end', 'End my turn', left > 0 ? (me.c.Dazed || me.c.Stunned ? 'What is left is lost' : left > 1 ? 'You hold two actions' : 'You hold one action') : 'Nothing is left');
     if (reach(st, i) && e.hid !== 'hidden' && left >= bc && !strikeNo) for (const p of [['head', 'Aim at the head'], ['arm', 'Aim at the arm'], ['leg', 'Aim at the leg']]) { const q = blowSpec(st, i, { part: p[0] }), o = plain ? null : odds(q.spec); fold(p[0], p[1], acts(bc) + '. ' + q.name + ' ' + plus(capN(q.spec[0].number)) + shownSide(q.spec[0]), Object.assign({ detail: p[0] === 'leg' && k === 'Juggernaut' && !e.tests.leg ? 'A first blow to the leg tests its nerve.' : 'It pays on a critical hit.' }, ch(o, 'to land.'))); }
+    if (trickIs(st, 'Short-spear') && !e.near && !blade(st) && e.hid !== 'hidden' && left >= 2 && !strikeNo) { const q = blowSpec(st, i, { hurl: 1 }), o = plain ? null : odds(q.spec); fold('hurl', 'Throw the spear', '2 actions, one to throw it and one to have it back. ' + q.name + ' ' + plus(capN(q.spec[0].number)) + shownSide(q.spec[0]), ch(o, 'to land.')); }
+    if (trickIs(st, 'Longbow') && e.cover && !e.near && !me.aim && left > bc && !strikeNo) add('aim', 'Take aim', '1 action. Your next shot this turn ignores the cover');
     if (mine && !e.lost && e.b.arm && reach(st, i) && e.hid !== 'hidden' && left >= bc && !strikeNo) { const q = blowSpec(st, i, { part: 'arm' }), o = plain ? null : odds(q.spec); fold('disarm', 'Disarm ' + him, acts(bc) + '. At the arm, ' + q.name + ' ' + plus(capN(q.spec[0].number)) + shownSide(q.spec[0]) + '. No harm, the weapon falls', ch(o, 'to land.')); }
     if (alive(st).some(j => man(f.foes[j]))) fold('flat', me.flat ? 'Strike to kill again' : 'Strike with the flat', me.flat ? 'free. Now your last blow leaves people alive' : 'free. Your last blow leaves people alive');
     if (!wild) {
@@ -938,7 +1070,7 @@ function make(K) {
       if (!me.hid && !near.length && hiding(st)) t2('hide', 1, 'Hide', 'Mind and Agility', 'to vanish.', true);
       if (e.hid === 'suspected') t2('sense', 1, 'Look for ' + the(e), 'Awareness', 'to find ' + him + '.', true);
       if (D && D.cover && !me.cover && !near.length && left >= 1) fold('cover', 'Take cover', '1 action. A shot at you rolls 5 less, until you move'); if (D && D.high && !me.high && !near.length && left >= 2) fold('high', 'Take the high ground', '2 actions. Blows from below roll the lower of two dice, until you move');
-      if (e.near && !e.c.Held && !e.hid && (['Strong', 'Ultra', 'Mechanical'].indexOf(st.char.weapon) < 0 && !st.char.shield)) t2('grapple', 1, 'Seize ' + him, 'Strength and Agility', 'to hold ' + him + '.', true);
+      if (e.near && !e.c.Held && !e.hid && (gr(st) ? gr(st).n === 'Claws' || (!st.char.shield && !gr(st).off && !gr(st).shot && ['Strong', 'Ultra', 'Flowing', 'Sweeping', 'Mechanical'].indexOf(gr(st).form) < 0) : ['Strong', 'Ultra', 'Mechanical'].indexOf(st.char.weapon) < 0 && !st.char.shield)) t2('grapple', 1, 'Seize ' + him, 'Strength and Agility', 'to hold ' + him + '.', true);
       if (!me.c.Dazed && !me.c.Stunned && holding(me) < 2 && left >= 2) fold('hold', 'Hold an action', holding(me) ? '1 action. Two held: +5 and the higher of two dice' : '1 action. +5 on your next roll, or a reaction');
       if (fatigue(st) && me.act === Math.min(3, me.base || 3) && !me.atk && !me.fresh) fold('breath', 'Catch your breath', 'The whole turn. You are fresher until the end of your next turn');
       if (birthRage(st.char) && !f.rage && !fatigue(st) && !held(st.char).some(h => h.x.k.rage)) fold('rage', 'Let the rage in', 'free. More damage the more you are hurt; it feeds on blood');
@@ -953,7 +1085,7 @@ function make(K) {
   }
   function question(st) {                         // what the page asks, when it is not simply your turn
     const f = F(st); if (st.phase === 'deal') { const e = f.foes[f.deal.i]; return The(e) + ' offers to give up, for a price. Do you take it?'; } if (st.phase === 'answer') { const e = f.foes[f.blow.i]; return The(e) + (f.blow.grab ? ' tries to seize you' : (f.blow.shot ? ' shoots' : ' strikes') + (f.blow.sur === 'hidden' ? ' from hiding' : f.blow.n > 1 ? ' again' : '')) + '. How do you meet it?'; }
-    if (st.phase === 'react') { const e = f.foes[f.re.i]; return The(e) + (f.re.why === 'leaves' ? ' is leaving your reach.' : ' has left ' + pro(e).himself + ' open.') + ' Do you strike?'; } return '';
+    if (st.phase === 'react') { const e = f.foes[f.re.i]; return The(e) + (f.re.why === 'comes' ? ' is coming into your reach.' : f.re.why === 'leaves' ? ' is leaving your reach.' : ' has left ' + pro(e).himself + ' open.') + ' Do you strike?'; } return '';
   }
   function autoStep(st) {                         // "answer for me": always the best chance; a borrowed blow is taken, unless you bleed or are nearly down
     const f = F(st); if (!f || !f.full) return null; if (st.phase === 'answer') return { c: 'f', a: bestAnswer(st, f.blow, '').x.id };
@@ -968,6 +1100,7 @@ function make(K) {
   }
   function item(st, h) {                          // what play.js adds to one line of the list: { why, does, cost, chance, quick }
     const x = h.x, why = whyNot(st, h, 0), fu = manFull(st, h) || (x.e === 'f' ? FULL[noClass(h.name)] : null), roll = x.e === 'a' || (x.roll && x.e === 'c'), c = costOf(st, h, 0), o = { why: why, act: x.t === 'auto' || (fu && fu.how === 'auto') || (x.e === 'f' && !fu) || x.e === 'd' ? '' : c ? acts(c) : 'no action' };
+    if (fu && fu.tech && fu.how === 'act' && !why && ['The Draw', 'Wet Cloth'].indexOf(h.name) < 0) o.chance = odds(h.name === 'The Pommel' ? pommelSpec(st, F(st).tgt).spec : blowSpec(st, F(st).tgt, { tech: h.name }).spec);
     if (fu) { o.does = (fu.how === 'auto' ? 'Always on in a full fight: ' : 'In a full fight: ') + fu.says + '.'; if (manFull(st, h)) { o.always = fu.how === 'auto'; o.man = true; if (fu.how === 'act' && !why) o.chance = odds(testSpec(st, F(st).tgt, 'feint').spec); } }
     if (roll && !why && reach1(st, h)) { const q = castSpec(st, h, 0); o.chance = odds(q.spec); }
     if (lawOf(st) > 1 && noClass(h.name) === 'Many Hands') o.does = 'Always on, and not needed here: a spell that does damage goes with one hand as often as you have actions.';
@@ -1010,6 +1143,7 @@ function make(K) {
     const up = items.find(h => h.x.e === 'c' && !h.x.roll && costOf(st, h, 0) === 0 && !h.x.k.fa); if (up && f.round < 5) return { go: { c: 'use', a: up.id }, kind: 'power', v: Object.assign(v, { ability: up.name, Ability: up.name }) };
     const blowM = P(att) * Math.min(avg, e.hp) / blowCost(st), closeM = !att && can('close') ? chanceNo(st, i, 1) * Math.min(avg, e.hp) * 0.7 : 0;
     if (best && best.m > Math.max(blowM, closeM)) return { go: Object.assign({ c: 'use', a: best.h.id }, best.q ? { q: best.q } : {}), kind: best.q ? 'spell1' : 'spell', v: Object.assign(v, { ability: best.h.name, Ability: best.h.name, pct: per(best.o.win, best.o.of) }) };
+    if (gr(st)) for (const n of ['The Pommel', 'The Harvest', 'Lunge']) { const h = held(st.char).find(x => x.name === n); if (!h || whyNot(st, h, 0)) continue; const o = odds(n === 'The Pommel' ? pommelSpec(st, i).spec : blowSpec(st, i, { tech: n }).spec), c = o.win / o.of; if (c >= (n === 'The Pommel' ? 0.4 : n === 'The Harvest' ? P(att) * 0.9 : 0.22)) return { go: { c: 'use', a: h.id }, kind: 'tech', v: Object.assign(v, { ability: n, Ability: n, pct: per(o.win, o.of) }) }; }
     if (can('free')) return take(can('free'), 'free', { pct: pc(can('free')) }); if (can('sense') && e.hid === 'hidden') return take(can('sense'), 'sense', { pct: pc(can('sense')) });
     if (!att && can('close') && me.act >= 2) return take(can('close'), 'close');
     if (att && (P(att) >= 0.22 || !can('guard'))) return take(att, me.atk ? 'again' : 'attack', { pct: pc(att) });
@@ -1022,9 +1156,9 @@ function make(K) {
   const badge = (o, x) => Object.keys(o).filter(k => o[k]).concat(x.filter(Boolean));
   function strip(st) {                            // both sides, for the strip of the page
     const f = F(st), me = f.me, fat = fatigue(st);
-    return { full: true, round: f.round, last: LAST, mine: f.ord[f.at] === 'you' && st.phase === 'fight', act: Math.max(0, me.act), max: 3, atk: me.atk, tgt: f.tgt, me: badge(me.c, [fat === 1 ? 'Winded' : fat ? 'Spent' : '', me.guard ? 'On guard' : '', me.hid === 'hidden' ? 'Hidden' : me.hid ? 'Half hidden' : '', holding(me) ? 'Holding ' + holding(me) : '', f.rage ? 'Rage ' + f.rage : '', me.legs ? 'Last Legs' : '', f.foes.some(e => !e.out && e.ome > 0) ? 'Open' : '']),
+    return { full: true, round: f.round, last: LAST, mine: f.ord[f.at] === 'you' && st.phase === 'fight', act: Math.max(0, me.act), max: 3, atk: me.atk, tgt: f.tgt, me: badge(me.c, [fat === 1 ? 'Winded' : fat ? 'Spent' : '', me.guard ? 'On guard' : '', me.hid === 'hidden' ? 'Hidden' : me.hid ? 'Half hidden' : '', holding(me) ? 'Holding ' + holding(me) : '', f.rage ? 'Rage ' + f.rage : '', gr(st) && K.flowOf(gr(st), me.flow) ? 'Momentum ' + K.flowOf(gr(st), me.flow) : '', me.aim ? 'Aiming' : '', busy(st) ? 'Weapon busy' : '', me.cloth ? 'Silent shot' : '', me.legs ? 'Last Legs' : '', f.foes.some(e => !e.out && e.ome > 0) ? 'Open' : '']),
       wait: f.wait ? f.wait.length : 0, ground: st.duel ? [me.cover ? 'Behind cover' : '', me.high ? 'On high ground' : '', me.flat ? 'With the flat' : ''].filter(Boolean) : [],
-      foes: f.foes.map((e, i) => ({ kind: st.duel ? cap1(bare(e)) : e.b.kind, person: !!e.b.person, she: man(e) ? e.b.she : null, trade: e.b.trade || '', size: sizeWord(e.b), hp: e.hp, max: e.max, near: e.near, out: e.out, tgt: i === f.tgt, c: badge(e.c, [foeFat(st) ? 'Winded' : '', e.hid === 'hidden' ? 'Hidden' : e.hid ? 'Half hidden' : '', e.open > 0 || e.any ? 'Open' : '', e.calm ? 'Listening' : '', e.guard ? 'On guard' : '', e.lost ? 'Empty hands' : '', e.cover ? 'Behind cover' : '']) })) };
+      foes: f.foes.map((e, i) => ({ kind: st.duel ? cap1(bare(e)) : e.b.kind, person: !!e.b.person, she: man(e) ? e.b.she : null, trade: e.b.trade || '', size: sizeWord(e.b), hp: e.hp, max: e.max, near: e.near, out: e.out, tgt: i === f.tgt, c: badge(e.c, [foeFat(st) ? 'Winded' : '', e.hid === 'hidden' ? 'Hidden' : e.hid ? 'Half hidden' : '', e.open > 0 || e.any ? 'Open' : '', e.calm ? 'Listening' : '', e.guard ? 'On guard' : '', e.lost ? 'Empty hands' : '', e.axed || e.hook === 1 ? 'No shield' : e.hook === 2 ? 'Weapon aside' : '', e.spoil ? 'Off balance' : '', e.pin ? 'Pinned' : '', e.cover ? 'Behind cover' : '', !e.near && !e.out && gr(st) && gr(st).long && oneStep(st, i) ? 'One step away' : '']) })) };
   }
   // ---------- A FIGHT THAT STANDS ALONE. No campaign, no zone, no clock: only two sides, a place and what is left of you
   const STATE = { killed: 'falls', fled: 'flees', yielded: 'yields', taken: 'yields', changed: 'yields', calmed: 'talked', left: 'leaves' };
@@ -1051,7 +1185,7 @@ function make(K) {
         let e; const hp = Array.isArray(q.hp) ? q.hp[j] : j ? null : q.hp;
         if (person) e = mkPerson(st, Object.assign({}, q, { hp: hp }), 'foe ' + k + (q.style || n < 2 ? '' : ' ' + j));
         else { const kind = kinds.find(x => x.toLowerCase() === String(q.kind || '').toLowerCase()) || 'Scavenger', lv = Math.min(30, Math.max(1, Math.round(Number(q.level)) || 1)), as = String(q.size || '').toLowerCase(), size = L.find(z => z.size.toLowerCase().split(', ').concat(z.size.toLowerCase()).indexOf({ huge: 'colossal', gargantuan: 'colossal' }[as] || as) >= 0) || L.find(z => z.size === 'Small'), b = CG.beast(kind, lv, DATA), z = size && CG.sized ? CG.sized(b, size, DATA) : b, max = Math.max(1, num(z.HP) || 1); e = mkFoe(st, z, false, Math.max(1, Math.min(max, Math.round(Number(hp)) || max))); }
-        if (q.hurt && hp == null) e.hp = Math.max(1, Math.round(e.max * 0.6)); nameFoe(e, q, n); e.from = k; e.no = j; if (q.cornered) e.corner = true; if (q.hidden) e.hid = 'hidden'; list.push(e);
+        if (q.hurt && hp == null) e.hp = Math.max(1, Math.round(e.max * 0.6)); if (!person && ['fur', 'hide', 'shell'].indexOf(q.skin) >= 0) e.b.skin = q.skin; nameFoe(e, q, n); e.from = k; e.no = j; if (q.cornered) e.corner = true; if (q.hidden) e.hid = 'hidden'; list.push(e);
       }
     });
     const seen = {}; for (const e of list) if (!e.proper) { const w = bare(e); seen[w] = (seen[w] || 0) + 1; if (seen[w] > 1) e.nm = (ORDINAL[seen[w]] || 'last') + ' ' + w; }
@@ -1070,11 +1204,13 @@ function make(K) {
   }
   function newDuel(opts, rng) {
     const o = opts && typeof opts === 'object' ? opts : {}, start = Object.assign({}, obj(o.start)), w = obj(o.weapon), c0 = clone(o.char || null), inner = c0 && c0.character && typeof c0.character === 'object' ? c0.character : c0; if (start.surprise === true) start.surprise = 'me';
-    if (inner && o.level) inner.level = Number(o.level) || inner.level; if (inner && WEAPONS.indexOf(w.cls) >= 0) inner.weapon = w.cls;      // the level of the world counts, and so does the weapon that is in the hand now
-    const ch = K.character(c0), D = placeOf(o.place), used = o.used && typeof o.used === 'object' ? o.used : {}, max = K.hpMaxOf(ch);
+    if (inner && o.level) inner.level = Number(o.level) || inner.level; const law = o.law == null ? K.LAW : Number(o.law) || 1, nw = law > 2 ? [w.name, w.n].map(K.armRow).find(Boolean) || null : null; if (inner && nw) { inner.wname = nw.n; if (['Arcane', 'Divine'].indexOf(w.cls) < 0) inner.weapon = nw.cls; else inner.weapon = w.cls; } else if (inner && WEAPONS.indexOf(w.cls) >= 0) { inner.weapon = w.cls; if (law > 2 && w.name) delete inner.wname; }      // the level of the world counts, and so does the weapon that is in the hand now
+    const ch = K.character(c0); if (law < 3) K.nameless(ch); else if (w.trained === false) { if (ch.weapon === 'Ultra') { ch.weapon = null; K.nameArm(ch, K.EMPTY_HAND); } else { ch.raw = 1; K.nameArm(ch, ch.wname); } }      // untrained: the lower of two dice, and an Ultra weapon cannot be used at all
+   
+    const D = placeOf(o.place), used = o.used && typeof o.used === 'object' ? o.used : {}, max = K.hpMaxOf(ch);
     const seed = String(o.seed == null ? '0' : o.seed) + ' | ' + String(o.name == null ? 'fight' : o.name), st = { v: K.SAVE_V, duel: D, seed: seed, char: ch, hpMax: max, hp: Math.max(1, Math.min(max, o.hp == null || isNaN(Number(o.hp)) ? max : Math.round(Number(o.hp)))), at: 0, phase: 'fight', tries: 0, used: { force: 0, wits: 0, words: 0 }, clocks: [], came: [], beast: null, fight: null, fledHere: 0, results: [], fled: 0, log: [], steps: [], end: null, guide: o.guide !== false, seen: Object.assign({}, used.seen),
       usedBy: {}, edge: !!start.adv, looked: true, lastOwn: null, fightOwn: null, powers: true, fights: 'full', pool: {}, uses: {}, ever: {}, here: {}, lend: null, edged: false, rested: false, tithed: 0, fate: null, lastPow: null, winded: false, fought: false, idle: false };
-    D.opts = clone(Object.assign({}, o, { rng: undefined, saved: undefined, law: o.law == null ? K.LAW : Number(o.law) || 1 })); D.day = o.day == null ? null : Number(o.day); D.poor = o.purse === 0 || o.purse === false; if (whole(w.bonus)) D.bonus = Math.min(3, whole(w.bonus)); D.sight = /^Greys/.test(ch.people || '') || !!start.sight; D.result = null;
+    D.opts = clone(Object.assign({}, o, { rng: undefined, saved: undefined, law: law })); if (law > 2 && w.name && !nw && ch.weapon) D.word = lowerFirst(String(w.name).replace(/^(?:an?|the|your|his|her)\s+/i, '').replace(/[^\w' -]/g, '')).slice(0, 24); D.day = o.day == null ? null : Number(o.day); D.poor = o.purse === 0 || o.purse === false; if (whole(w.bonus)) D.bonus = Math.min(3, whole(w.bonus)); D.sight = /^Greys/.test(ch.people || '') || !!start.sight; D.result = null;
     useUp(st, used, o.luck); if (start.dis) D.dis = 1;
     const list = makeFoes(st, o.foes); if (!list.length) throw new Error('a fight needs somebody to fight'); st.steps.push({ c: 'start', d: [] }); return beginDuel(st, rng, list, start);
   }
@@ -1086,7 +1222,7 @@ function make(K) {
     if (b) tell(st, 'pair', 0); if (f.wait.length) put(st, 'text', say(st, f.wait.length > 1 ? 'more' : 'more1', 0, { n: cap1(count(f.wait.length)) }), { part: 'full' });
     if (a.hid !== 'hidden' && start.surprise !== 'foe' && start.surprise !== 'me') { tell(st, 'warn', 0, null, man(a) ? a.b.style : a.b.kind); speak(st, 0, 'begin', 0); }
     if (st.char.bare) put(st, 'text', T.bare, { part: 'armour' });
-    f.shown = {}; for (const e of f.foes) { const l = lineOf(e); if (!f.shown[l.key]) { f.shown[l.key] = 1; put(st, 'num', l.text); } } gfirst(st, 'full_fight', vars(st)); gfirst(st, man(a) ? 'style_' + a.b.style : 'full_kind_' + a.b.kind, vars(st)); f.foes.forEach((e, i) => { if (man(e) && e.b.order && e.dials[2]) tell(st, 'dial_2', i); });
+    f.shown = {}; for (const e of f.foes) { const l = lineOf(e, lawOf(st) > 2); if (!f.shown[l.key]) { f.shown[l.key] = 1; put(st, 'num', l.text); } } gfirst(st, 'full_fight', vars(st)); gfirst(st, man(a) ? 'style_' + a.b.style : 'full_kind_' + a.b.kind, vars(st)); f.foes.forEach((e, i) => { if (man(e) && e.b.order && e.dials[2]) tell(st, 'dial_2', i); });
     if (curse(st, 11) && st.idle) costMe(st, 1);
     if (start.surprise === 'foe') for (const e of f.foes) e.hid = 'hidden';
     else if (start.surprise !== 'me' && !man(a) && a.b.kind === 'Ambusher' && !a.hid && !(D.opts.foes[a.from] || {}).seen) {      // it waits unseen: its Stealth against your Sense
@@ -1097,15 +1233,15 @@ function make(K) {
     else if (dark.length) { f.ord = dark.concat(['you'], open); tell(st, 'surprise', dark[0]); if (curse(st, 51)) addMine(st, rng, 'Stunned'); }
     else if (curse(st, 33)) { f.ord = all.concat(['you']); tell(st, 'first_foe', 0); }
     else {                                        // each rolls d20 + Agility; equal totals roll again; a beast rolls with its Evade, a person with a bare die
-      const m = Math.min(ceilingOf(st.char), valueOf(st.char, 'Agility') + (st.char.agi || 0)), roll0 = []; let x, g = 0; do { x = die(st, rng, 20); roll0.length = 0; for (const i of all) roll0.push(die(st, rng, 20)); } while (all.some((i, k) => x + m === roll0[k] + (f.foes[i].b.Evade || 0)) && ++g < 50); const v = (name, what, d, n) => ({ name: name, what: what, dice: [d], die: d, num: n, step: 0, adv: 0, total: d + n }), A = v('You', 'Agility', x, m), before = [], after = [];
+      const sheath = trickIs(st, 'Katana'), m = Math.min(ceilingOf(st.char), valueOf(st.char, 'Agility') + (st.char.agi || 0)) + (sheath ? 5 : 0), roll0 = []; let x, g = 0; do { x = die(st, rng, 20); roll0.length = 0; for (const i of all) roll0.push(die(st, rng, 20)); } while (all.some((i, k) => x + m === roll0[k] + (f.foes[i].b.Evade || 0)) && ++g < 50); const v = (name, what, d, n) => ({ name: name, what: what, dice: [d], die: d, num: n, step: 0, adv: 0, total: d + n }), A = v('You', sheath ? 'Agility, the katana in its sheath' : 'Agility', x, m), before = [], after = [];
       for (const i of all) { const e = f.foes[i], t = e.b.Evade || 0, y = roll0[all.indexOf(i)]; const B = v(The(e), 'who begins', y, t), mine = A.total > B.total; put(st, 'roll', sideText(A) + '. ' + sideText(B) + '. ' + (mine ? 'You begin.' : cap1(pro(e).he) + ' begins.'), { a: A, b: B, win: mine ? 'a' : 'b', why: mine ? 'you begin' : pro(e).he + ' begins', mini: 1 }); (mine ? after : before).push([B.total, i]); }
       const by = l => l.sort((p, q) => q[0] - p[0] || p[1] - q[1]).map(p => p[1]); f.ord = by(before).concat(['you'], by(after)); if (f.ord[0] === 'you') tell(st, 'first_you', 0); else tell(st, 'first_foe', f.ord[0]);
     }
     return run(st, rng);
   }
-  function lineOf(e) {                            // the numbers of one foe, on one line; key: the same line is not told twice
-    const b = e.b, n = cap1(e.proper ? bare(e) : bare(e).replace(/^(?:second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|last) /, '')); if (!man(e)) return { key: b.kind + b.level + b.size + n, text: n + (n === b.kind ? '' : ', a ' + b.kind) + (b.size ? ', ' + sizeWord(b).toLowerCase() : '') + ', level ' + b.level + ': Attack ' + plus(b.Attack || 0) + ', damage ' + b.damage + ', Absorb ' + (b.Absorb || 0) + ', Evade ' + (b.Evade == null ? 'none' : b.Evade) + ', Nerve ' + (b.Nerve || 0) + ', ' + e.max + ' Hit Points.' };
-    return { key: b.trade + b.level + b.weapon + b.fighter + (e.proper ? n : ''), text: n + (b.trade && b.trade.toLowerCase() !== n.toLowerCase() ? ', ' + b.trade : '') + ', level ' + b.level + ': Attack ' + plus(b.Attack) + ', damage ' + b.damage + ', Absorb ' + b.Absorb + (b.Deflect == null ? '' : ', Deflect ' + b.Deflect) + ', Evade ' + b.Evade + ', Nerve ' + b.Nerve + ', ' + e.max + ' Hit Points.' };
+  function lineOf(e, law3) {                            // the numbers of one foe, on one line; key: the same line is not told twice
+    const b = e.b, n = cap1(e.proper ? bare(e) : bare(e).replace(/^(?:second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|last) /, '')); if (!man(e)) return { key: b.kind + b.level + b.size + n, text: n + (n === b.kind ? '' : ', a ' + b.kind) + (b.size ? ', ' + sizeWord(b).toLowerCase() : '') + ', level ' + b.level + ': Attack ' + plus(b.Attack || 0) + ', damage ' + b.damage + ', Absorb ' + (b.Absorb || 0) + ', Evade ' + (b.Evade == null ? 'none' : b.Evade) + ', Nerve ' + (b.Nerve || 0) + ', ' + e.max + ' Hit Points.' + (law3 ? ' It wears ' + K.skinOf(b).word + '.' : '') };
+    return { key: b.trade + b.level + b.weapon + b.fighter + (law3 ? b.a3.n + b.worn : '') + (e.proper ? n : ''), text: n + (b.trade && b.trade.toLowerCase() !== n.toLowerCase() ? ', ' + b.trade : '') + ', level ' + b.level + ': Attack ' + plus(b.Attack) + ', damage ' + b.damage + ', Absorb ' + b.Absorb + (b.Deflect == null ? '' : ', Deflect ' + b.Deflect) + ', Evade ' + b.Evade + ', Nerve ' + b.Nerve + ', ' + e.max + ' Hit Points.' + (law3 ? ' ' + (b.a3.bare ? 'Bare hands' : cap1(b.a3.n.toLowerCase()) + ' (' + b.a3.kinds.join(', ') + ')') + (b.shield ? ' and shield' : '') + ', ' + (b.armour ? 'in ' + b.worn : 'no armour') + '.' : '') };
   }
   function stepIn(st, rng) {                      // whoever waited takes the empty place, unless the sight of the others takes the heart out of them
     const f = F(st), most = alive(st).length ? 2 : 1;
@@ -1113,7 +1249,7 @@ function make(K) {
       const e = f.wait.shift(), i = f.foes.length; e.hid = ''; f.foes.push(e); if (f.foes.some(x => ['down', 'fled', 'yielded', 'taken', 'changed', 'words', 'calmed'].indexOf(x.out) >= 0) && !(man(e) && (e.b.trait === 'Indoctrinated' || e.b.leads))) {
         const spec = [side(st, 'Charisma', scareVal(st), { own: false, dis: e.corner || (man(e) && e.b.bond) }), Object.assign(foeSide(st, i, e.b.Nerve, {}), { answer: 'Absorb' })], q = rollOff(st, rng, spec[0], spec[1]); putRoll(st, q, 'You', man(e) ? 'Charisma, the nerve is tested' : 'Charisma, its nerve is tested', The(e), 'Nerve'); if (q.win === 'attack') { tell(st, 'loses_heart', i); e.out = 'fled'; e.how = 'fled'; continue; }
       }
-      e.since = f.ord[f.at] === undefined || f.at === 0 ? undefined : f.round; f.ord.push(i); if (f.foes[f.tgt].out) f.tgt = i; f.stepped = 1; tell(st, 'steps_in', i); const l = lineOf(e); if (!f.shown[l.key]) { f.shown[l.key] = 1; put(st, 'num', l.text); }
+      e.since = f.ord[f.at] === undefined || f.at === 0 ? undefined : f.round; f.ord.push(i); if (f.foes[f.tgt].out) f.tgt = i; f.stepped = 1; tell(st, 'steps_in', i); const l = lineOf(e, lawOf(st) > 2); if (!f.shown[l.key]) { f.shown[l.key] = 1; put(st, 'num', l.text); }
     }
   }
   function endDuel(st, won, how) {                // the fight is over: what is left of both sides, as plain data
@@ -1146,7 +1282,7 @@ function make(K) {
   function viewOf(st, words) {                    // what a page shows of a fight, alone or in a campaign: the same shape for both
     const over = st.phase === 'end', w1 = over ? [] : K.ways(st), p1 = over ? null : K.powers(st), D = st.duel, fight = st.fight && st.fight.full ? strip(st) : D && D.strip ? D.strip : null;
     return { log: st.log, phase: st.phase, over: over, result: D ? clone(D.result) : null, guide: !!st.guide, status: { hp: st.hp, hpMax: st.hpMax, phase: st.phase, fight: fight }, pools: K.pools(st), question: over ? '' : st.phase === 'fate' ? '' : question1(st), advice: over ? '' : K.advice(st), ways: w1.map(w => Object.assign({ key: keyOf(w) }, w)), own: over || st.phase !== 'fight' ? null : K.own(st, words || ''), powers: D && p1 ? plainer(p1) : p1, place: D ? D.place : '',
-      round: fight ? fight.round : D && D.result ? D.result.rounds : 0, hp: st.hp, hpMax: st.hpMax, act: fight ? fight.act : 0, max: fight ? fight.max : 3, me: fight ? fight.me : [], waiting: (fight && fight.wait) || 0, foes: rowsOf(st, fight), moves: over ? [] : movesOf(st, w1, p1), events: [] };
+      round: fight ? fight.round : D && D.result ? D.result.rounds : 0, hp: st.hp, hpMax: st.hpMax, act: fight ? fight.act : 0, max: fight ? fight.max : 3, me: fight ? fight.me : [], waiting: (fight && fight.wait) || 0, weapon: gr(st) ? gr(st).n || K.EMPTY_HAND : '', foes: rowsOf(st, fight), moves: over ? [] : movesOf(st, w1, p1), events: [] };
   }
   function rowsOf(st, fight) {                    // whoever is in the fight now: i = the place in the list that was handed over
     const D = st.duel, f = st.fight && st.fight.full ? st.fight : null; if (!D || !f) return D && D.result ? D.result.foes.map((x, k) => ({ i: k, name: x.name, n: x.n || 0, hp: x.hp, state: x.state, person: !!((D.opts.foes || [])[k] || {}).person })) : [];
@@ -1215,7 +1351,7 @@ function make(K) {
   // the same fight for a world that counts in other words: result.how is then 'won', 'driven', 'yielded', 'talked', 'broken', 'lost', 'fled' (you ran) or 'given' (you gave up)
   duelMaker.plain = o => { const d = duelMaker(o); return { state: d.state, view: w => d.view(w), moves: () => d.moves(), act: (id, w) => d.act(id, w), own: w => d.own(w), auto: () => d.auto(), plan: () => d.plan(), save: () => d.save(), export: () => d.export(), setGuide(on) { d.setGuide(on); return this; }, get over() { return d.over; }, get result() { const x = d.result; return x && Object.assign({}, x, { how: x.end, told: x.how }); } }; }; duelMaker.plain.chance = duelMaker.chance;
   const resolve = (st, rng, c, r) => (NOW = rng, {  fblow: blowDone, answer: answerDone, fspell: spellDone, ftrick: trickDone, ftest: testDone, fown: ownDone }[c.k](st, rng, c, r));
-  return { duel: duelMaker, viewOf: viewOf, mkPerson: mkPerson, dial: dial, agenda: agenda, foeAnswer: foeAnswer, answerSide: answerSide, foeDamage: foeDamage, begin: begin, act: act, ways: ways, own: own, item: item, whyNot: whyNot, advice: advice, plan: plan, autoStep: autoStep, question: question, strip: strip, resolve: resolve, sizedOf: sizedOf, secondOf: secondOf, foeLine: foeLine, costOf: costOf, blowSpec: blowSpec, foeBlowSpec: foeBlowSpec, myAnswers: myAnswers, testSpec: testSpec, castSpec: castSpec, fatigue: fatigue, LAST: LAST };
+  return { meets: meets, pommelSpec: pommelSpec, duel: duelMaker, viewOf: viewOf, mkPerson: mkPerson, dial: dial, agenda: agenda, foeAnswer: foeAnswer, answerSide: answerSide, foeDamage: foeDamage, begin: begin, act: act, ways: ways, own: own, item: item, whyNot: whyNot, advice: advice, plan: plan, autoStep: autoStep, question: question, strip: strip, resolve: resolve, sizedOf: sizedOf, secondOf: secondOf, foeLine: foeLine, costOf: costOf, blowSpec: blowSpec, foeBlowSpec: foeBlowSpec, myAnswers: myAnswers, testSpec: testSpec, castSpec: castSpec, fatigue: fatigue, LAST: LAST };
 }
 root.PLAYFIGHT3MC = { make: make, FULL_SIMPLIFIES: FULL_SIMPLIFIES, DUEL_SIMPLIFIES: DUEL_SIMPLIFIES, LAST: LAST };
 if (typeof module !== 'undefined') module.exports = root.PLAYFIGHT3MC;

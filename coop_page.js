@@ -237,6 +237,13 @@
   // ---- the lists of the panels, then the arrival
   C.SIMPLIFIES.forEach(function (t) { $('simpList').append(el('li', '', t)); }); C.ENDING_RULES.forEach(function (t) { $('endList').append(el('li', '', t)); }); C.DICE_NOTES.forEach(function (t) { $('diceList').append(el('li', '', t)); });
   guideOn = get(KEYG) !== '0';
+  // ---- live play: begin. coop_live.js lays its own steps around these functions. Without that file the page works as before
+  var LV = window.COOPLIVE3MC && window.COOPLIVE3MC.attach({ C: C, P: P, $: $, get: get, set: set, el: el, note: note, fresh: fresh, base: base, top: top, show: show, copy: copy, sendBox: sendBox, charBox: charBox, pickChar: pickChar, who: who, record: record, kept: kept, moves: moves, stateLine: stateLine, about: about, ask2: ask2,
+    at: function () { return { g: g, st: st, me: me, focus: focus, asked: asked, picked: picked, link: link, charIn: charIn, charSource: charSource, count: count, guide: guideOn }; },
+    put: function (x) { if (x.g) { g = x.g; st = C.full(g) ? C.replay(g) : null; } if (x.me) me = x.me; if ('focus' in x) focus = x.focus; if ('asked' in x) asked = x.asked; },
+    fn: { home: home, enter: enter, open: open, arrive: arrive, lobby: lobby, draw: draw, hands: hands, go: go, makeLink: makeLink, forget: forget, keep: keep } });
+  if (LV) { home = LV.home; enter = LV.enter; open = LV.open; arrive = LV.arrive; lobby = LV.lobby; draw = LV.draw; hands = LV.hands; go = LV.go; makeLink = LV.makeLink; forget = LV.forget; keep = LV.keep; $('toHome').onclick = home; }
+  // ---- live play: end
   function arrive(reload) { var m = /^#g=(.*)$/.exec(location.hash); if (m) open(m[1], reload); else home(); }
   window.addEventListener('hashchange', function () { arrive(false); });
   var nav = null; try { nav = performance.getEntriesByType('navigation')[0].type; } catch (e) {}

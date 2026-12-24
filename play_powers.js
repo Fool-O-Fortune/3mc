@@ -12,7 +12,7 @@
 // why an ability is not played, in a few words
 const WHY = {
   ally: 'it works on an ally, and you walk alone here', pool: 'it fills or saves a pool; its other abilities spend that pool', turn: 'a round is one choice here, not three actions', dist: 'steps and distances are not played here',
-  deflect: 'Deflect is not played here', foes: 'you fight one beast at a time here', cond: 'conditions of the body are not played here', magic: 'the beasts here use no magic', mind: 'nothing here strikes your mind',
+  bolt: 'nobody here throws a bolt at you', deflect: 'Deflect is not played here', foes: 'you fight one beast at a time here', cond: 'conditions of the body are not played here', magic: 'the beasts here use no magic', mind: 'nothing here strikes your mind',
   god: 'the power must be asked in person, and that needs a World Master', stand: 'Standing and creeds are not judged here', down: 'the count of the dying is not played here', road: 'the road between the zones is not played',
   hand: 'your weapon is always in your hand here', school: 'a school: it opens its spells', widens: 'it widens another ability, which is played in its plain form', conc: 'concentration is not counted here', spirit: 'no spirit and no undead holds a zone here',
   push: 'pushes and holds are not played here', sign: 'a signpost, not an ability', book: 'the creator does not list the spells of your book', chose: 'the creator does not say which one you chose', rest: 'a rest is simple here: nobody comes in the night'
@@ -164,6 +164,10 @@ Ultra Weapon Proficiency|c auto prof
 Mechanical Weapon Proficiency|c auto prof
 Arcane Weapon Proficiency|c auto prof
 Divine Weapon Proficiency|c auto prof
+Flowing Weapon Proficiency|c auto prof
+Thrown Weapon Proficiency|c auto prof
+Keen Weapon Proficiency|c auto prof
+Sweeping Weapon Proficiency|c auto prof
 Second Strike|f turn
 Third Strike|f turn
 Firm Guard|f deflect
@@ -177,6 +181,47 @@ One-Handed Mid-Range Weapon Mastery|c auto mast
 Two-Handed Mid-Range Weapon Mastery|c auto mast
 Strong Weapon Mastery|c auto mast
 Ultra Weapon Mastery|c auto mast
+Flowing Weapon Mastery|c auto mast
+Thrown Weapon Mastery|c auto mast
+Keen Weapon Mastery|c auto mast
+Sweeping Weapon Mastery|c auto mast
+Open Palm|f turn
+Hand Over the Mouth|f turn
+Cut the Strap|f turn
+Between Two Breaths|f turn
+Lunge|f turn
+The Pommel|f turn
+Hook and Haul|f turn
+Held Breath|f turn
+Through the Shield|f turn
+Nobody Hears It Twice|f turn
+The Chain Holds|f turn
+Nailed Down|f turn
+Look Over There|f turn
+The Draw|f turn
+A Leaf Falls|f turn
+The Harvest|f turn
+Long Shadow|f turn
+Both Barrels|f turn
+Wet Cloth|f turn
+Sleeping Light|f turn
+Called to Account|f turn
+Bare-Handed|f bolt
+Slip the Bolt|f bolt
+Turn the Bolt|f bolt
+Split the Bolt|f bolt
+Stand Behind It|f bolt
+Fed by the Bolt|f bolt
+Something in the Way|f bolt
+Keep the Fire|f bolt
+Turn With It|f bolt
+Shoot the Bolt|f bolt
+Drink the Bolt|f bolt
+Stay That Hand|f bolt
+Face the Bolt|f bolt
+The Fisher|f =there is no small thing to fetch here
+Two at Once|f =your sheet names no charges of the weapon
+No Trumpets|f ally
 Linked Weapon|f hand
 Linked Weapon Attacks: Sweeping|f dist
 Linked Weapon Attacks: Thrusting|f dist
@@ -931,6 +976,30 @@ The Rage Obeys|auto|you may Guard in any rage
 Last One Standing|auto|once a day, a rage that would starve does not
 Quiet Mastery|auto|your Medium armour is not heard when you hide
 `.trim().split('\n').forEach(l => { const p = l.split('|'), w = p[1].split(' '); FULL[p[0]] = { how: w[0], cost: Number(w[1]) || 0, once: w[2] || '', says: p[2] }; });
+/* the weapon techniques in a full fight: the same shape as FULL. act = a button of its own, auto = it goes with the blow that it names */
+`
+Open Palm|act 1|a blow with the empty hand; won by 5, it leaves the foe Dazed and does no harm
+Hand Over the Mouth|auto|a blow from hiding with the empty hand also Holds a foe of your size or smaller
+Cut the Strap|auto|a blow at the arm that wins by 5 makes a person drop what that hand holds
+Between Two Breaths|auto|after a blow from hiding with a Fast weapon, only those near you may hear it
+Lunge|act 1|once a turn, a blow at a foe one step away; your next Deflect takes 5 less
+The Pommel|act 1|from hiding, without harm: Stamina against your blow, or a foe of your level or lower falls senseless. Once on each foe
+Hook and Haul|act 1|a blow; won by 5, it does half its damage and leaves the foe Prone beside you
+Held Breath|auto|from hiding, if you have not moved this turn, your blow is silent and rolls one more die of the weapon
+Through the Shield|auto|a person whose Deflect beats you by less than 5 still takes your Strength in damage
+Nobody Hears It Twice|auto|from hiding, one more die of the weapon, and the nerve of all who see it land is tested at once
+The Chain Holds|act 1|a blow; won by 5, the weapon winds around a limb: Held, no harm, and the weapon is busy as long as it holds
+Nailed Down|auto|a throw that wins by 5 also pins the foe: it must spend an action to come loose
+Look Over There|auto|after a throw from hiding, whoever listens rolls the lower of two dice
+The Draw|act 1|the first blow out of the sheath rolls one more die of the weapon. This button puts the blade back
+A Leaf Falls|auto|when a blow from hiding fells its target, nobody hears it
+The Harvest|act 2|one roll against every foe in your reach; each gives its own answer
+Long Shadow|auto|from hiding, a blow at a foe one step away leaves you hidden from all the others
+Both Barrels|act 2|one shot with one more die of the weapon; the next shot costs one action more
+Wet Cloth|act 1|your next shot is silent
+Sleeping Light|auto|your Arcane weapon is silent
+Called to Account|auto|one more die of the weapon against a foe that struck you while you were Prone, Held, Bound or Stunned
+`.trim().split('\n').forEach(l => { const p = l.split('|'), w = p[1].split(' '); FULL[p[0]] = { how: w[0], cost: Number(w[1]) || 0, once: '', says: p[2], tech: 1 }; });
 /* FULL_MAN: what a fight with people plays, because people Deflect and beasts do not */
 const FULL_MAN = { 'Feint': { how: 'act', cost: 1, once: '', says: 'Charisma against Insight; won, a person cannot Deflect your next attack' }, 'Breaker': { how: 'auto', cost: 0, once: '', says: 'once a turn, a blow that beats a Deflect by 5 knocks the weapon out of the hand' } };
 const ACTIONS = { 'Glitch': 1, 'Arcane Construct': 1, 'Lost Moment': 1, 'It Is Done': 1, 'Oath Reversed': 1, 'Lay Trap': 0, 'Under Seal': 2, 'Long Hold': 2, 'Tied Fates': 2, 'Sign of the God': 1, 'Domain: Light': 1, 'Domain: Natural Elements': 1 };

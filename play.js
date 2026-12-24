@@ -27,7 +27,7 @@ const SIMPLIFIES = [
   'One character, alone: no party and no World Master at the table. The seed tells the campaign, the dice decide.',
   'The zones take the level of your character, through the level setting of the campaign generator. The campaign page shows the same zones at level 1.',
   'The five encounters walk the zone cards in order. With fewer than five zones the road comes back to the first ones, and their clocks keep their ticks.',
-  'These lines are for games begun now. A game begun before abilities were played keeps the earlier rules to its end.',
+  'These lines are for games begun now. A game begun before abilities were played keeps the earlier rules to its end, and one begun before weapons had names keeps its weapon class and its earlier dice.',
   'An obstacle is one roll: your d20 + one Ability Score, with your main Aspect when the score belongs to it, held to the ceiling of your level, against the d20 of the zone + the ceiling of its level. You act and the zone answers, so a tie goes to the zone.',
   'Which score: by force, where there is nothing to fight, Strength or Agility, whichever is higher; by wits, Awareness or Insight, whichever is higher; by words, Charisma. A fight rolls the attack of your weapon instead.',
   'Build types: a point adds 1 to the rolls it names, and only where the words of the deed plainly are that roll. For the three ways the game reads its own words (to talk or to rally is Persuasive, to bluff is Deceptive, to face down or to shout is Intimidating); for a move of your own it reads yours (climb, jump or swim: Calisthenics; lift, push or pull: Powerlift; hide, sneak or creep: Subterfuge). The button says which. Reflex is always in your Evade. Accuracy cancels aiming penalties, and nothing is aimed here. Destiny is not played.',
@@ -46,8 +46,10 @@ const SIMPLIFIES = [
   'The clock: a loss adds a tick, choosing force adds a tick, fleeing adds a tick; a clean win (by 10 or more) by wits, by words or by a move of your own takes one off. While a clock is full, your rolls in that zone use a disadvantage die. "The zone moves one step worse" is told, not played.',
   'By force means a fight with the first beast on the card of the zone, with its numbers as the campaign gives them. In a quick fight one beast at a time: "in number", the second tenant and the trick of the beast are not played.',
   'In a quick fight a round is one choice, not three actions: Attack, Guard or Flee. Guard: the blow of the beast that round rolls with a disadvantage die. The beast answers with the better of its Absorb and Evade. You answer with the better of Evade (Agility, your main Aspect, Reflex, your shield, your weapon) and Absorb (the armour on your body, your shield, your weapon). Deflect and aimed blows are not played, so Firm Guard, Wall of Steel and Turn the Blade are not either.',
-  'Your blow rolls d20 + Agility with every weapon, except an Ultra weapon, which rolls with Strength; a Mechanical weapon adds Mind. The Proficiency adds its point to hit, and its points of Absorb and Evade to your answers.',
-  'Your damage is the die of the weapon with its Proficiency and its ranks of Mastery, plus what the weapon adds: Fast, Agility; Mid, Agility or Strength, whichever is higher; Strong and Ultra, Strength; Arcane, Mind; Divine, Spirit. It never adds the number of the attack roll. The rulebook names no score for an unarmed blow (d4 \u2212 1) or for a Mechanical weapon, so nothing is added. A Mechanical, an Arcane and a Divine weapon have no die in the weapon table, so they use the unarmed die. A Mid weapon is counted in one hand, unless you hold its two-handed Mastery and no shield. A critical hit is not played.',
+  'Your blow rolls d20 + Agility with every weapon, except an Ultra weapon, which rolls with Strength; a Mechanical weapon adds Mind. The Proficiency adds its point to hit, and its points of Absorb and Evade to your answers. The Agility that your armour costs you counts on the attack too.',
+  'Your weapon has a name, its own numbers, its kinds of blow and one trick, all from the table of the rulebook. A sheet that names none gets the plain one of its class; you may change it before a game and between two scenes, for any weapon of a class you are trained in. An Arcane or a Divine weapon takes the shape of one whose class you could learn.',
+  'Your damage: the die of the weapon with your Proficiency and your ranks of Mastery, plus the scores that its class adds; an unarmed blow is d4 \u2212 1, and a crossbow, a pistol, a long gun and a hand-cannon add no score. It never adds the number of the attack roll. A weapon for one hand or two goes in two hands when you hold no shield and no second blade. From level 10 the dice are rolled twice, from 20 three times, at 30 four times, for you, for beasts and for people; what is added is added once. Better work is met with the levels, as the sheet counts it for armour: 1 more from level 10, 2 from 20, 3 at 30. A critical hit is not played in a quick fight.',
+  'The four kinds of blow: Slash climbs one step of the ladder of dice on fur, cloth and Light armour, Chop two on hide and Medium armour, Crush three on shell and Heavy armour, Pierce two on an opening. This game says what a beast wears by its kind: a Prowler and a Scavenger fur, a Charger and a Herbivore hide, a Juggernaut and an Ambusher shell. When a weapon has more than one kind, the one that bites best is named for you. In a quick fight an opening is the first round, and every round with a beast that runs in and out; the trick of the weapon is for full fights, except the dice of a mace and the momentum of a flowing weapon.',
   'Second Strike and Third Strike are not played in a quick fight, because a round is one choice. Dual Wield is: the second blade adds its die if the same roll would still win at 5 less.',
   'Your abilities: each one of the rulebook has one effect here, chosen by reading its text. A strike or a spell with its own dice is your round in a fight, or begins one. Healing gives back what its text says, to you, though many texts say an ally. A shield, a stance or a bonus holds for the next roll it serves or for the fight. A sure thing holds the task without a roll. An edge is an advantage die. The rest is grey in the list, with the reason.',
   'An edge is the call of a World Master: where a text helps but names no number that this game can play, it gives one advantage die on your next roll with a fitting score, one edge in each encounter.',
@@ -97,6 +99,8 @@ function make(dep) {
   let FF = null;                                                // the full fight, made at the end when its file is there
   const CUT = (dep.curses && PW && PW.CURSES) || null;            // what is played of each of the sixty-four curses
   let EN = null; try { EN = dep.engine ? dep.engine.make(R) : null; } catch (e) { EN = null; }
+  const W1 = C.weapons_before || C.weapons;                     // the weapon table of the first two versions of this game: their games go on with it, and so do the games with friends
+  const AR = dep.weapons && dep.weapons.classes && dep.weapons.byName && Array.isArray(dep.weapons.ladder) ? dep.weapons : null;      // the weapons of the rulebook by name: their numbers, their kinds of blow, the level die. Without that file a new game keeps the plain classes
   const SCORES = C.ability_scores.list, ASPECTS = (C.aspects && C.aspects.list) || [], BY_ASPECT = C.ability_scores.by_aspect || {};
   const famOf = name => FAMILY[ASPECTS.indexOf(name) >= 0 ? name : ASPECTS.find(a => (BY_ASPECT[a] || []).indexOf(name) >= 0)] || 'wits';
   const OPEN = (C.open && C.open.margin) || 10;                 // a win by this much is a clean win
@@ -198,8 +202,8 @@ function make(dep) {
     if (HELD.has(ch)) return HELD.get(ch);
     const out = [], add = (id, g, name, line, src, more) => { const had = out.find(o => o.id === id); if (had) { had.n++; return; } if (line) out.push(Object.assign({ id: id, g: g, name: name, line: line, x: parsed(line), text: (src && (src.told || src.text || src.effect)) || '', say: shortName(name, line), n: 1, least: (src && src.least) || 0 }, more)); };
     for (const q of ch.classAbilities || []) { const c = CLASS[q.cls], src = c && c.abilities.find(a => a.name === q.name); if (src) add('c:' + q.cls + '|' + q.name, 'class', q.name, (PW.classes[q.cls] || {})[q.name], src, { cls: q.cls, way: FAMILY[c.aspect] || 'wits' }); }
-    if (ch.weapon) { const e = Object.values(LIST.arms).find(a => a.kind === 'proficiency' && a.cls === ch.weapon); if (e) add('w:' + e.n, 'weapon', e.n, PW.arms[e.n], e, { way: 'force' }); }
-    for (const n of ch.arms || []) { const e = LIST.arms[noClass(n)]; if (e) add('w:' + n, 'weapon', n, PW.arms[e.n], e, { way: 'force' }); }
+    if (ch.first || ch.weapon) { const e = Object.values(LIST.arms).find(a => a.kind === 'proficiency' && a.cls === (ch.first || ch.weapon)); if (e) add('w:' + e.n, 'weapon', e.n, PW.arms[e.n], e, { way: 'force' }); }
+    for (const n of ch.arms || []) { const e = LIST.arms[noClass(n)]; if (e && !(e.kind === 'technique' && !ch.wname)) add('w:' + n, 'weapon', n, PW.arms[e.n], e, { way: 'force' }); }
     for (const n of ch.magic || []) { const e = LIST.magic[n]; if (e) { const g = e.kind === 'miracle' || e.kind === 'domain' ? 'miracle' : e.kind === 'rune' ? 'weapon' : 'spell'; add('m:' + n, g, n, PW.magic[n], e, { kind: e.kind, sub: e.sub || '', way: g === 'miracle' ? 'words' : g === 'weapon' ? 'force' : 'wits' }); } }
     for (const n of ch.perks || []) { const e = LIST.perks[n]; if (e) add('p:' + n, 'perk', n, PW.perks[n], e, { way: famOf(e.score) }); }
     HELD.set(ch, out); return out;
@@ -237,7 +241,7 @@ function make(dep) {
   // what the Proficiency of a weapon class gives, read from the weapon table: to hit, Absorb, Evade
   const minus = s => String(s).replace(/\u2212/g, '-');
   function profOf(cls) {
-    const w = C.weapons.classes.find(x => x.class === cls), s = w ? minus(w.proficiency_gives) : '', n = re => { const m = re.exec(s); return m ? Number(m[1]) : 0; };
+    const w = W1.classes.find(x => x.class === cls), s = w ? minus(w.proficiency_gives) : '', n = re => { const m = re.exec(s); return m ? Number(m[1]) : 0; };
     return { hit: n(/([+-]\d+) hit/), ep: n(/([+-]\d+) EP/), ap: n(/([+-]\d+) AP/), mind: /Mind added to hit/i.test(s) };
   }
   function rankOf(ch, cls) {                      // the ranks of Mastery held for a weapon class; two = the two-handed line of a Mid weapon, which a shield forbids
@@ -249,7 +253,7 @@ function make(dep) {
   const manyDice = (die, n) => minus(die).split('+').map(s => { const m = /^\s*(\d*)d(\d+)\s*$/.exec(s); return m ? (Number(m[1] || 1) * n) + 'd' + m[2] : s.trim(); }).join(' + ');
   const oneDie = die => { const m = /d\d+/.exec(die); return m ? m[0] : 'd4'; };
   function weaponDie(ch, cls, steps) {            // the die of a weapon class with its Proficiency, the ranks of Mastery and any other step of Die Power
-    const table = (C.weapons.mastery && C.weapons.mastery.table) || []; let die = weaponDice(cls);
+    const table = (W1.mastery && W1.mastery.table) || []; let die = weaponDice(cls);
     if ((!cls || cls === 'Unarmed') && auto(ch).fist) { const row = table.find(x => x.class === 'Strong'); if (row) die = String(row.rank_1).split(' or ')[0]; }
     else if (cls) {
       const r = rankOf(ch, cls), row = r.n ? table.find(x => x.class === cls || x.class === cls + '-Range, ' + (r.two ? 'two hands' : 'one hand')) : null;
@@ -262,8 +266,8 @@ function make(dep) {
     return cls === 'Fast' ? s.Agility || 0 : cls === 'Mid' ? Math.max(s.Agility || 0, s.Strength || 0) : cls === 'Strong' || cls === 'Ultra' ? s.Strength || 0 : cls === 'Arcane' ? asp.Mind || 0 : cls === 'Divine' ? asp.Spirit || 0 : 0;
   }
   function attackOf(ch) {                         // the attack roll: d20 + Agility with every weapon, + the Proficiency; an Ultra weapon rolls with Strength, a Mechanical one adds Mind
-    const p = profOf(ch.weapon), name = ch.weapon === 'Ultra' ? 'Strength' : 'Agility';
-    let v = valueOf(ch, name); const parts = partsOf(ch, name);
+    const p = profFor(ch), name = p.by;
+    let v = valueOf(ch, name); const parts = partsOf(ch, name); if (gear(ch) && name === 'Agility' && ch.agi) { v += ch.agi; parts.push('armour ' + plus(ch.agi)); }      // the weight of armour counts on every roll with Agility
     if (p.hit) { v += p.hit; parts.push('Proficiency ' + plus(p.hit)); }
     if (p.mind && ch.aspects) { v += ch.aspects.Mind || 0; parts.push('Mind ' + plus(ch.aspects.Mind || 0)); }
     return { name: name, value: v, parts: parts };
@@ -271,6 +275,90 @@ function make(dep) {
   const spellLevel = ch => { const i = Math.max(0, ch.scores.Insight || 0); return Math.min(SCORE_CAP, i ? i + (auto(ch).level1 || 0) : 0); };      // never above the cap of a score
   const suitOf = lv => { const a = (C.armour.classes || []).find(x => x.class === (lv >= 4 ? 'Heavy' : lv >= 2 ? 'Medium' : 'Light')); return a ? a.pieces.torso : 0; };      // Arcane Armor: light at Spell Level 1, medium at 2, heavy at 4
 
+  // ---------- THE WEAPON IN THE HAND, BY ITS NAME (the third version of this game). Its numbers, its kinds of blow and its trick are those of weapons_data.js; here stands only what the game does with them
+  const GUNS = {}, GEAR = new WeakMap(), EMPTY_HAND = 'Empty hand', KINDS4 = ['Slash', 'Chop', 'Pierce', 'Crush'];      // the last: which kind is named when two bite alike
+  const PLAINEST = { Fast: 'Dagger', Mid: 'Longsword', Strong: 'Greatsword', Ultra: 'Ultra Greatsword', Mechanical: 'Crossbow', Arcane: 'Longsword', Divine: 'Longsword' }, SHAPED = ['Arcane', 'Divine'], BOTH_HANDS = ['Flowing', 'Sweeping'], SHIELD_AP = { Small: 2, Large: 3, Tower: 4 }, SHIELD_EP = { Small: 2 };
+  const rungs = AR ? AR.ladder.map(l => l.split(' or ')) : [], rungOf = d => rungs.findIndex(l => l.indexOf(d) >= 0) + 1;
+  function rung(n, big) { const l = rungs[Math.min(rungs.length, Math.max(1, n)) - 1] || ['d4']; return l.length < 2 ? l[0] : l.find(x => /^d/.test(x) === !!big) || l[0]; }      // big: one big die where the ladder leaves a choice (d12 or 2d6, 2d10 or d20)
+  if (AR && AR.classes.Mechanical) {              // the four that a mechanism shoots: the text of their class names their dice. Bolts and bullets pierce, the shot of a hand-cannon crushes
+    const c = AR.classes.Mechanical, m = /A ([\w -]+?) or a ([\w -]+?) rolls (d\d+), a ([\w -]+?) or a ([\w -]+?) (d\d+(?: \+ d\d+)?)/.exec(c.text) || [];
+    for (const [n, d] of [[m[2], m[3]], [m[1], m[3]], [m[4], m[6]], [m[5], m[6]]]) if (n) GUNS[upperFirst(n)] = { n: upperFirst(n), cls: 'Mechanical', dp: c.dp, ap: 0, ep: 0, kinds: [/cannon/.test(n) ? 'Crush' : 'Pierce'], trick: '', all: { dp: c.dp, ap: c.ap, ep: c.ep }, reach: 5, step: rungOf(d) };
+  }
+  const allArms = AR ? AR.weapons.concat(Object.values(GUNS)) : [], armRow = n => (AR && typeof n === 'string' && n ? AR.byName[n] || GUNS[n] || allArms.find(w => w.n.toLowerCase() === n.trim().toLowerCase()) || null : null);
+  // the level die: a weapon's dice are rolled once more at each of these levels, for the hero, for beasts and for people; what is added to them is added once
+  const timesDice = (d, n) => (n < 2 ? d : manyDice(d, n)), lvDice = lv => 1 + (AR && AR.levelDie ? AR.levelDie.filter(x => lv >= x).length : 0), levelled = (expr, lv) => { const n = lvDice(lv); return n < 2 ? String(expr) : String(expr).replace(/(\d*)d(\d+)/g, (m, a, b) => (Number(a) || 1) * n + 'd' + b); };
+  const foeHurts = (st, b) => (lawOf(st) > 2 ? levelled(b.damage, b.level) : b.damage);
+  const fineWork = ch => { const m = (C.armour && C.armour.material_by_level) || {}, lv = ch.level; return Number(lv >= 30 ? m['30'] : lv >= 20 ? m['20-29'] : lv >= 10 ? m['10-19'] : 0) || 0; };      // better work is met with the levels, as the creator counts it for armour
+  const trainedIn = ch => [ch.first || ch.weapon].concat((ch.arms || []).map(n => LIST.arms[noClass(n)]).filter(e => e && e.kind === 'proficiency').map(e => e.cls)).filter((c, i, l) => c && l.indexOf(c) === i);
+  function plainArm(ch, cls) {                    // the plain weapon of a class; who has learned the bow holds a bow
+    if (!cls || cls === 'Unarmed') return EMPTY_HAND; const bow = allArms.find(w => w.cls === cls && w.dp === null); if (bow && held(ch).some(h => h.cls === 'Bowmaster')) return bow.n; const w = armRow(PLAINEST[cls]) || allArms.find(x => x.cls === cls); return w ? w.n : EMPTY_HAND;
+  }
+  function nameArm(ch, n) {                       // puts a named weapon into the hand; a name that does not fit becomes the plain one of the class
+    const own = trainedIn(ch); let w = armRow(n); if (w && SHAPED.indexOf(ch.weapon) < 0 && w.cls !== ch.weapon) { if (own.indexOf(w.cls) >= 0) { if (!ch.first) ch.first = ch.weapon; ch.weapon = w.cls; } else w = null; }
+    if (n === EMPTY_HAND && own.indexOf('Unarmed') >= 0 && ch.weapon !== 'Unarmed') { if (!ch.first) ch.first = ch.weapon; ch.weapon = 'Unarmed'; } if (ch.first === ch.weapon) delete ch.first;
+    HELD.delete(ch); AUTOS.delete(ch); GEAR.delete(ch); ch.wname = w && ch.weapon && ch.weapon !== 'Unarmed' ? w.n : plainArm(ch, ch.weapon); HELD.delete(ch); AUTOS.delete(ch); GEAR.delete(ch); return ch;
+  }
+  function gear(ch, as) {                         // everything about the weapon in the hand; null in a game without names. as: { cls, n } another one, like a blade of force
+    if (!AR || !ch || !ch.wname) return null; let box = GEAR.get(ch); if (!box) GEAR.set(ch, box = {}); const key = as ? as.cls + ' ' + as.n : ''; if (box[key]) return box[key];
+    const cls = as ? as.cls : ch.weapon || 'Unarmed', c = AR.classes[cls] || AR.classes.Unarmed, w = armRow(as ? as.n : ch.wname), form = w ? w.cls : 'Unarmed', f = AR.classes[form], own = form === cls && !ch.raw, shaped = SHAPED.indexOf(cls) >= 0, a = auto(ch), t = f.steps || {}, at = (l, n) => l[Math.min(l.length - 1, n)];
+    const rank = two => shaped ? 0 : Math.min(3, held(ch).reduce((n, h) => (h.x.k.mast && (LIST.arms[h.name] || {}).cls === form && (two == null || /Two-Handed/.test(h.name) === two) ? Math.max(n, h.n) : n), 0)), num1 = n => (ASPECTS.indexOf(n) >= 0 ? (ch.aspects || {})[n] : ch.scores[n]) || 0;
+    const g = { n: w ? w.n : '', cls: cls, form: form, size: (w && w.size) || '', hands: 1, rank: 0, step: 2, less: 0, bare: !w, kinds: (w ? w.kinds : ['Crush']).slice().sort((x, y) => KINDS4.indexOf(x) - KINDS4.indexOf(y)), trick: w ? w.trick : '', reach: w ? w.reach : 5, shot: !!w && (w.cls === 'Mechanical' || w.dp === null), thrown: form === 'Thrown' };
+    if (w && w.step) g.step = w.step;
+    else if (t.small) { g.rank = rank(); g.step = at(t[g.size || 'small'], g.rank); }
+    else if (t.one && t.two) { const mid = form === 'Mid', r1 = rank(mid ? false : null), r2 = rank(mid ? true : null), one = at(t.one, r1), two = ch.shield || a.dual ? 0 : at(t.two, r2); g.hands = two > one || (two === one && r2 >= r1) ? 2 : 1; g.rank = g.hands > 1 ? r2 : r1; g.step = Math.max(one, two); }
+    else { g.hands = t.two ? 2 : 1; g.rank = rank(); g.step = at(t.two || t.one || [2], g.rank); }
+    const adds = c.add || { sum: { [(new RegExp(g.size + ' one \\([^)]*\\) adds (\\w+)').exec(c.text) || [])[1] || 'Agility']: 1 } }; g.adds = adds.best ? [adds.best.reduce((x, y) => (num1(y) > num1(x) ? y : x))] : Object.keys(adds.sum);
+    g.add = adds.best ? Math.max(...adds.best.map(num1)) : Object.keys(adds.sum).reduce((n, x) => n + Math.ceil(num1(x) * adds.sum[x]), 0); g.empty = !w || w.n === 'Knuckles';
+    if (g.empty && a.fist) { g.step = Math.max(g.step, at(AR.classes.Strong.steps.two, 1)); if (num1('Strength') > g.add) { g.add = num1('Strength'); g.adds = ['Strength']; } } else if (!w) g.less = f.less || 0;
+    g.shaped = shaped; g.ap = shaped ? c.ap || 0 : w ? (own ? w.all.ap : w.ap) : own ? f.ap : 0; g.ep = (shaped ? c.ep || 0 : w ? (own ? w.all.ep : w.ep) : own ? f.ep : 0) + (own && ((form === 'Strong' && g.rank > 0) || (form === 'Ultra' && g.rank > 1)) ? 1 : 0);
+    g.dp = w ? w.dp || 0 : f.dp || 0; g.hit = ch.raw ? 0 : c.hit || 0; g.toHit = c.toHit || ['Agility']; g.off = w && a.dual && !ch.shield && ['Fast', 'Mid', 'Keen'].indexOf(form) >= 0 ? (form === 'Keen' ? 'Wakizashi' : w.n) : '';      // the second blade of a Keen pair is the short one
+    g.long = g.reach >= 10 || /\bat 10 ft/.test(g.trick); g.cramped = !shaped && !!f.cramped && !(form === 'Strong' && g.rank > 0); g.noShield = BOTH_HANDS.indexOf(form) >= 0; g.silent = !!f.silent || g.size === 'small' || (form === 'Mid' && g.rank > 0); return (box[key] = g);
+  }
+  // the four kinds of blow (rulebook 1.3): what a beast wears by its kind, what people wear, and the kind that bites best on it
+  const SKIN = { Prowler: 'fur', Scavenger: 'fur', Charger: 'hide', Herbivore: 'hide', Juggernaut: 'shell', Ambusher: 'shell' }, SKINS = { fur: '', hide: 'Medium', shell: 'Heavy' }, WORN = { '': 'cloth', Light: 'cloth', Medium: 'mail', Heavy: 'plate' }, COMES = { Charger: 1, Prowler: 1, Herbivore: 1, Scavenger: 1 };      // the last: they run in and out, so they come at you every round
+  const skinOf = b => { if (b.person) return { wear: b.armour || '', word: b.worn || WORN[b.armour || ''] }; const k = SKINS[b.skin] != null ? b.skin : SKIN[b.kind] || 'fur'; return { wear: SKINS[k], word: k }; };
+  function biteOf(g, m) {                         // m: { wear, word, open, ran, tired, only }; gives { k: the kind, n: the steps, on: what it bites }
+    let best = null; for (const k of m.only && g.kinds.indexOf(m.only) >= 0 ? [m.only] : g.kinds) {
+      const K = AR.kinds[k]; let n = 0, on = m.word;
+      if (k === 'Pierce') { if (m.open || (g.n === 'Great Lance' && m.ran) || (g.n === 'Jian' && m.tired)) { n = K.steps; on = 'an opening'; } } else if (K.armour.indexOf(m.wear) >= 0) n = k === 'Slash' && g.n === 'Sabre' && m.ran ? 2 : K.steps; else if (k === 'Slash' && g.n === 'Broadsword' && m.wear === 'Medium') n = 1;
+      if (g.bare) n = 0; else if (g.form === 'Fast' || g.size === 'small') n = Math.min(n, g.n === 'Dagger' && k === 'Pierce' ? 2 : 1);      // a Fast weapon or a small thrown one climbs one step at most, an empty hand none
+      if (!best || n > best.n) best = { k: k, n: n, on: on };
+    } return best;
+  }
+  const flowOf = (g, n) => (g.form === 'Flowing' ? Math.min(3, Math.max(n || 0, g.n === 'Nunchaku' ? 1 : 0)) : 0);      // momentum: the hits in a row, three steps at most
+  function meetsQuick(st) { const b = beastOf(zone(st)), f = st.fight || {}, k = skinOf(b || {}); return { wear: k.wear, word: k.word, open: !!f.round && (f.round === 1 || !!COMES[(b || {}).kind]), ran: false, tired: false, up: flowOf(gear(st.char), f.flow) }; }
+  function blowNow(st, met) {                     // what your blow does, against whoever stands before you: the die with every step, the level die, what is added
+    const ch = st.char, f = st.fight || {}, k = mods(st, 'blow'), a = auto(ch), asp = ch.aspects || {}, force = !!(k.mid || k.aw), g = force ? gear(ch, { cls: 'Mid', n: 'Longsword' }) : gear(ch), rage = f.rage || 0, m = met || (f.full ? FF.meets(st, f.tgt) : meetsQuick(st)), many = d => timesDice(d, lvDice(ch.level));
+    const b = biteOf(g, m), up = g.step + (k.dp || 0) + (rage > 2 ? 1 : 0) + (m.up || 0), step = up + b.n, over = Math.max(0, step - rungs.length), die = rung(step, ch.big), xd = (k.xd || 0) + (a.xd || 0) + (m.xd || 0), o = g.off ? { n: g.off, form: g.form, size: g.size, kinds: armRow(g.off).kinds } : null; let add = g.add;
+    if (k.aw) add += asp.Mind || 0; if (k.xsSpirit) add = Math.max(add, asp.Spirit || 0); if (a.cause) add += ch.scores.Conviction || 0; if (a.will) add += ch.scores.Resilience || 0; if (rage) add += 2 * Math.floor((st.hpMax - st.hp) / (rage > 1 ? 5 : 10)); const plain = g.add + over - g.less + (force || g.bare || st.duel ? 0 : fineWork(ch)); add += plain - g.add;
+    return { die: many(die), add: add, plain: plain, more: xd ? xd + oneDie(die) : '', two: o ? many(rung(up + biteOf(o, m).n, ch.big)) : '', always: !!a.pair, best: !!k.best, crit: !!k.crit, bite: b, was: many(rung(up, ch.big)), over: over, least: !force && g.n === 'Mace', g: g, force: force };
+  }
+  const biteSay = w => (w.bite && w.bite.n ? w.bite.k + ' on ' + w.bite.on + ': ' + w.was + ' becomes ' + w.die + (w.over ? ' and ' + w.over + ' more' : '') : ''), shownMany = d => (d.length > 8 ? ' (' + d.length + ' dice)' : shown(d));
+  function rollArm(st, rng, expr, least) {        // least: each die counts for no less than half its size
+    const x = rollExpr(st, rng, expr); if (!least) return x; let i = 0, t = x.total; for (const p of String(expr).split('+')) { const m = /(\d*)d(\d+)/.exec(p); for (let n = m ? Number(m[1]) || 1 : 0; n > 0; n--, i++) t += Math.max(0, Math.ceil(m[2] / 2) - x.dice[i]); } return { dice: x.dice, total: t };
+  }
+  // what the hero may hold: the named weapons of every class he is trained in; an Arcane or a Divine weapon takes the shape of one whose class he could learn
+  function mayHold(ch, cls) { const w = C.weapons.classes.find(x => x.class === cls); if (!w) return false; const v = k => (ASPECTS.indexOf(k) >= 0 ? (ch.aspects || {})[k] : BUILDS[k] ? (ch.buildTypes || {})[k] : ch.scores[k]) || 0, ok = o => Object.entries(o || {}).every(([k, x]) => (/^any_of/.test(k) ? x.some(ok) : v(k) >= x)); return ok(w.needs); }
+  function gearSay(ch) {                          // the numbers of the weapon in a few words: "d8 +4, Slash or Pierce. Deflects at 4, Absorb +1"
+    const g = gear(ch), k = g.bare ? g.kinds : armRow(g.n).kinds, fine = g.bare ? 0 : fineWork(ch), add = g.add - g.less + fine, l = [g.dp ? 'Deflects at ' + g.dp : 'No Deflect', g.ap ? 'Absorb ' + plus(g.ap) : '', g.ep ? 'Evade ' + plus(g.ep) : ''].filter(Boolean);
+    return timesDice(rung(g.step, ch.big), lvDice(ch.level)) + (add ? ' ' + plus(add) : '') + (fine ? ' (better work ' + plus(fine) + ')' : '') + ', ' + (k.length > 1 ? k.slice(0, -1).join(', ') + ' or ' + k[k.length - 1] : k[0]) + '. ' + l.join(', ');
+  }
+  function armsOf(ch, st) {                       // [{ n, cls, now, says, trick, choice }]: for the page, before a game and between two scenes. st: the scene ahead, whose beast wears something: bites = the kind that bites on it, worth = the damage of a blow on the average
+    if (!AR || !ch || !ch.pw || !ch.wname) return []; const b0 = st && !st.duel && st.at < camp(st).chain.length ? beastOf(zone(st)) : null, here = b0 ? { wear: skinOf(b0).wear, word: skinOf(b0).word, open: !!COMES[b0.kind], ran: true, tired: false, up: 0 } : null, out = [], put1 = (n, cls) => { const c1 = nameArm(Object.assign({}, ch), n), g = gear(c1); if (c1.wname !== n || (cls && c1.weapon !== cls)) return; out.push({ n: n, cls: c1.weapon, group: (AR.classes[c1.weapon || 'Unarmed'] || {}).name || '', now: n === ch.wname && c1.weapon === ch.weapon, says: gearSay(c1), trick: g.trick, choice: [0, 1, 2, 3].some(x => (rungs[Math.min(rungs.length, g.step + x) - 1] || []).length > 1) }); if (here) { const w = blowNow(Object.assign({}, st, { char: c1, fight: null }), Object.assign({}, here, { up: flowOf(g, 0) })), o = out[out.length - 1]; o.bites = biteSay(w); o.worth = (average(w.die) + w.add + (w.two ? average(w.two) / 2 : 0)) * (g.shot ? 0.6 : 1); } };
+    const l = trainedIn(ch); for (const cls of l) if (cls === 'Unarmed') put1(EMPTY_HAND, cls); else for (const w of allArms) if (SHAPED.indexOf(cls) >= 0 ? w.cls !== 'Mechanical' && cls === ch.weapon && (w.n === PLAINEST[cls] || w.n === ch.wname || mayHold(ch, w.cls)) : w.cls === cls) put1(w.n, cls);
+    if (!l.length) put1(EMPTY_HAND); return out;
+  }
+  function armHint(st) {                          // for the Guide: a weapon at hand that bites clearly better on the beast ahead
+    if (lawOf(st) < 3 || !st.guide || st.fight || st.phase !== 'choose') return ''; const l = armsOf(st.char, st), now = l.find(x => x.now), best = l.filter(x => x.bites).sort((x, y) => y.worth - x.worth)[0]; return now && best && !best.now && best.worth > now.worth * 1.15 ? best.n + ' would bite better here: ' + best.bites.split(':')[0] : '';
+  }
+  function wield(st, n, big) {                    // another weapon for the next scene: a step of the game without dice
+    if (lawOf(st) < 3 || !st.powers) throw new Error('a game begun before weapons had names keeps its weapon'); if (st.fight || ['choose', 'rest', 'door'].indexOf(st.phase) < 0) throw new Error('not in the middle of a fight');
+    const row = armsOf(st.char).find(x => x.n === n); if (!row) throw new Error('no such weapon is at hand'); if (row.now && !!big === !!st.char.big) return st; const ch = Object.assign({}, st.char); if (big) ch.big = 1; else delete ch.big; nameArm(ch, n);
+    if (!st.char0) st.char0 = st.char; st.char = ch; st.steps.push(Object.assign({ c: 'wield', n: n }, big ? { b: 1 } : {}, { d: [] })); put(st, 'num', 'In your hand now: ' + n + '. ' + gearSay(ch) + '.' + (row.trick ? ' ' + row.trick + '.' : ''), { part: 'weapon' }); return st;
+  }
+  function profFor(ch) {                          // what the weapon in the hand gives: to hit, Absorb, Evade, and the score that swings it
+    const g = gear(ch); if (g) return { hit: g.hit, ap: g.ap, ep: g.ep, mind: g.toHit.indexOf('Mind') >= 0, by: g.toHit[0] }; const p = profOf(ch.weapon), m = rankOf(ch, ch.weapon).n; return { hit: p.hit, ap: p.ap, ep: p.ep + ((ch.weapon === 'Strong' && m > 0) || (ch.weapon === 'Ultra' && m > 1) ? 1 : 0), mind: p.mind, by: ch.weapon === 'Ultra' ? 'Strength' : 'Agility' };
+  }
   function fill(s, v) { return String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? String(v[k]) : '')); }
   function pickOf(st, name, list, k) {
     if (!list || !list.length) return '';
@@ -331,13 +419,14 @@ function make(dep) {
   // ---------- the character
   function weaponDice(cls, strict) {              // the die of a weapon class with its Proficiency, from the weapon table
     const hasDie = s => /d\d/.test(String(s || ''));
-    const mt = (C.weapons.mastery && C.weapons.mastery.table) || [];
+    const mt = (W1.mastery && W1.mastery.table) || [];
     if (cls && cls !== 'Unarmed') {
       const row = mt.find(x => x.class === cls) || mt.find(x => String(x.class).indexOf(cls + '-Range, one hand') === 0);
       if (row && hasDie(row.with_proficiency)) return String(row.with_proficiency).split(' or ')[0];
       if (strict) return '';
+      if (!row && AR && AR.classes[cls] && !W1.classes.some(x => x.class === cls)) return rung(Object.values(AR.classes[cls].steps)[0][0]);      // a class that came later
     }
-    const u = C.weapons.classes.find(x => x.class === 'Unarmed');
+    const u = W1.classes.find(x => x.class === 'Unarmed');
     const m = u && /\d*d\d+(?:\s*[-+\u2212]\s*\d+)?/.exec(u.proficiency_gives || '');
     return m ? m[0] : (strict ? '' : '0');
   }
@@ -345,7 +434,7 @@ function make(dep) {
     const val = k => Number(scores[k]) || 0;
     const ok = needs => Object.entries(needs || {}).every(([k, v]) => /^any_of/.test(k) ? v.some(ok) : val(k) >= v);
     let best = null;
-    for (const w of C.weapons.classes) if (weaponDice(w.class, true) && ok(w.needs)) best = w.class;
+    for (const w of W1.classes) if (weaponDice(w.class, true) && ok(w.needs)) best = w.class;
     return best;
   }
   function pickBest(list) {
@@ -369,7 +458,7 @@ function make(dep) {
       for (const s of SCORES) out.scores[s] = Math.min(SCORE_CAP, Math.max(-2, Math.round(Number(c.scores[s])) || 0));
       const as = c.aspects && typeof c.aspects === 'object' ? c.aspects : null;                  // the Aspects, when the data holds all of them
       if (as && ASPECTS.length && ASPECTS.every(a => as[a] != null && as[a] !== '' && isFinite(Number(as[a])))) { out.aspects = {}; for (const a of ASPECTS) out.aspects[a] = Math.min(30, Math.max(0, Math.round(Number(as[a])))); }
-      const w = C.weapons.classes.find(x => x.class === c.weapon); out.weapon = w ? w.class : null;
+      const named = !plain && AR ? [c.wname, c.weaponName, c.weapon_name, c.named, c.weapon].map(armRow).find(Boolean) : null, w = C.weapons.classes.find(x => x.class === c.weapon) || (!plain && AR && AR.classes[c.weapon] ? { class: c.weapon } : null); out.weapon = w ? w.class : named ? named.cls : null; if (named) out.wname = named.n; else if (c.wname === EMPTY_HAND) out.wname = EMPTY_HAND;      // the sheet may name the weapon itself
       let g = null;
       if (typeof c.absorb === 'number') g = { absorb: { body: c.absorb }, agility: c.agi, evade: c.evade };
       else if (c.armour && typeof c.armour === 'object' && c.armour.absorb) g = c.armour;       // the sheet's data
@@ -390,6 +479,7 @@ function make(dep) {
       if (cr && !plain && CUT) { const q = dep.curses.byNumber(Math.round(Number(c.curseId)) || 0); if (q && q.rank === cr) out.curseId = q.n; }      // one of the sixty-four, by its number
       if (Array.isArray(c.best)) out.best = pickBest(c.best);
       if (PW && !plain) wholeOf(c, out);
+      if (PW && !plain && AR) { const wear = c.armour && typeof c.armour === 'object' ? c.armour.armour : typeof c.wears === 'string' ? c.wears : c.armour; if (typeof wear === 'string' && WORN[wear] && !out.selfAbs) out.wears = wear; if (typeof c.first === 'string' && AR.classes[c.first]) out.first = c.first; if (c.big) out.big = 1; }
     } else {
       const best = pickBest(c.best);
       out.from = Array.isArray(c.best) || txt(c.name) || c.level != null ? 'quick' : 'default';
@@ -397,6 +487,7 @@ function make(dep) {
     }
     if (PW && !plain && (c.untrained === true || c.bare || wornBare(c, level))) out.bare = 1;
     if (PW && !plain) out.pw = 1;
+    if (PW && !plain && AR) nameArm(out, out.wname);
     return out;
   }
   // armour worn without its Proficiency (rulebook 2.3.2): it still protects, and it takes 5 from attacks, Evade and stealth, once, however many pieces. An older character may wear it so
@@ -405,6 +496,7 @@ function make(dep) {
     try { return EN.untrained(Object.assign(EN.blank(), { level: level, armour: a, arms: Array.isArray(c.arms) ? c.arms : [] })).some(u => u.slot === 'armour'); } catch (e) { return false; }
   }
   const BARE = 5, bareWords = ', untrained armour −' + BARE, unsuited = (st, s) => { if (st.char.bare) { s.plus = (s.plus || 0) - BARE; if (!s.plus) delete s.plus; s.bare = 1; } return s; };      // one side of a roll that such armour hinders
+  const nameless = ch => { if (ch.first) ch.weapon = ch.first; for (const k of ['wname', 'wears', 'first', 'big']) delete ch[k]; HELD.delete(ch); AUTOS.delete(ch); GEAR.delete(ch); return ch; };      // a character for a game that knows no names of weapons
   function wholeOf(c, out) {                      // the main Aspect, the build types and every ability: from the creator's character, the sheet's data, or the character as this page keeps it
     const names = (l, ok) => (Array.isArray(l) ? l : []).filter(n => typeof n === 'string' && ok(n)).slice(0, 80);
     if (ASPECTS.indexOf(c.main) >= 0) out.main = c.main;
@@ -481,9 +573,9 @@ function make(dep) {
   const spend = st => { const e = !!st.edge; st.edge = false; return e; };                         // the advantage die of a look around, used by the next roll
   function answerList(ch, st) {                   // the answers of a character of a game with abilities: Evade, Absorb, and a pane of force when one is held
     // with the main Aspect, Reflex, the Proficiency and what is in force in the fight
-    const p = profOf(ch.weapon), m = rankOf(ch, ch.weapon).n, k = mods(st), ep = p.ep + ((ch.weapon === 'Strong' && m > 0) || (ch.weapon === 'Ultra' && m > 1) ? 1 : 0);
+    const p = profFor(ch), k = mods(st), g = gear(ch), off = g && g.noShield ? ch.shield : '', ep = p.ep - (SHIELD_EP[off] || 0);      // a weapon for both hands leaves the shield on the back
     const o = [{ name: 'Evade', number: valueOf(ch, 'Agility') + (ch.agi || 0) + (ch.evade || 0) + ep + ((ch.buildTypes || {}).Reflex || 0) - (k.grow ? 1 : 0) },
-        { name: 'Absorb', number: Math.max(ch.absorb || 0, k.arm ? suitOf(spellLevel(ch)) : 0) + p.ap + (auto(ch).absR && !ch.fleshIn ? Math.ceil((ch.scores.Resilience || 0) / 2) : 0) + (k.grow ? 2 : 0) }];
+        { name: 'Absorb', number: Math.max((ch.absorb || 0) - (SHIELD_AP[off] || 0), k.arm ? suitOf(spellLevel(ch)) : 0) + p.ap + (auto(ch).absR && !ch.fleshIn ? Math.ceil((ch.scores.Resilience || 0) / 2) : 0) + (k.grow ? 2 : 0) }];
     if (k.ac) o.push({ name: 'Arcane Construct', number: valueOf(ch, 'Awareness') });
     return o;
   }
@@ -505,7 +597,7 @@ function make(dep) {
     const f = scoreFor(ch, 'force'), w = scoreFor(ch, 'wits'), s = scoreFor(ch, 'words'), a = answerOf(ch);
     return 'You play ' + ch.name + ', level ' + ch.level + ': ' + hpMaxOf(ch) + ' Hit Points, ceiling ' + plus(ceilingOf(ch)) +
       '. By force: ' + f.name + ' ' + plus(f.bonus) + '. By wits: ' + w.name + ' ' + plus(w.bonus) + '. By words: ' + s.name + ' ' + plus(s.bonus) +
-      '. Weapon: ' + (ch.weapon ? ch.weapon : 'none, unarmed') + ' (' + (ch.pw ? weaponDie(ch, ch.weapon) : weaponDice(ch.weapon)) + '). You answer a blow with ' + a.name + ' ' + plus(a.bonus) + '.' + (held(ch).length ? ' Abilities that play here: ' + held(ch).filter(h => h.x.e !== 'f').length + ' of ' + held(ch).length + '.' : '') + (ch.bare ? ' Your armour is worn without its Proficiency: in a fight 5 less on your attacks, your Evade and your hiding.' : '');
+      '. Weapon: ' + (gear(ch) ? (ch.wname === EMPTY_HAND ? 'your empty hand' : (SHAPED.indexOf(ch.weapon) >= 0 ? ch.weapon + ' ' : '') + ch.wname) + ' (' + gearSay(ch).split('. ')[0].replace(/ \(better work [^)]*\)/, '') : (ch.weapon ? ch.weapon : 'none, unarmed') + ' (' + (ch.pw ? weaponDie(ch, ch.weapon) : weaponDice(ch.weapon))) + '). You answer a blow with ' + a.name + ' ' + plus(a.bonus) + '.' + (held(ch).length ? ' Abilities that play here: ' + held(ch).filter(h => h.x.e !== 'f').length + ' of ' + held(ch).length + '.' : '') + (ch.bare ? ' Your armour is worn without its Proficiency: in a fight 5 less on your attacks, your Evade and your hiding.' : '');
   }
 
   // ---------- the dice: every die is written into the step that rolled it
@@ -587,19 +679,21 @@ function make(dep) {
   function powerDice(st, h, up, lv0) {            // lv0: a Quick Cast, at Spell Level 1
     const ch = st.char, x = h.x, lv = lv0 || spellLevel(ch), k = mods(st, isBlow(h) ? 'blow' : 'spell'), sd = (k.sd || 0) + (up || 0);
     if (x.arg === 'word') return { expr: mirOf(st, h).n + 'd6', add: 0 };
-    if (x.arg === 'mid') return { expr: weaponDice('Mid'), add: 0 };
+    if (x.arg === 'mid') return { expr: gear(ch) ? timesDice(rung(AR.classes.Mid.steps.one[0]), lvDice(ch.level)) : weaponDice('Mid'), add: 0 };
+    if (x.arg === 'strike' && gear(ch)) { const w = blowNow(st), more = manyDice(stepUp('d10', sd - 1), Math.min(2, lv)); return { expr: w.die + ' + ' + more, add: w.plain, extra: more }; }
     if (x.arg === 'strike') return { expr: weaponDie(ch, ch.weapon, k.dp || 0) + ' + ' + manyDice(stepUp('d10', sd - 1), Math.min(2, lv)), add: blowScore(ch, ch.weapon) };
     if (!SHAPE[x.arg]) return { expr: '0', add: 0 };
     return { expr: (x.arg === '2d4' ? manyDice(stepUp('d4', sd), 2 * lv) : manyDice(stepUp(SHAPE[x.arg], sd), lv)) + (k.burn ? ' + ' + lv + 'd6' : ''), add: (ch.aspects || {}).Mind || 0 };
   }
   function average(expr) { let v = 0, m; const re = /([+-]?)(?:(\d*)d(\d+)|(\d+))/g, s = minus(expr).replace(/\s+/g, ''); while ((m = re.exec(s))) v += (m[1] === '-' ? -1 : 1) * (m[3] ? (Number(m[2]) || 1) * (Number(m[3]) + 1) / 2 : Number(m[4])); return v; }
-  function blowDice(st) {                         // what your blow does now: the die, what is added, the extra dice, a second blade
+  function blowDice(st, met) {                    // what your blow does now: the die, what is added, the extra dice, a second blade
+    if (gear(st.char)) return blowNow(st, met);
     const ch = st.char, f = st.fight || {}, k = mods(st, 'blow'), a = auto(ch), asp = ch.aspects || {}, bare = !ch.weapon || ch.weapon === 'Unarmed', cls = k.mid || k.aw ? 'Mid' : ch.weapon, rage = f.rage || 0, die = weaponDie(ch, cls, (k.dp || 0) + (rage > 2 ? 1 : 0));
     let add = blowScore(ch, cls === ch.weapon && bare && a.fist ? 'Strong' : cls); if (k.aw) add += asp.Mind || 0; if (k.xsSpirit) add = Math.max(add, asp.Spirit || 0); if (a.cause) add += ch.scores.Conviction || 0; if (a.will) add += ch.scores.Resilience || 0;
     if (rage) add += 2 * Math.floor((st.hpMax - st.hp) / (rage > 1 ? 5 : 10));
     const more = (k.xd || 0) + (a.xd || 0); return { die: die, add: add, more: more ? more + oneDie(die) : '', two: a.dual && !ch.shield && (cls === 'Fast' || cls === 'Mid') ? die : '', always: !!a.pair, best: !!k.best, crit: !!k.crit };
   }
-  const blowText = st => { const w = blowDice(st); return w.die + (w.more ? ' + ' + w.more : '') + (w.add ? ' ' + plus(w.add) : ''); };
+  const blowText = st => { const w = blowDice(st); return w.die + (w.more ? ' + ' + w.more : '') + (w.add ? ' ' + plus(w.add) : '') + (w.bite && w.bite.n ? ', ' + w.bite.k + ' on ' + w.bite.on : ''); };
   // ---------- the pools and what an ability costs
   function poolMax(ch, p) {
     const s = ch.scores, a = auto(ch); if (p === 'cast') return Math.max(0, s.Awareness || 0); if (p === 'mir') return 3 * Math.max(0, s.Conviction || 0) * (a.deep ? 2 : 1); if (p === 'lay') return Math.max(0, s.Conviction || 0) * ch.level;
@@ -885,7 +979,7 @@ function make(dep) {
     if (st.phase === 'fight') {
       if (!st.fight || !st.beast || !b) return '';
       const f = st.fight, hit = odds(blowSpec(st, fightUse(st), full, strikeAdv(st))), foe = odds(foeSpec(st, false, full));
-      v.maxdmg = diceMax(b.damage); v.hp = st.hp; v.hit = pct(hit.win, hit.of); v.foe = pct(foe.win, foe.of);
+      v.maxdmg = diceMax(foeHurts(st, b)); v.hp = st.hp; v.hit = pct(hit.win, hit.of); v.foe = pct(foe.win, foe.of);
       if (v.maxdmg >= st.hp) return gsay(st, 'adv_fight_flee', v);
       const ahead = (f.foe0 - st.beast.hp) * st.hpMax > (f.hp0 - st.hp) * st.beast.max;
       if (st.powers && !(f.round >= ROUNDS && ahead)) {      // a spell or a strike that does more than your blow, on the average, with the misses counted
@@ -908,7 +1002,7 @@ function make(dep) {
       if ((best === 'wits' ? uw : ud) > 0) out.push(gsay(st, 'adv_used', v));
     }
     if (b && st.beast) {
-      v.maxdmg = diceMax(shownFoe(st).damage); v.hp = st.hp;
+      v.maxdmg = diceMax(foeHurts(st, shownFoe(st))); v.hp = st.hp;
       if (v.maxdmg >= st.hp) out.push(gsay(st, 'adv_force_deadly', v));
       if (st.clocks[zoneIx(st)] >= WARN_AT) out.push(gsay(st, 'adv_force_tick', v));
     }
@@ -985,8 +1079,8 @@ function make(dep) {
     put(st, 'text', join([pickOf(st, 'hook event', w.hook.event, 0), fill(pickOf(st, 'hook close', T.hook_close, 0), w), pickOf(st, 'tone', T.tone[ti], 0)]), { part: 'hook' });
     put(st, 'num', sheetLine(st.char));
   }
-  function beastLine(b) {
-    return b.kind + ', level ' + b.level + ': Attack ' + b.Attack + ', damage ' + b.damage + ', Absorb ' + b.Absorb + ', Evade ' + b.Evade + ', ' + b.HP + ' Hit Points, move ' + b.move + '.';
+  function beastLine(st, b) {
+    return b.kind + ', level ' + b.level + ': Attack ' + b.Attack + ', damage ' + foeHurts(st, b) + ', Absorb ' + b.Absorb + ', Evade ' + b.Evade + ', ' + b.HP + ' Hit Points, move ' + b.move + '.' + (lawOf(st) > 2 ? ' It wears ' + skinOf(b).word + '.' : '');
   }
   function thread(st) {                           // what the last encounter left: told first in the next one
     const c = camp(st), last = st.results[st.results.length - 1], pz = c.zones[last.zone], pb = beastOf(pz), k = st.at;
@@ -1034,7 +1128,7 @@ function make(dep) {
     put(st, 'text', sc.want + ' ' + sc.block, { part: 'want' });
     put(st, 'ask', pickOf(st, 'ways', T.ways, k) + ' By force: ' + lowerFirst(sc.acts.force) + '. By wits: ' + lowerFirst(sc.acts.wits) + '. By words: ' + lowerFirst(sc.acts.words) + '. ' + pickOf(st, 'ways own', T.ways_own, k), { part: 'ways' });
     if (sc.saying) put(st, 'saying', sc.saying, { of: sc.sayingOf });
-    if (b) put(st, 'num', wantFull(st) ? FF.foeLine(st, FF.sizedOf(st)) : beastLine(b));
+    if (b) put(st, 'num', wantFull(st) ? FF.foeLine(st, FF.sizedOf(st)) : beastLine(st, b));
     put(st, 'num', 'Zone card: level ' + z.level + ', clock ' + st.clocks[zi] + ' of ' + ticksMax(z) + ', second tenant: ' + lowerFirst(z.second_tenant) + '. The ground rolls d20 ' + plus(ceiling(z.level)) + '.' +
       (clockFull(st) ? ' The clock is full here: your rolls use a disadvantage die.' : ''));
     gfirst(st, 'ways', vars(st));
@@ -1144,7 +1238,7 @@ function make(dep) {
       return WAYS.map(w => {
         const sc = wayScore(st, w), n = usesOf(st, sc.name) + 1, rep = X.repeat(n, false, false), fight = w === 'force' && !!b && !!st.beast, lent = lendFits(st, sc.name), edge = st.edge || !!lent;
         const bits = [];
-        if (fight) bits.push('a fight with the ' + b.kind + ': it has ' + hpOf() + ' Hit Points and strikes for ' + sb.damage + ', you have ' + st.hp + '; one tick for the noise');
+        if (fight) bits.push('a fight with the ' + b.kind + ': it has ' + hpOf() + ' Hit Points and strikes for ' + foeHurts(st, sb) + ', you have ' + st.hp + '; one tick for the noise');
         else bits.push('against the ground: d20 ' + plus(ceiling(z.level)) + (w === 'force' ? ', one tick for the noise' : ''));
         if (rep.step) bits.push('used before here: ' + plus(rep.step) + (rep.dis ? ' and a disadvantage die' : ''));
         if (full) bits.push('the clock is full: a disadvantage die');
@@ -1160,7 +1254,7 @@ function make(dep) {
         }
         const mods = (rep.step ? ', ' + plus(rep.step) + ' (used before here)' : '') + diceWords(full || rep.dis, edge);
         return { id: w, name: WAY_NAME[w], score: sc.name, bonus: sc.bonus, use: n, step: rep.step, dis: full || rep.dis, fight: fight, act: sn.acts[w] + '.',
-          label: WAY_NAME[w] + ': ' + sc.name + ' ' + plus(sc.bonus) + (sc.build ? ' with ' + sc.build.name : '') + mods, warn: fight && diceMax(sb.damage) >= st.hp ? 'One good blow from the ' + b.kind + ' could finish you.' : '',
+          label: WAY_NAME[w] + ': ' + sc.name + ' ' + plus(sc.bonus) + (sc.build ? ' with ' + sc.build.name : '') + mods, warn: fight && diceMax(foeHurts(st, sb)) >= st.hp ? 'One good blow from the ' + b.kind + ' could finish you.' : '',
           detail: upperFirst(bits.join('; ')) + '.', guide: g };
       });
     }
@@ -1354,9 +1448,9 @@ function make(dep) {
     if (r.win) {
       let dmg, line, dice;
       if (st.powers) {                            // the dice of the weapon, twice for some abilities; then the extra dice, the second blade, and the number the weapon adds
-        const w = blowDice(st), one = rollExpr(st, rng, w.die), two = w.best || w.crit ? rollExpr(st, rng, w.die) : null, more = w.more ? rollExpr(st, rng, w.more) : null, off = w.two && (w.always || r.ad === 20 || r.at - 5 > r.dt) ? rollExpr(st, rng, w.two) : null;
+        const w = blowDice(st), one = rollArm(st, rng, w.die, w.least), two = w.best || w.crit ? rollArm(st, rng, w.die, w.least) : null, more = w.more ? rollExpr(st, rng, w.more) : null, off = w.two && (w.always || r.ad === 20 || r.at - 5 > r.dt) ? rollExpr(st, rng, w.two) : null;
         const main = w.crit ? Math.max(one.total + two.total, Math.ceil(diceMax(w.die) / 2)) : w.best ? Math.max(one.total, two.total) : one.total; dice = one.dice.concat(two ? two.dice : [], more ? more.dice : [], off ? off.dice : []);
-        dmg = Math.max(0, main + (more ? more.total : 0) + (off ? off.total : 0) + w.add); line = w.die + (w.crit ? ' twice' : w.best ? ' twice, the higher kept' : '') + (more ? ' + ' + w.more : '') + (off ? ' + ' + w.two + ' for the second blade' : '') + (w.add ? ' ' + plus(w.add) : '');
+        dmg = Math.max(0, main + (more ? more.total : 0) + (off ? off.total : 0) + w.add); line = w.die + (w.crit ? ' twice' : w.best ? ' twice, the higher kept' : '') + (more ? ' + ' + w.more : '') + (off ? ' + ' + w.two + ' for the second blade' : '') + (w.add ? ' ' + plus(w.add) : ''); if (w.g) { if (w.bite.n) f.bit = f.bit === w.bite.k + w.bite.on ? f.bit : (put(st, 'num', biteSay(w) + '.', { part: 'bite' }), w.bite.k + w.bite.on); if (w.g.form === 'Flowing') f.flow = Math.min(3, (f.flow || flowOf(w.g, 0)) + 1); }
         if (auto(st.char).edge5 && r.at - r.dt >= 5) f.adv = true;
       } else { const d = rollExpr(st, rng, weaponDice(st.char.weapon)); dice = d.dice; dmg = Math.max(0, d.total + r.an); line = weaponDice(st.char.weapon) + ' ' + plus(r.an); }
       st.beast.hp = Math.max(0, st.beast.hp - dmg);
@@ -1364,15 +1458,15 @@ function make(dep) {
       put(st, 'num', 'Damage: ' + line + ' = ' + dmg + shown(dice) + '.' + foeHp(st, b));
       lentLine(st, c.lent, true); used(st, 'blow');
       if (st.beast.hp <= 0) return foeDown(st, clean);
-    } else { put(st, 'text', fightLine(st, 'miss')); lentLine(st, c.lent, false); used(st, 'blow'); }
+    } else { put(st, 'text', fightLine(st, 'miss')); lentLine(st, c.lent, false); used(st, 'blow'); if (f.flow) f.flow = gear(st.char) && gear(st.char).rank > 0 ? f.flow - 1 : 0; }
     return foeBlow(st, rng, false);
   }
   function foeBlow(st, rng, guard) {              // the blow of the beast
     const b = beastOf(zone(st)), k = mods(st, 'def'), by = key => ({ say: st.fight.mods.find(x => x.k[key]).nm });
     if (k.skip) { put(st, 'text', sayUse(st, 'skip', by('skip')), { part: 'held back' }); used(st, 'def'); return endRound(st); }
     if (k.self) {
-      const d = rollExpr(st, rng, b.damage), dmg = Math.max(0, d.total); st.beast.hp = Math.max(0, st.beast.hp - dmg); put(st, 'text', sayUse(st, 'self', by('self'), { dmg: dmg }), { part: 'held back' });
-      put(st, 'num', 'Damage: ' + b.damage + ' = ' + dmg + shown(d.dice) + '.' + foeHp(st, b)); used(st, 'def'); return st.beast.hp <= 0 ? foeDown(st, false) : endRound(st);
+      const d = rollExpr(st, rng, foeHurts(st, b)), dmg = Math.max(0, d.total); st.beast.hp = Math.max(0, st.beast.hp - dmg); put(st, 'text', sayUse(st, 'self', by('self'), { dmg: dmg }), { part: 'held back' });
+      put(st, 'num', 'Damage: ' + foeHurts(st, b) + ' = ' + dmg + shown(d.dice) + '.' + foeHp(st, b)); used(st, 'def'); return st.beast.hp <= 0 ? foeDown(st, false) : endRound(st);
     }
     const mine = answerOf(st.char, st), spec = foeSpec(st, guard, clockFull(st), spend(st));
     const r = rollOff(st, rng, spec[0], spec[1]);
@@ -1383,7 +1477,7 @@ function make(dep) {
   function blowTaken(st, rng, c, r) {
     const b = beastOf(zone(st)), k = mods(st, 'def');
     if (r.win) {
-      const expr = k.fs ? String(b.damage).replace(/\d*d\d+/, m => stepUp(m, -1)) : b.damage, d = rollExpr(st, rng, expr), full = Math.max(0, d.total), dmg = k.half ? Math.floor(full / 2) : full;
+      const expr = lawOf(st) > 2 ? levelled(k.fs ? String(b.damage).replace(/\d*d\d+/, m => stepUp(m, -1)) : b.damage, b.level) : k.fs ? String(b.damage).replace(/\d*d\d+/, m => stepUp(m, -1)) : b.damage, d = rollExpr(st, rng, expr), full = Math.max(0, d.total), dmg = k.half ? Math.floor(full / 2) : full;
       st.hp = Math.max(0, st.hp - dmg);
       put(st, 'text', fightLine(st, 'foe_hit', { dmg: dmg }));
       put(st, 'num', 'Damage: ' + expr + ' = ' + full + shown(d.dice) + (k.half ? ', halved: ' + dmg : '') + '. You: ' + st.hp + ' of ' + st.hpMax + ' Hit Points.');
@@ -1494,11 +1588,12 @@ function make(dep) {
     put(st, 'ask', roundLine(st)); return st;
   }
   // one step: the name of a way or of an act, 'look', an own move as { c: 'own', t: the words, s: the score }, a first look as { c: 'allure', s: the score, '' to slip in },
-  // an ability as { c: 'use', a: its id }, a Fortune Die as { c: 'luck', u: 1 or 0 }, or a rest as { c: 'rest', r: 'go', 'breather' or 'night' }.
+  // an ability as { c: 'use', a: its id }, another weapon between two scenes as { c: 'wield', n: its name }, a Fortune Die as { c: 'luck', u: 1 or 0 }, or a rest as { c: 'rest', r: 'go', 'breather' or 'night' }.
   // A saved step can be given as it is.
   function act(st, id, rng) {
     const m = id && typeof id === 'object' ? id : { c: id };
     if (m.c === 'fights') return setFights(st, m.m);
+    if (m.c === 'wield') return wield(st, m.n, !!m.b);
     if (inFull(st) && st.phase !== 'fate') return FF.act(st, m, rng || RNGS.get(st) || Math.random);
     if (m.c === 'own') return ownMove(st, m, rng);
     if (m.c === 'look') return lookAround(st, rng);
@@ -1564,7 +1659,7 @@ function make(dep) {
   }
 
   // ---------- a game
-  const LAW = 2, lawOf = st => (st.duel ? (st.duel.opts && st.duel.opts.law) || 1 : st.law || 1);      // the wording of the rules a game began with: 1, or 2 with bolts answered by Evade, spells with one hand and the price of Lay on Hands
+  const LAW = AR ? 3 : 2, lawOf = st => (st.duel ? (st.duel.opts && st.duel.opts.law) || 1 : st.law || 1);      // the wording of the rules a game began with: 1; 2 with bolts answered by Evade, spells with one hand and the price of Lay on Hands; 3 with weapons by their names, the four kinds of blow and the level die
   function newGame(seed, input, rng, opt) {
     seed = String(seed == null ? '' : seed); if (seed === '') seed = '0';   // the seed is kept as typed, like the campaign page
     const whole = !!(opt && opt.powers && PW), ch = character(input, !whole);
@@ -1573,7 +1668,7 @@ function make(dep) {
       guide: !!(opt && opt.guide), seen: {}, hpIn: null, safeTold: false, lastWay: null, usedBy: {}, edge: false, looked: false, lastOwn: null, fightOwn: null, twistDue: false, rumourZone: null, rumourShown: false };
     if (opt && opt.allure) { st.allure = true; st.looks = []; st.helper = false; }      // the mark of a game that plays Allure; a game begun without it never asks
     if (!(opt && opt.tongues === null)) st.tongues = (opt && opt.tongues && Math.min(TONGUES, opt.tongues)) || TONGUES;      // how many languages the place names were drawn from; null: an export without the number, of an earlier game
-    if (whole) { Object.assign(st, { powers: true, pool: {}, uses: {}, ever: {}, here: {}, lend: null, edged: false, rested: false, tithed: 0, fate: null, lastPow: null }); if (FF && opt.fights === 'full') { st.fights = 'full'; st.fights0 = 'full'; } const law = opt.law == null ? LAW : Math.min(LAW, Math.max(1, Math.round(Number(opt.law)) || 1)); if (law > 1) st.law = law; fillPools(st, 'all'); }      // the mark of a game that plays what the character is
+    if (whole) { Object.assign(st, { powers: true, pool: {}, uses: {}, ever: {}, here: {}, lend: null, edged: false, rested: false, tithed: 0, fate: null, lastPow: null }); if (FF && opt.fights === 'full') { st.fights = 'full'; st.fights0 = 'full'; } const law = opt.law == null ? LAW : Math.min(LAW, Math.max(1, Math.round(Number(opt.law)) || 1)); if (law > 1) st.law = law; if (law < 3) nameless(ch); else if (opt.weapon || opt.big != null) { if (opt.big) ch.big = 1; else delete ch.big; nameArm(ch, opt.weapon && armsOf(ch).some(x => x.n === opt.weapon) ? opt.weapon : ch.wname); } fillPools(st, 'all'); }      // the mark of a game that plays what the character is
     const c = camp(st);
     if (!c.zones || !c.zones.length || !c.chain || !c.chain.length) throw new Error('the campaign of this seed has no zones or no chain');
     st.clocks = c.zones.map(() => 0); st.came = c.zones.map(() => false);
@@ -1609,7 +1704,7 @@ function make(dep) {
     return st;
   }
   // export and import: the seed, the character, the choices and the dice play the same game again
-  const exportGame = st => JSON.stringify(Object.assign({ game: '3MC play solo', v: SAVE_V, seed: st.seed, character: st.char, steps: st.steps, guide: !!st.guide }, st.allure ? { allure: true } : {}, st.powers ? { powers: true } : {}, st.fights0 ? { fights: st.fights0 } : {}, st.law > 1 ? { law: st.law } : {}, st.tongues ? { tongues: st.tongues } : {}));
+  const exportGame = st => JSON.stringify(Object.assign({ game: '3MC play solo', v: SAVE_V, seed: st.seed, character: st.char0 || st.char, steps: st.steps, guide: !!st.guide }, st.allure ? { allure: true } : {}, st.powers ? { powers: true } : {}, st.fights0 ? { fights: st.fights0 } : {}, st.law > 1 ? { law: st.law } : {}, st.tongues ? { tongues: st.tongues } : {}));
   function replay(saved) {
     const g = typeof saved === 'string' ? JSON.parse(saved) : saved;
     if (!g || !Array.isArray(g.steps) || g.seed == null) throw new Error('this is not an exported game');
@@ -1628,16 +1723,16 @@ function make(dep) {
   if (dep.fight && dep.fight.make && PW && PW.FULL && dep.campaign.sized && dep.campaign.beast && T.full && DATA.tables && DATA.tables.beasts) FF = dep.fight.make({ S: S, CG: CG, DATA: DATA, C: C, T: T, X: X, PW: PW, num: num, upperFirst: upperFirst, lowerFirst: lowerFirst, plus: plus, fill: fill, put: put, die: die, rollOff: rollOff, unsuited: unsuited, BARE: BARE, rollExpr: rollExpr, odds: odds, putRoll: putRoll, gfirst: gfirst, gwhy: (st, r) => { if (!st.guide) return; if (r.attack.die === 1) gfirst(st, 'nat1', {}); if (r.attack.die === 20 || r.answer.die === 20) gfirst(st, 'nat20', {}); }, gsay: gsay, settle: settle, small: small,
     zone: zone, zoneIx: zoneIx, camp: camp, clockFull: clockFull, scene: scene, vars: vars, held: held, auto: auto, valueOf: valueOf, ceilingOf: ceilingOf, wayScore: wayScore, tick: tick, won: won, lostTry: lostTry, result: result, finish: finish, rumourCheck: rumourCheck, heldLine: heldLine, lentLine: lentLine, useLend: useLend, lendFits: lendFits, spellLevel: spellLevel, powerRoll: powerRoll, powerDice: powerDice, average: average, diceMax: diceMax,
     pay: pay, lacks: lacks, isBlow: isBlow, isCast: isCast, saysOf: saysOf, SAYS: SAYS, mods: mods, serves: serves, blowDice: blowDice, blowText: blowText, weaponDie: weaponDie, stepUp: stepUp, answerList: answerList, sideText: sideText, OPEN: OPEN, ASPECT_OF: ASPECT_OF, shown: shown, mirOf: mirOf, tale: tale, poolMax: poolMax, fillPools: fillPools, rageDis: rageDis, readOwn: readOwn, quoted: quoted,
-    noClass: noClass, manyDice: manyDice, buildN: (ch, b) => (ch.buildTypes || {})[b] || 0, listArms: n => LIST.arms[noClass(n)], beastOf: beastOf, OWN_MAX: OWN_MAX, SAVE_V: SAVE_V, ceiling: ceiling, weaponDice: weaponDice, character: c => character(c), hpMaxOf: hpMaxOf, rankOf: rankOf, lawOf: lawOf, LAW: LAW, isBolt: isBolt, fightWords: fightWords, hasGuide: k => !!(G[k] && G[k].length), act: act, ways: ways, own: own, powers: powers, pools: pools, advice: advice,
+    noClass: noClass, manyDice: manyDice, buildN: (ch, b) => (ch.buildTypes || {})[b] || 0, listArms: n => LIST.arms[noClass(n)], beastOf: beastOf, OWN_MAX: OWN_MAX, SAVE_V: SAVE_V, ceiling: ceiling, weaponDice: weaponDice, character: c => character(c), hpMaxOf: hpMaxOf, rankOf: rankOf, gear: gear, armRow: armRow, allArms: allArms, rung: rung, levelled: levelled, skinOf: skinOf, biteOf: biteOf, biteSay: biteSay, shownMany: shownMany, rollArm: rollArm, flowOf: flowOf, nameArm: nameArm, nameless: nameless, WORN: WORN, W1: W1, AR: AR, EMPTY_HAND: EMPTY_HAND, lawOf: lawOf, LAW: LAW, isBolt: isBolt, fightWords: fightWords, hasGuide: k => !!(G[k] && G[k].length), act: act, ways: ways, own: own, powers: powers, pools: pools, advice: advice,
     withDice: (list, fn) => { FEED = (list || []).slice().reverse(); try { const x = fn(); if (FEED.length) throw new Error('dice left over in a step'); return x; } finally { FEED = null; } } });
   return { duel: FF ? FF.duel : null, fightView: st => (FF ? FF.viewOf(st) : null), fights: fights, setFights: setFights, fullFight: FF, playsFull: !!FF, question: st => (inFull(st) ? FF.question(st) : ''), autoStep: st => (inFull(st) ? FF.autoStep(st) : null), plan: st => (inFull(st) && st.phase !== 'fate' ? FF.plan(st) : null), FULL_SIMPLIFIES: FF ? dep.fight.FULL_SIMPLIFIES : [], DUEL_SIMPLIFIES: (FF && dep.fight.DUEL_SIMPLIFIES) || [], newGame: newGame, ways: ways, own: own, look: look, ownMove: ownMove, lookAround: lookAround, firstLook: firstLook, allureOdds: allureOdds, door: door, ownText: ownText, ownList: ownList, aspectsFor: aspectsFor, choose: choose, fightAct: fightAct, act: act, done: done, ending: ending, tell: tell, status: status, save: save, load: load,
-    exportGame: exportGame, replay: replay, scene: scene, world: world, setGuide: setGuide, advice: advice, powers: powers, usePower: usePower, pools: pools, poolMax: poolMax, powerCount: powerCount, held: held, restAct: restAct, luckAct: luckAct, luckSpec: luckSpec, powerRoll: powerRoll, valueOf: valueOf, tonguesOf: tonguesOf, TONGUES: TONGUES, playsPowers: !!PW, odds: odds, pct: pct, character: character, pickCharacter: pickCharacter, sheetLine: sheetLine, hpMaxOf: hpMaxOf, campaignOf: camp, weaponDice: weaponDice,
+    exportGame: exportGame, replay: replay, scene: scene, world: world, setGuide: setGuide, advice: advice, powers: powers, usePower: usePower, pools: pools, poolMax: poolMax, powerCount: powerCount, held: held, restAct: restAct, luckAct: luckAct, luckSpec: luckSpec, powerRoll: powerRoll, valueOf: valueOf, tonguesOf: tonguesOf, TONGUES: TONGUES, playsPowers: !!PW, odds: odds, pct: pct, character: character, pickCharacter: pickCharacter, sheetLine: sheetLine, hpMaxOf: hpMaxOf, campaignOf: camp, weaponDice: weaponDice, arms: x => (x && x.steps && x.char ? armsOf(lawOf(x) > 2 ? x.char : null, x) : armsOf(x)), armHint: armHint, wield: wield, armed: (ch, n, big) => { if (!AR || !ch || !ch.pw) return ch; const o = Object.assign({}, ch); if (big) o.big = 1; else delete o.big; return nameArm(o, n || ch.wname); }, weapon: x => gear(x && x.char ? x.char : x), attackOf: attackOf, namesArms: !!AR,
     WAYS: WAYS, ACTS: ACTS, ENDINGS: ENDINGS, SIMPLIFIES: SIMPLIFIES, ENDING_RULES: ENDING_RULES, GUIDE_RULES: GUIDE_RULES, TRIES: TRIES, ROUNDS: ROUNDS, OPEN: OPEN, SCORES: SCORES, ASPECTS: ASPECTS, OWN_MAX: OWN_MAX, EMPTY: EMPTY, VERSION: 'play solo v6, with full fights' };
 }
 const api = { make: make, SIMPLIFIES: SIMPLIFIES, ENDING_RULES: ENDING_RULES, GUIDE_RULES: GUIDE_RULES, ENDINGS: ENDINGS };
 // in a page, with every part loaded: one ready game master
 if (typeof window !== 'undefined' && window.SEED3MC && window.CAMPAIGN3MC && window.CAMPAIGN_DATA && window.RULES3MC && window.Roll3MC && window.PLAYTEXT3MC) {
-  Object.assign(api, make({ seed: window.SEED3MC, campaign: window.CAMPAIGN3MC, data: window.CAMPAIGN_DATA, rules: window.RULES3MC, roll: window.Roll3MC, text: window.PLAYTEXT3MC, guide: window.PLAYGUIDE3MC || null, engine: window.Engine3MC || null, powers: window.PLAYPOWERS3MC || null, abilities: window.ABILITIES3MC || null, fight: window.PLAYFIGHT3MC || null, curses: window.CURSES3MC || null }));
+  Object.assign(api, make({ seed: window.SEED3MC, campaign: window.CAMPAIGN3MC, data: window.CAMPAIGN_DATA, rules: window.RULES3MC, roll: window.Roll3MC, text: window.PLAYTEXT3MC, guide: window.PLAYGUIDE3MC || null, engine: window.Engine3MC || null, powers: window.PLAYPOWERS3MC || null, abilities: window.ABILITIES3MC || null, fight: window.PLAYFIGHT3MC || null, curses: window.CURSES3MC || null, weapons: window.WEAPONS3MC || null }));
 }
 root.PLAY3MC = api;
 if (typeof module !== 'undefined') module.exports = api;

@@ -306,7 +306,7 @@ function make(dep) {
     const c = camp(st), w = world(st), join2 = a => a.filter(Boolean).join(' '), pk = (n, l) => pick(st, n, l, 0);
     put(st, 'title', 'The campaign of the seed \u201c' + st.seed + '\u201d', { own: [st.seed] });
     put(st, 'text', join2([fill(pk('together', K.together), { names: andList(st.names) }), 'In this tale, \u201cyou\u201d means all of you.']));
-    put(st, 'text', st.names.map((n, p) => { const ch = st.ch[p], who = ch.name.replace(/^The /, 'the '); return fill(who === n ? K.plain : K.plays, { name: n, who: who, level: ch.level, hp: st.max[p] }); }).join(' '), { part: 'party' });
+    put(st, 'text', st.names.map((n, p) => { const ch = st.ch[p], who = ch.name.replace(/^The /, 'the '); return fill(who === n || ch.name === n ? K.plain : K.plays, { name: n, who: who, level: ch.level, hp: st.max[p] }); }).join(' '), { part: 'party' });
     put(st, 'text', join2(['This is the ' + c.era + '.', c.look ? pk('look', T.look[c.look.tone]) : '', pk('arch', w.arch.land)]));
     put(st, 'text', join2([pk('weather land', w.weather.land), c.ground ? pk('soil', T.soil[c.ground.ground]) : '']));
     put(st, 'text', join2([fill(pk('people', T.people), w), c.alignment ? pk('order', T.order[c.alignment.order]) : '', c.alignment ? pk('heart', T.heart[c.alignment.heart]) : '']));

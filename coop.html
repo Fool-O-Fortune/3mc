@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>3MC - Play with friends</title>
-<meta name="description" content="A short tale for two to four friends. You take turns, and the whole game travels in a link. No account, no server.">
+<meta name="description" content="A short tale for two to four friends. Play live with one link, or send each turn as a link. No account, no server of ours.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
  *{box-sizing:border-box}
@@ -100,6 +100,7 @@
 </style>
 <link rel="stylesheet" href="stone.css">
 <script src="stone.js" defer></script>
+<link rel="stylesheet" href="live.css">
 </head>
 <body class="t3 t3-coop">
 <main>
@@ -114,7 +115,7 @@
  </section>
 
  <section id="home" hidden>
-  <p class="small">A short tale for two to four friends, made from a seed. You take turns. The whole game travels in a link that you send yourself. No account, no server: this page sends nothing anywhere.</p>
+  <p class="small">A short tale for two to four friends, made from a seed. You take turns, live with one link or by a link for each turn. No account, no server of ours. This page sends nothing anywhere until you press a button for live play or open a live link.</p>
   <div id="mineBox" hidden><h2>My games</h2><div id="mine"></div></div>
   <h2>1. The seed</h2>
   <p class="small">Any word or number. The same seed gives the same campaign.</p>
@@ -204,7 +205,7 @@
   <ol id="endList"></ol>
   <h3>What is in the link</h3>
   <p class="small">The seed, the names of the players, their characters, each move with its words, and each die. Anyone who has the link can read that. A browser never sends this part of a link to a site.</p>
-  <p class="small">This browser keeps your games, the character you chose and the switch of the Guide. Nothing else.</p>
+  <p class="small">This browser keeps your games, the character you chose and the switch of the Guide. For a live table it also keeps the link, and a key that the other browsers know you by. Nothing else.</p>
  </details>
 
  <p class="small"><a href="index.html">Back to the table</a> · <a href="play.html">Play alone</a></p>
@@ -220,6 +221,10 @@
 <script src="play.js"></script>
 <script src="coop_text.js"></script>
 <script src="coop.js"></script>
+<script src="live_text.js"></script>
+<script src="live.js"></script>
+<script src="coop_tables.js"></script>
+<script src="coop_live.js"></script>
 <script src="coop_page.js"></script>
 <footer style="text-align:center;font-size:12px;letter-spacing:.08em;opacity:.7;margin:28px 0 18px"><em>By the Fool’s law, all rights reversed: take it, twist it, keep it free.</em><br>Æ Starlyt Manifestation</footer>
 </body>

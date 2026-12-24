@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>3MC - The World Master's table</title>
+<meta name="description" content="A map with stones for whoever leads a game among friends: turns, covers, a dungeon drawn from a word, and a window that shows the players only what you have opened. No account, nothing sent anywhere.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="map.css">
+<link rel="stylesheet" href="stone.css">
+<script src="stone.js" defer></script>
+</head>
+<body class="t3 t3-map t3-column">
+<main id="table">
+ <h1 id="title">The World Master's table</h1>
+ <p id="now" role="status"></p>
+ <section id="stage">
+  <div id="view" tabindex="0" role="group" data-label="board"><canvas id="ground" aria-hidden="true"></canvas><div id="board"></div><i id="landing" hidden></i><i id="rubber" hidden></i></div>
+  <div id="empty" hidden><p class="big" data-t="emptyTitle"></p><p data-t="emptySay"></p><div class="pair"><button id="eDeep" type="button" data-t="emptyDeep"></button><button id="eWho" type="button" class="ghost" data-t="emptyWho"></button></div></div>
+  <p id="hint" role="status" hidden></p>
+  <div id="zoom"><button id="zIn" type="button" class="ghost" data-sign="plus" data-label="closer"></button><button id="zOut" type="button" class="ghost" data-sign="minus" data-label="further"></button><button id="zAll" type="button" class="ghost" data-sign="whole" data-label="all"></button></div>
+ </section>
+ <section id="quick" hidden></section>
+ <nav id="bar">
+  <button id="bNext" type="button" class="ghost" data-sign="next" data-word="next"></button><button id="bWho" type="button" class="ghost" data-sign="someone" data-word="someone"></button><button id="bUndo" type="button" class="ghost" data-sign="undo" data-word="undo"></button><button id="bPlayers" type="button" class="ghost" data-sign="eye" data-word="players"></button><button id="bTools" type="button" class="ghost" data-sign="more" data-word="more" aria-expanded="false" aria-controls="tools"></button>
+ </nav>
+ <aside id="tools" data-label="tools">
+  <button id="back" type="button" class="ghost" data-t="back"></button>
+  <section id="chosen" class="slab" hidden></section>
+  <section id="boxTurns" class="slab"><h2 data-t="turns"></h2><p id="roundLine"></p><div id="turns"></div><button id="fight" type="button" class="ghost"></button></section>
+  <details id="boxDeep" class="slab"><summary data-t="deepTitle"></summary>
+   <label class="seedLine"><span data-t="seed"></span><input id="seed" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" data-hint="seedHint"><button id="drawDeep" type="button" data-t="draw"></button></label>
+   <p class="small" data-t="deepSay"></p><p id="deepNote" role="status"></p><div id="deepMore"></div>
+  </details>
+  <details id="boxWho" class="slab"><summary data-t="whoTitle"></summary>
+   <h3 data-t="yours"></h3><div id="mine"></div><label class="file"><span data-t="friendFile"></span><input id="friend" type="file" accept=".json,application/json,text/plain"></label>
+   <h3 data-t="anyone"></h3><form id="newOne"><label><span data-t="name"></span><input id="nName" maxlength="24" autocomplete="off" data-hint="namePlace"></label><div id="nKind" class="kinds" role="radiogroup" data-label="kind"></div><div class="pair two"><label><span data-t="max"></span><input id="nHp" type="number" inputmode="numeric" min="0" max="9999" value="10"></label><label><span data-t="colour"></span><input id="nColour" type="color" value="#1F5FAD"></label></div><button id="nAdd" type="submit" data-t="add"></button></form>
+  </details>
+  <details id="boxFloor" class="slab"><summary data-t="floorTitle"></summary>
+   <label class="file"><span data-t="picture"></span><input id="picture" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><p class="small" data-t="pictureSay"></p><button id="noPicture" type="button" class="ghost" data-t="noPicture" hidden></button>
+   <div id="gridBox"><div class="pair two"><label><span data-t="across"></span><input id="cols" type="number" inputmode="numeric" min="1" max="200"></label><label><span data-t="down"></span><input id="rows" type="number" inputmode="numeric" min="1" max="200"></label></div><button id="lay" type="button" class="ghost" data-t="lay"></button></div><p class="small" data-t="square"></p>
+   <button id="cover" type="button" class="ghost" data-t="cover" aria-pressed="false"></button><div id="covers"></div>
+  </details>
+  <details id="boxPlayers" class="slab"><summary data-t="playersTitle"></summary>
+   <button id="window" type="button" data-t="window"></button><p class="small" data-t="windowSay"></p>
+   <button id="link" type="button" class="ghost" data-t="link"></button><p class="small" data-t="linkSay"></p><div id="linkBox" hidden><p id="linkNote" role="status"></p><textarea id="linkText" readonly rows="3" spellcheck="false" data-label="linkField"></textarea></div>
+  </details>
+  <details id="boxKeep" class="slab"><summary data-t="keepTitle"></summary>
+   <p class="small" data-t="keepSay"></p><button id="save" type="button" class="ghost" data-t="save"></button><label class="file"><span data-t="open"></span><input id="open" type="file" accept=".json,application/json"></label><button id="clear" type="button" class="ghost" data-t="clear"></button>
+  </details>
+  <details id="boxDice" class="slab"><summary data-t="diceTitle"></summary><p id="diceNote"></p><div id="roller"></div></details>
+  <footer class="slab"><p id="links"></p><em data-t="law"></em><br><span data-t="mark"></span></footer>
+ </aside>
+</main>
+<noscript><p>This page is a table to play on, and it needs JavaScript.</p></noscript>
+<script src="map_text.js"></script>
+<script src="map_link.js"></script>
+<script src="map_deep.js"></script>
+<script src="map_draw.js"></script>
+<script src="map.js"></script>
+</body>
+</html>

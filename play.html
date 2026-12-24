@@ -140,6 +140,7 @@
   <div class="ways"><a id="make" class="makeit" href="index.html">Make a character for this campaign</a></div>
   <h2>The character</h2>
   <div class="card" id="who"></div>
+  <details id="arms0" class="card" hidden><summary id="arms0Sum">Your weapon</summary><div id="arms0List"></div></details>
   <details id="change">
    <summary>Change the character</summary>
    <h3>A quick character</h3>
@@ -177,6 +178,7 @@
    <p class="small" id="abilNone" hidden>No ability has that word.</p>
    <div id="abilList"></div>
   </details>
+  <details id="arms" class="card" hidden><summary id="armsSum">In your hand</summary><div id="armsList"></div></details>
   <form id="own" class="card" hidden>
    <h3>Your own move</h3>
    <p class="small" id="ownAbout"></p>
@@ -227,6 +229,7 @@
 <script src="campaign.js"></script>
 <script src="campaign_data.js"></script>
 <script src="roll.js"></script>
+<script src="weapons_data.js"></script>
 <script src="play_text.js"></script>
 <script src="play_guide.js"></script>
 <script src="abilities_data.js"></script>
@@ -237,9 +240,9 @@
 <script>
 (function () {
   'use strict';
-  var P = window.PLAY3MC, KEY = 'play3mc.save.v1', KEYC = 'play3mc.character.v1', KEYG = 'play3mc.guide.v1', KEYN = 'play3mc.numbers.v1', KEYF = 'play3mc.fights.v1', KEYA = 'play3mc.answer.v1', KEYT = '3mc.character.v1';
+  var P = window.PLAY3MC, KEY = 'play3mc.save.v1', KEYC = 'play3mc.character.v1', KEYG = 'play3mc.guide.v1', KEYN = 'play3mc.numbers.v1', KEYF = 'play3mc.fights.v1', KEYA = 'play3mc.answer.v1', KEYW = 'play3mc.weapon.v1', KEYT = '3mc.character.v1';
   var $ = function (id) { return document.getElementById(id); };
-  var st = null, shown = 0, charIn = null, charSource = 'none', tableThere = false, guideOn = true, numbersOn = true, fullOn = true, autoOn = false, ownOpen = false;
+  var st = null, shown = 0, charIn = null, charSource = 'none', tableThere = false, guideOn = true, numbersOn = true, fullOn = true, autoOn = false, ownOpen = false, arm = null, big = false;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -251,14 +254,35 @@
   // ---- the character
   // the character chosen on this page comes first; else the one the table keeps in this browser; else the plain default
   function pick() { var k = P.pickCharacter(get(KEYC), get(KEYT)); charIn = k.input; charSource = k.source; tableThere = k.table; }
+  // the weapon: what the sheet names, or the plain one of its class, until you take another here. The choice belongs to one character
+  function whose(c) { return [c.name, c.level, c.first || c.weapon].join('|'); }
+  function armNow() { var c = P.character(charIn), k = null; try { k = JSON.parse(get(KEYW)); } catch (e) {} arm = null; big = !!c.big; if (k && k.who === whose(c) && P.arms(c).some(function (x) { return x.n === k.n; })) { arm = k.n; big = !!k.b; } return P.armed ? P.armed(c, arm, big) : c; }
+  function armList(box, list, isBig, pick) {      // one button for each weapon at hand, the one in the hand first told
+    box.innerHTML = ''; var group = '', many = list.some(function (x) { return x.group !== list[0].group; });
+    list.forEach(function (x) {
+      if (many && x.group !== group) { var h = document.createElement('h3'); h.textContent = x.group; box.appendChild(h); } group = x.group;
+      var b = document.createElement(x.now ? 'div' : 'button'); b.className = 'abi' + (x.now ? ' on' : ''); b.setAttribute('data-arm', x.n); if (!x.now) { b.type = 'button'; b.onclick = function () { pick(x.n, isBig); }; }
+      b.innerHTML = '<b>' + esc(x.n) + (x.now ? ', in your hand' : '') + '</b><span>' + esc(x.says) + '.</span>' + (x.trick ? '<span class="says">' + esc(x.trick) + '.</span>' : '') + (x.bites ? '<span class="g">Guide: ' + esc(x.bites) + '.</span>' : ''); box.appendChild(b);
+    });
+    var on = list.filter(function (x) { return x.now; })[0]; if (!on || !on.choice) return;
+    var d = document.createElement('button'); d.type = 'button'; d.className = 'ghost'; d.setAttribute('data-big', isBig ? '1' : '0'); d.setAttribute('aria-pressed', String(isBig)); d.textContent = isBig ? 'One big die where the dice leave a choice: d12, d20' : 'Two dice where the dice leave a choice: 2d6, 2d10'; d.onclick = function () { pick(on.n, !isBig); }; box.appendChild(d);
+  }
+  function startArms(c) {
+    var l = P.arms ? P.arms(c) : [], on = l.filter(function (x) { return x.now; })[0]; $('arms0').hidden = l.length < 2 && !(on && on.choice); if ($('arms0').hidden) return; $('arms0Sum').textContent = 'Your weapon: ' + c.wname;
+    armList($('arms0List'), l, !!c.big, function (n, b) { set(KEYW, JSON.stringify({ who: whose(c), n: n, b: b ? 1 : 0 })); who(); });
+  }
+  function gameArms() {                           // between two scenes only; a game begun before weapons had names has none
+    var l = P.arms && !st.fight && !P.done(st) && ['choose', 'rest', 'door'].indexOf(st.phase) >= 0 ? P.arms(st) : [], on = l.filter(function (x) { return x.now; })[0]; $('arms').hidden = l.length < 2 && !(on && on.choice); if ($('arms').hidden) return; $('armsSum').textContent = 'In your hand: ' + st.char.wname + '. ' + (P.armHint(st) || 'Change it');
+    armList($('armsList'), l, !!st.char.big, function (n, b) { go({ c: 'wield', n: n, b: b ? 1 : 0 }); });
+  }
   function who() {
-    var c = P.character(charIn), how;
+    var c = armNow(), how;
     if (charSource === 'table') how = ', made at the table.';
     else if (c.from === 'table') how = ', a character of the table that you gave to this page.';
     else if (c.from === 'quick') how = ', your quick character.';
     else how = charSource === 'page' ? ', the plain default, by your choice.' : ', the plain default: no character of yours was found in this browser.';
     $('who').innerHTML = 'Using <b>' + esc(c.name) + '</b>, level ' + c.level + how + '<br><span class="small">' + esc(P.sheetLine(c)) + (charSource === 'table' ? ' To play another, open “Change the character”.' : '') + '</span>';
-    $('useTable').hidden = !(tableThere && charSource !== 'table');
+    startArms(c); $('useTable').hidden = !(tableThere && charSource !== 'table');
     where();
   }
   function useChar(input, say) { set(KEYC, JSON.stringify(input || { plain: true })); pick(); who(); note(say || ''); $('change').open = false; }
@@ -375,7 +399,7 @@
       });
       $('moreSum').textContent = 'More you can do (' + more.length + ')'; $('more').hidden = !more.length;
     }
-    lookButton(); ownBox(); abilities();
+    lookButton(); ownBox(); abilities(); gameArms();
     $('after').hidden = !P.done(st);
     var ad = P.advice(st); $('advice').hidden = !ad; $('advice').innerHTML = ad ? '<b>Guide</b>' + esc(ad) : '';
   }
@@ -458,7 +482,7 @@
   function view(game) { $('start').hidden = game; $('game').hidden = !game; }
   function begin(seed) {
     note('');
-    try { st = P.newGame(seed, charIn, null, { guide: guideOn, allure: true, powers: true, fights: fullOn ? 'full' : 'quick' }); } catch (e) { note('The game could not start (' + e.message + ').'); return; }
+    try { st = P.newGame(seed, charIn, null, { guide: guideOn, allure: true, powers: true, fights: fullOn ? 'full' : 'quick', weapon: arm, big: big }); } catch (e) { note('The game could not start (' + e.message + ').'); return; }
     ownOpen = false; keep(); view(true); render(true);
     try { window.scrollTo(0, 0); history.replaceState(null, '', '?seed=' + encodeURIComponent(st.seed)); } catch (e) {}
   }
@@ -499,7 +523,7 @@
     takeGame(g); note('The game is back, die for die.'); keep(); view(true); render(true);
   };
   $('forget').onclick = function () {
-    del(KEY); del(KEYC); del(KEYG); del(KEYN); del(KEYF); del(KEYA); st = null; guideOn = true; numbersOn = true; fullOn = P.playsFull; autoOn = phone(); port(); $('tale').innerHTML = ''; shown = 0; startScreen();
+    del(KEY); del(KEYC); del(KEYG); del(KEYN); del(KEYF); del(KEYA); del(KEYW); st = null; guideOn = true; numbersOn = true; fullOn = P.playsFull; autoOn = phone(); port(); $('tale').innerHTML = ''; shown = 0; startScreen();
     note('Forgotten: this page keeps no game and no choice now.' + (tableThere ? ' The character kept by the table stays with the table.' : ''));
   };
   $('simpList').innerHTML = P.SIMPLIFIES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
