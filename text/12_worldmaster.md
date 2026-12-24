@@ -220,8 +220,8 @@ A Variant may be born with an unusual build in place of an unusual size:
 | Ækur | Matter that woke up | Humans, Mutants, Variants, Far Travelers, Hybrids, the Engineered, the machines |
 | Ælfs | Of the Æther, and lawful. They were perfect enough to roam it beyond time, and they fight the hunger that comes with it | High Elves, Wood Elves, Star Elves, Dwarves |
 | Fæ | Of the Æther, and chaotic: fateful and eerie | Gnomes, Tall gnomes, Leprechauns, Fairies, all Beastfolk |
-| Dark Ælfs | Ælfs who gave in to the hunger. Evil by nature | Goblins, Kobolds, Orcs, Hobgoblins, Trolls, Bugbears |
-| Demi-Fæ | The hunger, with the rest worn away. Evil by nature | Spectres, Skeletons, Ghouls, Revenants, the Stitched |
+| Dark Ælfs | Ælfs who gave in to the hunger. Evil by nature | Goblins, Kobolds, Orcs, Hobgoblins, Trolls, Ogres, Bugbears, Trows |
+| Demi-Fæ | The hunger that outlived its body. Evil by nature | Spectres, Skeletons, Ghouls, Revenants, the Stitched |
 | Æsars | The greater spirits, and what they make of the world | Greater Avatars, Spirits, Legendary Souls, Elementals |
 
 **Homelanders:** Humans, Mutants and Variants, as above.
@@ -236,7 +236,7 @@ A Variant may be born with an unusual build in place of an unusual size:
 | Star Elf | — | +3 and −3, placed at Session 0 |
 | Goblins, Kobolds | Small | Awareness +2, Insight +2, Agility −2, Strength −2. One tier of rage |
 | Orcs, Hobgoblins | Medium | Strength +2, Agility +2, Awareness −2, Insight −1, Resilience −1. One tier of rage |
-| Trolls, Bugbears | Large | Strength +4, Resilience −2, Insight −2. One tier of rage |
+| Trolls, Ogres, Bugbears | Large | Strength +4, Resilience −2, Insight −2. One tier of rage |
 | Gnomes | — | Destiny 1, Resilience +2, Powerlift −3 |
 | Tall gnomes | — | +3 and −3, placed at Session 0 |
 | Leprechauns | — | Luck 3, Powerlift −2, Stamina −1 |
@@ -254,7 +254,7 @@ A Variant may be born with an unusual build in place of an unusual size:
 
 Every goblinkin rages from birth. That is one tier of rage (1.3), and it stacks with the tiers a class gives: an orc Barbarian rages one tier above a human Barbarian or an orc Rogue.
 
-A great orc is called a demon, and a great demon a devil.
+The goblinkin are the Dark Ælfs. The Trows are of their stock too: Medium, Charisma +2, Agility +2, Conviction −2, Resilience −2, one tier of rage.
 
 **Ælf or Dark Ælf?** They are one stock, and this is how to tell them apart:
 
@@ -265,7 +265,21 @@ A great orc is called a demon, and a great demon a devil.
 | Nature | Lawful, reasonable, alluring | Self-serving, insatiable, hollow |
 | Face | Gives nothing away | Hides nothing |
 | Eyes | On something far behind you | On what you are carrying |
-| Body | At rest | Grown toward what it craves: a goblin’s fingers want to have, a troll’s jaw wants to eat, an orc’s shoulders want to break something |
+| Body | At rest | Grown toward its sin |
+
+**Seven kinds, seven sins.** An Ælf has a temptation. A Dark Ælf has a master.
+
+| Kind | Its sin | How it shows |
+| --- | --- | --- |
+| Goblin | Greed | Long fingers. It counts your coins while you talk |
+| Kobold | Envy | It lives in other people’s houses, and thinks of them as its own |
+| Orc | Wrath | All shoulders. Doors are a suggestion |
+| Hobgoblin | Pride | A very straight back, even when it runs |
+| Troll, ogre | Gluttony | All jaw. It has never met a stranger, only a meal |
+| Bugbear | Sloth | It does not hunt. It waits until you are close enough |
+| Trow | Lust | The fairest of the seven. You see exactly what it wants, and you go anyway |
+
+When the sin has eaten all the rest, what is left is called a demon: there is one for every sin. The devils stand above them, and they did not climb there. They fell.
 
 **Warning: evil by nature.** This goes for every goblinkin and for the undead. Born hungry, never got better. You may play one against its nature. Tell your World Master before your party finds out.
 
