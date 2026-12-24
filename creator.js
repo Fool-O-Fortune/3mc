@@ -862,6 +862,8 @@ function pageWho() {
       if (g) h += '<label class="cr-field"><span>Your gift lets you take ' + esc(g.label) + '</span>' + sel(g.options, c.giftPick, v => apply(L.setGiftPick(c, v)), 'Choose one', 'cr-giftpick') + '</label>';
     }
   }
+  // the land of this people and the place of this background, drawn from the seed; empty until one of them is chosen
+  h += '<div id="cr-scene"' + (c.people || c.background ? ' style="min-height:min(60vw,560px)"' : '') + '></div>';
   h += head('Background', 'What you did before the story began.') + '<p class="cr-small">' + esc(DATA.BACKGROUND_RULE || '') + '</p>';
   h += '<div class="cr-pair">' + sel((DATA.BACKGROUNDS || []).map(b => ({ v: b.name, t: b.no + ' \u00B7 ' + b.name })), c.background, v => apply(L.setBackground(c, v)), 'Choose a background', 'cr-bg') +
     btn('Roll a d100', OK, () => apply(L.rollBackground(c, 1 + Math.floor(Math.random() * 100))), '', ' id="cr-bg-roll"') + '</div>';
@@ -1202,13 +1204,22 @@ function drawLoad() {
   wire(box);
   const t = box.querySelector('#ld-text'); if (t) t.oninput = () => { pasteDraft = t.value; };
 }
+// the picture stands in one box that outlives every new drawing of the page: it changes when the people or the background does, and never blinks
+let sceneBox = null, sceneWaits = false;
+function scene() {
+  const at = document.getElementById('cr-scene'), S = root.SCENE3MC; if (!at) return;
+  if (!S) { if (!sceneWaits) { sceneWaits = true; root.addEventListener('load', () => { if (root.SCENE3MC) scene(); }); } return; }
+  if (!(c.people || c.background)) { S.warm(); return; }
+  if (!sceneBox) sceneBox = document.createElement('div'); at.appendChild(sceneBox);
+  S.show(sceneBox, { people: c.people, kind: c.kind, race: c.race, mutation: c.mutation, parents: c.parents, size: c.size, background: c.background, era: c.era, seed: (solo && solo.seed) || '' }, () => { at.style.minHeight = ''; });
+}
 function draw() {
   handlers = {}; hid = 0;
   if (step !== lastStep) { lastStep = step; try { root.scrollTo(0, 0); } catch (e) { /* no window to scroll */ } }
   const s = STEPS[step];
   host.innerHTML = topBar() + '<h2 id="cr-title">' + (step + 1) + '. ' + esc(s.t) + '</h2><p class="cr-what">' + esc(s.what) + '</p>' + pages[step]() +
     '<p class="cr-next" id="cr-hint"><b>Next:</b> ' + esc(L.hint(c, step, step === 0 && !!lineSel)) + '</p>' + navBar();
-  wire(host); keep(); mirror(); drawLoad();
+  wire(host); keep(); mirror(); drawLoad(); scene();
 }
 // the kept character comes back by itself
 (function start() {

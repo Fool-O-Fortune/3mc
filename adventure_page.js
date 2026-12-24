@@ -66,7 +66,7 @@
     if (fetched) return fetched; failed = '';
     fetched = Promise.all(FILES.map((f) => new Promise((ok, no) => {
       const may = f.slice(-1) === '?', name = may ? f.slice(0, -1) : f, s = doc.createElement('script'); s.src = HERE + name; s.async = false; s.onload = () => ok(name); s.onerror = () => { s.remove(); if (may) return ok(null); failed = name; no(new Error(name)); }; doc.head.append(s);
-    }))).then(() => { parts(); (root.requestIdleCallback || root.setTimeout)(() => { try { if (U.warm) U.warm(true); } catch (e) { /* it warms up at the first line */ } }, root.requestIdleCallback ? { timeout: 4000 } : 900); return true; });          // the reader makes its tables while nobody waits
+    }))).then(() => { parts(); (root.requestIdleCallback || root.setTimeout)(() => { try { if (U.warm) U.warm(true); } catch (e) { /* it warms up at the first line */ } }, root.requestIdleCallback ? { timeout: 4000 } : 900); const late = me && me.getAttribute('data-late'); if (late) { const s = doc.createElement('script'); s.src = HERE + late; doc.head.append(s); } return true; });          // the reader makes its tables while nobody waits
     fetched.catch(() => { fetched = null; }); return fetched;
   }
   function parts() {
@@ -188,7 +188,7 @@
     l = l.map((p) => (typeof p === 'string' ? { text: p } : p)).filter((p) => p && p.text);
     if (b) t.at = { name: b.land.name, sub: b.era }; else if (v.room && (!before || !before.room || before.room.id !== v.room.id)) t.at = { name: cap(v.room.name), sub: before && before.room ? null : cap(v.room.place || v.place.name), room: true };
     else if (a) t.at = { name: v.place.name, sub: [v.place.label, 'day ' + v.day + ', ' + v.part].join(' \u00b7 ') };
-    if (t.at) t.pic = { seed: G.seed, era: v.land && v.land.era || (b && b.era) || '', place: v.place && v.place.id, kind: v.place && v.place.kind, name: v.place && v.place.name, label: v.place && v.place.label, ground: v.place && v.place.ground, room: v.room ? { id: v.room.id, name: v.room.name } : null, day: v.day, hour: v.hour, part: v.part, weather: v.weather && v.weather.key, first: !(v.place && v.place.visits > 1) };
+    if (t.at && !v.room && v.place) { const g = terrain({ x: +String(v.place.id).slice(2).split(',')[0], y: +String(v.place.id).split(',')[1] }); t.pic = { first: !(v.place.visits > 1), at: { seed: G.seed + ' ' + v.place.id, kind: v.place.kind, ground: v.place.ground || g.ground, size: g.size, river: !!g.river, coast: (v.place.ground || g.ground) === 'coast', era: (v.land && v.land.era) || v.era || (b && b.era) || '', hour: v.hour, weather: v.weather && v.weather.key, ruined: !!v.place.fallen, happening: (v.place.happening && v.place.happening.key) || null } }; }
     if (b) { const i = l.map((p) => p.text.indexOf(b.land.name) >= 0).lastIndexOf(true); if (i > 0) l.unshift(Object.assign(l.splice(i, 1)[0], { tone: 'lore' })); }
     if (spoken) l = [{ text: spoken, tone: 'plain' }]; const rolls = facts.filter((f) => f.roll && f.roll.me && f.roll.me.length), used = [];
     l.forEach((p) => { const r = p.roll && p.roll.me ? p.roll : null; let f = null; if (r) { f = rolls.find((x) => used.indexOf(x) < 0 && same(x.roll, r)) || rolls.find((x) => used.indexOf(x) < 0) || null; if (f) used.push(f); } t.parts.push({ s: p.text, tone: p.tone || 'plain', roll: r ? small(r, f) : null }); });
@@ -228,13 +228,16 @@
     if (t.at) a.append(el(t.at.room ? 'h4' : 'h3', 'at', [el('span', '', t.at.name), t.at.sub ? el('small', '', t.at.sub) : null])); const pic = t.pic ? drawn(t) : null; if (pic) a.append(pic);
     t.parts.forEach((p) => { if (p.roll) a.append(rollOf(p.roll, t.odds)); if (p.s) a.append(el('p', 'say tone-' + (p.tone || 'plain'), p.s)); }); if (t.guide) a.append(el('p', 'guide', t.guide)); if (t.saved) a.append(el('p', 'saved', t.saved)); return a;
   }
-  // the drawing of a place, 16 to 9, in a frame of stone. A phone shuts it after the first look; a tap on its edge opens it again
-  const drawings = {};
+  // the drawing of a place, 16 to 9, in a frame of stone; there is none as long as nobody draws. A phone shuts it after the first look; a tap on its name opens it again
   function drawn(t) {
-    const D3 = root.SCENE3MC; if (!D3 || !D3.place) return null; const k = JSON.stringify(t.pic); let s = drawings[k]; if (s === undefined) { try { s = D3.place(t.pic); } catch (e) { s = null; if (root.console) root.console.warn(e); } if (typeof s !== 'string' || s.indexOf('<svg') < 0) s = null; drawings[k] = s; } if (!s) return null;
-    return el('details', 'drawn', [el('summary', '', el('span', '', 'The view')), el('img', '', null, { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s), alt: 'A drawing of ' + (t.at.name || 'this place'), width: 1600, height: 900, decoding: 'async' })], { open: !t.looked && (t.pic.first || !media('(max-width: 699px)')) || null });
+    const D3 = root.SCENE3MC, o = t.pic && t.pic.at; if (!D3 || !D3.place || !o) return null; const box = el('div', 'plate2'), d = el('details', 'sight', [el('summary', '', el('span', '', 'The view')), box], { open: !t.looked && (t.pic.first || !media('(max-width: 699px)')) || null }); let done = false;
+    const go = () => {
+      if (done || !d.open) return; done = true;
+      try { if (D3.show) { D3.show(box, { at: o }); return; } const s = D3.place(o); if (typeof s !== 'string' || s.indexOf('<svg') < 0) throw new Error('no picture'); box.append(el('img', '', null, { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s), alt: 'A drawing of ' + (t.at.name || 'this place'), width: 1200, height: 675, decoding: 'async' })); } catch (e) { d.remove(); if (root.console) root.console.warn(e); }
+    };
+    d.addEventListener('toggle', go); go(); return d;
   }
-  function shutOld() { if (!media('(max-width: 699px)')) return; const l = $('tale').children; for (let i = 0; i < l.length - 1; i++) { const d = l[i].querySelector('.drawn[open]'); if (d) d.open = false; } for (let i = 0; i < G.tale.length - 1; i++) if (G.tale[i].pic) G.tale[i].looked = 1; }
+  function shutOld() { if (!media('(max-width: 699px)')) return; const l = $('tale').children; for (let i = 0; i < l.length - 1; i++) { const d = l[i].querySelector('.sight[open]'); if (d) d.open = false; } for (let i = 0; i < G.tale.length - 1; i++) if (G.tale[i].pic) G.tale[i].looked = 1; }
   const WHY = { fits: 'it is one of the ways of the job', edge: 'what you did just before', help: '{x} helps', tool: '{x}', dark: 'the dark', weather: 'the weather', mood: 'what {x} thinks of you', secret: 'what you know about {x}', fear: 'what {x} is afraid of', home: 'this is work you know', ability: '{x}', tired: 'you are tired', weak: 'your wounds', repeat: 'you have tried this before', armour: 'your armour', untrained: 'you were never taught this', fright: 'you are afraid', scene: 'the place itself' };
   const reasons = (r, bad) => (r.why || []).filter((w) => !!w.bad === bad).map((w) => { const x = w.name || (r.ids && r.ids[w.id]) || ''; const s = WHY[w.k]; return !s || (s.indexOf('{x}') >= 0 && !x) ? null : s.replace('{x}', x); }).filter(Boolean);
   const kept = (r, v) => { const l = r[v] || []; return l.length < 2 ? l[0] : (v === 'me' ? r.adv : r.tadv || 0) < 0 ? Math.min.apply(null, l) : Math.max.apply(null, l); };
