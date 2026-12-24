@@ -877,7 +877,83 @@ const TEXT = {
 };
 const read = t => { const o = {}; for (const l of t.split('\n')) { if (!l) continue; const p = l.split('|'); o[p[0]] = { code: p[1], say: p[p.length - 1] !== p[1] ? p[p.length - 1] : '' }; } return o; };
 const cls = {}; for (const c of Object.keys(CLASSES)) cls[c] = read(CLASSES[c]);
-const API = { TEXT: TEXT, magic: read(MAGIC), arms: read(ARMS), perks: read(PERKS), classes: cls, WHY: WHY, POOLS: POOLS };
+/* THE FULL FIGHT (turn by turn). FULL: abilities that a quick fight leaves out and a full fight plays: name | how | what it does there.
+   how: auto = always on; act = used on your turn, with its cost in actions and once a fight or a day where its text says so.
+   ACTIONS: what the abilities played in both kinds of fight cost there, where the text names no number.
+   LAYS: the condition an ability lays on the beast in a full fight, by its own text (rulebook 1.3). */
+const FULL = {};
+`
+Second Strike|auto|your second attack in a turn with that weapon rolls without the 5
+Third Strike|auto|your third attack rolls without the 5 and without the disadvantage die
+Firm Guard|auto|your Guard also gives your first Deflect of the round +5
+Wall of Steel|auto|your Deflect never tires
+Turn the Blade|auto|a Deflect that wins by 5 or more leaves the beast open
+Riposte|auto|a Deflect that wins by 5 lets you strike at once for a borrowed action; by 10 it costs none
+Quicker Answer|auto|any Deflect that wins lets you strike at once; by 5 or more it costs no action
+Empty Hand|auto|you may Deflect with bare hands
+Shake It Off|auto|at the end of your turn Stamina rolls against one effect on your body; won, it ends
+Bite Down|auto|once a fight, an effect that would cost you an action does not
+Unbowed|auto|an effect that would take an action from you gives 5 less on your next roll instead
+Break by Heat and Cold|auto|Frost on a Burning beast, or Fire on a Freezing one, ends the condition and does one step more of Die Power
+Hands That Mend|auto|Lay on Hands also ends one condition of your body, short of a broken limb
+Destiny: Major miracle|act 2 day|each condition the beast lays on you lands on it too; the first one you lay on it lands on you
+Many Hands|auto|Quick Cast twice a turn
+Quickshot|auto|a shot of your bow costs 1 action, not 2
+Quick Force|auto|1 Flux makes Telekinesis cost 1 action, not 2
+Two Edges|auto|with The Blade in force, your second attack in a turn rolls without the 5
+Owed Turn|auto|you may borrow 2 actions a round from your next turn, not 1
+Closing In|auto|your second attack in a turn on your Quarry rolls without the 5
+Every Thread|auto|Jinx costs you no action
+Iron Grip|auto|a beast you hold rolls the lower of two dice to break free
+Living Shield|auto|while you hold a beast, the first blow of another each round is answered by its Absorb, and it takes the blow if that fails
+Chokehold|act 1|a beast you hold is Choking: 1d4 for each of its levels a turn, and it goes limp after as many turns as its Stamina
+Nothing Moves Me|auto|no beast can hold you or drag you
+Hit and Run|auto|once a turn, after you close in, moving away costs no action
+Throw and Recall|auto|with The Blade in force you strike from afar
+No Escape|auto|when your Quarry moves away, a borrowed action keeps you with it
+Long Stride|auto|once a round No Escape costs no action
+Wrong Target|auto|with two foes near, once a round, an Evade that wins by 5 sends the blow to the other
+Carry Through|auto|when your blow drops a foe, your next attack this turn on another forgets the repeat rule
+Sweeping|act 1|one attack roll against every foe near you, half damage to each
+Wide Arc|auto|your Sweeping with a Strong or Ultra weapon does full damage
+Wide Net|act 0|with two foes, your next spell strikes both, at 5 less
+Empty the Cylinder|act 3 fight|one roll of your gun against every foe, each answers
+Two Fronts|auto|your second attack in a turn rolls without the 5 when it strikes another foe than the first
+Rampage|auto|when your blow drops a foe, you close in on another for no action
+Wade In|auto|leaving the reach of a beast never lets it strike
+Brand of the House|auto|your Brand marks both foes
+Slippery|auto|your Evade never tires
+Slip Away|auto|leaving the reach of a beast never lets it strike
+Long Fight|auto|you are Winded from round 9, not from round 6
+Last Legs|auto|at 0 Hit Points you stay on your feet with one action a turn, until you are healed or hit again
+First Blood|auto|your first attack on each foe may name an arm or a leg without the 5, or the head without the disadvantage die
+The Rage Obeys|auto|you may Guard in any rage
+Last One Standing|auto|once a day, a rage that would starve does not
+Quiet Mastery|auto|your Medium armour is not heard when you hide
+`.trim().split('\n').forEach(l => { const p = l.split('|'), w = p[1].split(' '); FULL[p[0]] = { how: w[0], cost: Number(w[1]) || 0, once: w[2] || '', says: p[2] }; });
+const ACTIONS = { 'Glitch': 1, 'Arcane Construct': 1, 'Lost Moment': 1, 'It Is Done': 1, 'Oath Reversed': 1, 'Lay Trap': 0, 'Under Seal': 2, 'Long Hold': 2, 'Tied Fates': 2, 'Sign of the God': 1, 'Domain: Light': 1, 'Domain: Natural Elements': 1 };
+const LAYS = { 'Incite Emotion': 'Frightened', 'The Warning': 'Frightened', 'Dread Walks First': 'Frightened', 'Terror of the Field': 'Frightened', 'Strings': 'Held', 'Nature: Moderate miracle': 'Held', 'Conjured Limb': 'Bound', 'Lost Moment': 'Dazed',
+  'Staggering Word': 'lose1', 'Madness: Grand miracle': 'Stunned', 'Long Hold': 'Paralysed', 'The Waking Dream': 'Paralysed' };
+const BY5 = { 'Irradiation': 'Weakened', 'Super-Freeze Substance': 'Freezing' };          // what a spell that wins by 5 or more also leaves
+const ELEMENT = { 'Heat Substance': 'Fire', 'Super-Heat Substance': 'Fire', 'Freeze Substance': 'Frost', 'Super-Freeze Substance': 'Frost' };
+/* THE SIXTY-FOUR CURSES: what this game can play of each, where the text gives a number or a die that it rolls. boon and bane: what is played, in plain words ('' = not played, and no says why). */
+const CURSES = {
+  1: { boon: '+1 on every roll with Conviction', bane: 'you never Give ground: this game never asks you to' }, 3: { boon: 'in a full fight you are Winded two rounds later', bane: 'the first win by 10 in each encounter is a plain win' },
+  4: { boon: 'twice a day, a lost roll may be rolled again', bane: 'in a full fight any two rolled actions of a turn count as the same one' }, 5: { boon: 'a night gives back all your Hit Points, not half', bane: '', no: 'every night here is a full night' },
+  7: { boon: '', bane: 'in a full fight, 1 less on your attacks: no ally is near', no: 'you have no ally here' }, 9: { boon: 'once a day no beast can hold you for the rest of the fight', bane: '', no: 'distances in feet are not played' },
+  10: { boon: 'your answers roll two dice and keep the higher against the most dangerous foe', bane: '', no: 'you walk alone, so it aims at you anyway' }, 11: { boon: '', bane: 'after a day with no fight you lose one action of your first turn in a full fight', no: 'nobody here can be named so' },
+  13: { boon: '', bane: 'a night with no ally near gives you nothing', no: 'you have no ally here' }, 23: { boon: 'in a full fight, twice a day, a blow that would drop you leaves you at 1 Hit Point', bane: 'in a full fight a blow that wins by 10 also breaks a leg' },
+  26: { boon: 'in a full fight your first attack each turn does 2 more; once a fight, holding two actions gives the third one step of Die Power', bane: 'in the first round of a full fight you may not attack' }, 28: { boon: '', bane: 'in a full fight a blow for a quarter of your Hit Points costs you an action next turn', no: 'you have no ally here' },
+  31: { boon: '+3 on Charisma rolls to persuade', bane: '', no: 'nobody here hears what you feel' }, 32: { boon: 'once a day you end one condition on you', bane: '1 Hit Point less for each level' }, 33: { boon: 'once a day, in a full fight, you move away from every foe for no action', bane: 'in a full fight the beast always begins' },
+  34: { boon: '+4 on your own moves with Strength that break something', bane: 'Medium armour costs 1 more Agility, Heavy armour 2 more' }, 35: { boon: 'the first roll after a night gets +2', bane: '', no: 'no hour of the day is kept here' }, 39: { boon: '', bane: 'in a full fight the first Move of each turn costs 2 actions', no: 'no wall or river stands alone here' },
+  40: { boon: 'once a day no beast can hold you for the rest of the fight', bane: 'in a full fight breaking free takes 2 actions' }, 43: { boon: 'three times a day, in a full fight, a beast can only Evade your next attack', bane: 'in a full fight, after a blow for a quarter of your Hit Points, your next turn holds only attacks' },
+  46: { boon: '+2 on your own moves that climb', bane: 'your own moves that go down roll the lower of two dice' }, 47: { boon: 'twice a day, in a full fight, you shake off Winded for no action and your next roll gets +2', bane: 'after each fight you are Winded until a rest' },
+  51: { boon: 'three times a day, in a full fight, your roar takes one action from the next turn of every foe', bane: 'the first time you are surprised in a full fight you are Stunned' }, 52: { boon: 'in a full fight nothing holds you once a day, and you Absorb 2 better after a turn without a Move', bane: 'in a full fight you never Move twice in a turn' },
+  55: { boon: 'in a full fight, 2 more damage at full Hit Points; twice a day a win by 10 gives your next roll +2', bane: 'in a full fight, after each win by 10 your next answer takes 2 less' }, 58: { boon: '', bane: 'in a full fight, at the first lost roll of the beast, Resilience rolls against a plain die, or you lose an action laughing', no: 'you have no ally here' },
+  60: { boon: 'twice a day, in a full fight, a repeated attack rolls without the penalty', bane: 'each ability works once an encounter' }, 63: { boon: 'your last try at a task gets +2', bane: '', no: 'the wounds healed by magic are not counted apart' },
+  64: { boon: 'twice a day, a last try that fails succeeds instead', bane: 'your last try at a task rolls the lower of two dice' }
+};
+const API = { TEXT: TEXT, magic: read(MAGIC), arms: read(ARMS), perks: read(PERKS), classes: cls, WHY: WHY, POOLS: POOLS, FULL: FULL, ACTIONS: ACTIONS, LAYS: LAYS, BY5: BY5, ELEMENT: ELEMENT, CURSES: CURSES };
 root.PLAYPOWERS3MC = API;
 if (typeof module !== 'undefined') module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

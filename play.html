@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>3MC - Play solo</title>
-<meta name="description" content="A first game master made from a seed: type any word and play its campaign alone. Five encounters, three ways past each, your abilities, or a move of your own, both dice shown.">
+<meta name="description" content="A first game master made from a seed: type any word and play its campaign alone. Five encounters, three ways past each, fights turn by turn, your abilities, or a move of your own, both dice shown.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
  *{box-sizing:border-box}
@@ -88,6 +88,40 @@
  .die.drop{opacity:.45;text-decoration:line-through;border-color:#5a4a2a}
  .end{border-color:#C9A227}
  #note{color:#e8a08f}
+ /* the full fight: the strip of both sides, small dice, two buttons a row */
+ .status{flex-wrap:wrap}
+ .strip{flex-basis:100%;display:grid;gap:3px;font-size:.92em}
+ .strip b{color:#C9A227;font-weight:normal}
+ .strip .line{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center}
+ .marks{letter-spacing:.12em;color:#C9A227}
+ .bar{display:inline-block;flex:1 1 60px;min-width:50px;max-width:170px;height:9px;border:1px solid #5a4a2a;border-radius:5px;overflow:hidden;background:#221d16}
+ .bar i{display:block;height:100%;background:#C9A227}
+ .foe.off{opacity:.55}
+ .cond{color:#e8a08f}
+ .mini{display:flex;flex-wrap:wrap;gap:2px 14px;margin:.35em 0 .1em;font-size:.86em;color:#a89c84}
+ .mini .die{min-width:1.7em;padding:0 4px;margin:0 3px 0 0;font-size:.95em;color:#e9e1d0;border-color:#5a4a2a}
+ .mini .won .die{border-color:#C9A227}
+ .mini span.won{color:#e9e1d0}
+ .fight #tale p{margin:.3em 0;line-height:1.35}
+ .fight #tale .mini{line-height:1.5}
+ .fight #nTog{display:none}
+ .fight #tale .you{margin:.8em 0 .1em}
+ .fight #ownDice:empty,.fight #ownDetail:empty{display:none}
+ .ways.acts{grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+ .ways.acts .way{min-height:56px;padding:7px 10px;font-size:1em;line-height:1.25;justify-content:flex-start}
+ .ways.acts .way span{font-size:.78em}
+ .ways.acts .way .act{font-size:.98em}
+ .ways.acts .way .g{margin-top:2px;padding-top:2px}
+ .ways.acts .num{display:none}
+ #more{margin:8px 0;padding:0 12px}
+ #more summary{min-height:48px;padding:12px 0}
+ #question{font-style:italic;margin:.6em 0 .2em}
+ #modes{margin:14px 0}
+ .quick{display:block;width:100%;min-height:44px;margin:-4px 0 8px;padding:6px 12px;font-size:.88em;text-align:left}
+ #ownBigRow{display:flex;gap:10px;align-items:center;min-height:44px}
+ #ownBigRow input{width:24px;height:24px}
+ #ownBigRow span{display:inline;font-size:1em;color:inherit}
+ @media(min-width:700px){.ways.acts{grid-template-columns:1fr 1fr 1fr}}
  @media(min-width:700px){.ways.three{grid-template-columns:1fr 1fr 1fr}}
 </style>
 <link rel="stylesheet" href="stone.css">
@@ -124,6 +158,8 @@
   <h2>The Guide</h2>
   <div class="row"><button id="gStart" class="ghost" type="button" aria-pressed="true">Guide: on</button><button id="nStart" class="ghost" type="button" aria-pressed="true">Numbers: on</button></div>
   <p class="small">The Guide explains each rule the first time it shows, gives your exact chances under each way and says why a roll went the way it did. It never changes a roll. Numbers shows the lines of figures (the beast, the zone, the damage, the clock) between the sentences; the dice of a roll always show. Numbers follows the Guide until you switch it yourself. Both can be switched at any moment.</p>
+  <div class="row"><button id="fStart" class="ghost" type="button" aria-pressed="true">Fights: full</button><button id="aStart" class="ghost" type="button" aria-pressed="false">Answer for me: off</button></div>
+  <p class="small">Fights: full is turn by turn, three actions each, against a beast that acts by its kind. Quick is one choice a round. You can change it in a game, outside a fight. Answer for me: when a blow comes in a full fight, the game takes the answer with the best chance, and strikes back when something opens.</p>
   <div class="ways"><button id="new" type="button">New game</button><button id="cont" class="ghost" type="button" hidden>Continue</button></div>
  </section>
 
@@ -131,8 +167,10 @@
   <div class="status"><div class="stat" id="status" role="status"></div><div class="switches"><button id="gTog" class="ghost switch" type="button" aria-pressed="true">Guide: on</button><button id="nTog" class="ghost switch" type="button" aria-pressed="true">Numbers: on</button></div></div>
   <div id="tale"></div>
   <p class="guide" id="advice" hidden></p>
+  <p id="question" hidden></p>
   <button id="look" class="way ghost" type="button" hidden></button>
   <div class="ways three" id="ways"></div>
+  <details id="more" class="card" hidden><summary id="moreSum">More you can do</summary><div class="ways acts" id="moreList"></div></details>
   <details id="abil" class="card" hidden>
    <summary id="abilSum">Use an ability</summary>
    <label id="abilFindRow"><span>Find an ability</span><input id="abilFind" type="search" autocomplete="off" placeholder="a name or a word"></label>
@@ -144,6 +182,7 @@
    <p class="small" id="ownAbout"></p>
    <label><span>What you do, in your own words (up to 140 characters)</span><textarea id="ownText" maxlength="140" rows="2" autocomplete="off"></textarea></label>
    <label><span>Do it with</span><select id="ownScore"></select></label>
+   <label id="ownBigRow" hidden><input id="ownBig" type="checkbox"><span>It is a big move: 2 actions</span></label>
    <p class="small" id="ownDice"></p>
    <p class="small num" id="ownDetail"></p>
    <p class="guide" id="ownChance" hidden></p>
@@ -152,6 +191,7 @@
    <button id="ownGo" type="submit">Make this move</button>
   </form>
   <div class="ways" id="after" hidden><button id="again" type="button">Play this seed again</button><button id="fresh" class="ghost" type="button">A new seed</button></div>
+  <div class="row" id="modes"><button id="fTog" class="ghost" type="button" aria-pressed="true">Fights: full</button><button id="aTog" class="ghost" type="button" aria-pressed="false">Answer for me: off</button></div>
   <p><button id="quit" class="ghost" type="button">Back to the start</button></p>
  </section>
 
@@ -168,7 +208,10 @@
  <details id="simple">
   <summary>What this first game master simplifies</summary>
   <ol id="simpList"></ol>
+  <h3>The full fight</h3>
+  <ol id="fullList"></ol>
   <p class="small" id="powCount"></p>
+  <p class="small" id="powCountFull"></p>
   <h3>How the ending is chosen: the first rule that fits</h3>
   <ol id="endList"></ol>
   <h3>How the Guide works</h3>
@@ -188,13 +231,15 @@
 <script src="play_guide.js"></script>
 <script src="abilities_data.js"></script>
 <script src="play_powers.js"></script>
+<script src="curses_data.js"></script>
+<script src="play_fight.js"></script>
 <script src="play.js"></script>
 <script>
 (function () {
   'use strict';
-  var P = window.PLAY3MC, KEY = 'play3mc.save.v1', KEYC = 'play3mc.character.v1', KEYG = 'play3mc.guide.v1', KEYN = 'play3mc.numbers.v1', KEYT = '3mc.character.v1';
+  var P = window.PLAY3MC, KEY = 'play3mc.save.v1', KEYC = 'play3mc.character.v1', KEYG = 'play3mc.guide.v1', KEYN = 'play3mc.numbers.v1', KEYF = 'play3mc.fights.v1', KEYA = 'play3mc.answer.v1', KEYT = '3mc.character.v1';
   var $ = function (id) { return document.getElementById(id); };
-  var st = null, shown = 0, charIn = null, charSource = 'none', tableThere = false, guideOn = true, numbersOn = true;
+  var st = null, shown = 0, charIn = null, charSource = 'none', tableThere = false, guideOn = true, numbersOn = true, fullOn = true, autoOn = false, ownOpen = false;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -243,7 +288,11 @@
     var on = st && !$('game').hidden ? !!st.guide : guideOn;
     [$('gStart'), $('gTog')].forEach(function (b) { b.textContent = 'Guide: ' + (on ? 'on' : 'off'); b.setAttribute('aria-pressed', String(on)); });
     [$('nStart'), $('nTog')].forEach(function (b) { b.textContent = 'Numbers: ' + (numbersOn ? 'on' : 'off'); b.setAttribute('aria-pressed', String(numbersOn)); });
-    $('game').className = (on ? '' : 'noguide') + (numbersOn ? '' : ' nonum');
+    $('game').className = (on ? '' : 'noguide') + (numbersOn ? '' : ' nonum') + (inFight() ? ' fight' : '');
+    var full = st && !$('game').hidden ? P.fights(st) === 'full' : fullOn;
+    [$('fStart'), $('fTog')].forEach(function (b) { b.textContent = 'Fights: ' + (full ? 'full' : 'quick'); b.setAttribute('aria-pressed', String(full)); });
+    [$('aStart'), $('aTog')].forEach(function (b) { b.textContent = 'Answer for me: ' + (autoOn ? 'on' : 'off'); b.setAttribute('aria-pressed', String(autoOn)); });
+    $('fTog').hidden = !st || !!st.fight || !st.powers || P.done(st) || st.phase === 'fate'; $('aTog').hidden = !full;
   }
   function setGuide(on) {                         // the numbers follow the Guide, until Numbers is switched by hand
     guideOn = !!on; set(KEYG, guideOn ? '1' : '0');
@@ -254,6 +303,12 @@
   function setNumbers(on) { numbersOn = !!on; set(KEYN, numbersOn ? '1' : '0'); if (st && !$('game').hidden) port(); showSwitches(); }
   $('gStart').onclick = $('gTog').onclick = function () { setGuide(!guideOn); };
   $('nStart').onclick = $('nTog').onclick = function () { setNumbers(!numbersOn); };
+  // ---- the fights: full or quick is a mark of the game (a step, so an export plays the same); "answer for me" is a choice of this page
+  function inFight() { return !!(st && st.fight && st.fight.full); }
+  $('fStart').onclick = function () { fullOn = !fullOn; set(KEYF, fullOn ? '1' : '0'); showSwitches(); };
+  $('fTog').onclick = function () { var to = P.fights(st) === 'full' ? 'quick' : 'full'; if (go({ c: 'fights', m: to })) { fullOn = to === 'full'; set(KEYF, fullOn ? '1' : '0'); showSwitches(); } };
+  $('aStart').onclick = $('aTog').onclick = function () { autoOn = !autoOn; set(KEYA, autoOn ? '1' : '0'); if (autoOn && inFight() && P.autoStep(st)) { settle(); keep(); render(false); } showSwitches(); };
+  function settle() { var a, n = 0; while (autoOn && n++ < 200 && (a = P.autoStep(st))) P.act(st, a); }      // the blows that the game answers for you, each with its own dice
 
   // ---- the tale on the page
   function side(s, won) {
@@ -262,10 +317,18 @@
       s.die + ' ' + (s.num < 0 ? '\u2212' : '+') + ' ' + Math.abs(s.num) + (s.step ? ' ' + (s.step < 0 ? '\u2212' : '+') + ' ' + Math.abs(s.step) : '') + ' = <b>' + s.total + '</b></div>' +
       (s.adv < 0 ? '<small>disadvantage die: the lower is kept</small>' : s.adv > 0 ? '<small>advantage die: the higher is kept</small>' : '') + '</div>';
   }
+  function small(s, won) {
+    var bits = s.num ? ' ' + (s.num < 0 ? '\u2212' : '+') + ' ' + Math.abs(s.num) : '';
+    return '<span class="' + (won ? 'won' : 'lost') + '">' + s.dice.map(function (v, i) { return '<span class="die' + (s.dice.length > 1 && i !== s.dice.indexOf(s.die) ? ' drop' : '') + '">' + v + '</span>'; }).join('') +
+      esc(s.name.replace(/^The /, '')) + ', ' + esc(s.what.replace(', its nerve is tested', ' against its nerve')) + bits + (s.step ? ' ' + (s.step < 0 ? '\u2212' : '+') + ' ' + Math.abs(s.step) : '') + ' = <b>' + s.total + '</b></span>';
+  }
   function entry(e) {
     var el;
     if (e.k === 'title' || e.k === 'head') { el = document.createElement('h2'); el.textContent = e.t; return el; }
     if (e.k === 'sub') { el = document.createElement('h3'); el.textContent = e.t; return el; }
+    if (e.k === 'roll' && e.mini) {
+      el = document.createElement('p'); el.className = 'mini'; el.innerHTML = small(e.a, e.win === 'a') + small(e.b, e.win === 'b'); return el;
+    }
     if (e.k === 'roll') {
       el = document.createElement('div');
       el.innerHTML = '<div class="roll">' + side(e.a, e.win === 'a') + side(e.b, e.win === 'b') + '</div><p class="small">' + esc(e.why.charAt(0).toUpperCase() + e.why.slice(1)) + '.</p>';
@@ -281,19 +344,37 @@
   function status() {
     var s = P.status(st), dots = '';
     for (var i = 0; i < s.ticks; i++) dots += i < s.clock ? '\u25cf' : '\u25cb';
+    if (s.fight) {                                // a full fight: you, then the beasts
+      var f = s.fight, marks = ''; for (var j = 0; j < f.max; j++) marks += j < f.act ? '\u25cf' : '\u25cb';
+      var pool = P.pools(st).filter(function (p) { return p.max > 0; }).map(function (p) { return '<span><b>' + esc(p.name) + '</b> ' + p.left + '</span>'; }).join('');
+      $('status').innerHTML = '<div class="strip"><div class="line" id="stripYou"><span><b>You</b> ' + s.hp + ' of ' + s.hpMax + '</span><span class="marks" title="actions left" aria-label="actions left: ' + f.act + '">' + marks + '</span><span class="small">round ' + f.round + '</span>' + (f.me.length ? '<span class="cond">' + esc(f.me.join(', ')) + '</span>' : '') + '</div>' +
+        f.foes.filter(function (e) { return !e.out || f.foes.length < 2; }).map(function (e) { return '<div class="line foe' + (e.tgt ? '' : ' off') + '"><span><b>' + esc(e.kind) + '</b>' + (e.size ? ', ' + esc(e.size.toLowerCase()) : '') + '</span><span class="bar"><i style="width:' + Math.round(100 * e.hp / e.max) + '%"></i></span><span>' + e.hp + ' of ' + e.max + '</span><span class="small">' + (e.near ? 'near' : 'far') + '</span>' + (e.c.length ? '<span class="cond">' + esc(e.c.join(', ')) + '</span>' : '') + '</div>'; }).join('') + (pool ? '<div class="line small">' + pool + '</div>' : '') + '</div>';
+      return;
+    }
     $('status').innerHTML = '<span><b>Hit Points</b> ' + s.hp + ' of ' + s.hpMax + '</span><span><b>Clock</b> ' + dots + ' ' + s.clock + ' of ' + s.ticks + '</span><span><b>Encounter</b> ' + s.encounter + ' of ' + s.of + '</span>' +
       (s.zone ? '<span>' + esc(s.zone) + '</span>' : '') + (s.beast ? '<span><b>' + esc(s.beast.kind) + '</b> ' + s.beast.hp + ' of ' + s.beast.max + '</span>' : '') + (s.phase === 'end' ? '<span><b>Ended</b></span>' : '') +
       (P.pools(st).length ? '<span class="pools">' + P.pools(st).map(function (p) { return '<span><b>' + esc(p.name) + '</b> ' + p.left + ' of ' + p.max + (p.note ? ' (' + esc(p.note) + ')' : '') + '</span>'; }).join('') + '</span>' : '');
   }
   function buttons() {
-    var box = $('ways'); box.innerHTML = '';
-    P.ways(st).forEach(function (x) {
+    var box = $('ways'), all = P.ways(st), full = inFight() && st.phase !== 'fate', more = all.filter(function (x) { return x.more; }), ask = P.question(st); box.innerHTML = ''; box.className = 'ways ' + (full ? 'acts' : 'three');
+    $('question').hidden = !ask; $('question').textContent = ask; if (!full) ownOpen = false;
+    all.filter(function (x) { return !x.more; }).forEach(function (x) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'way' + (x.go ? x.quiet ? ' quiet ghost' : ' look' : ''); b.setAttribute('data-id', x.id);
       b.innerHTML = (x.act ? '<span class="act">' + esc(x.act) + '</span><span class="lab">' + esc(x.label) + '</span>' : '<b>' + esc(x.label) + '</b>') + (x.warn ? '<span class="warn">' + esc(x.warn) + '</span>' : '') +
-        '<span class="num">' + esc(x.detail) + '</span>' + (x.guide ? '<span class="g">' + esc(x.guide) + '</span>' : '');
+        (x.detail ? '<span class="num">' + esc(x.detail) + '</span>' : '') + (x.guide ? '<span class="g">' + esc(x.guide) + '</span>' : '');
       b.onclick = function () { go(x.go || x.id); };
       box.appendChild(b);
     });
+    // a full fight: what stands behind the first six, and the box for a move of your own
+    var list = $('moreList'); list.innerHTML = ''; $('more').hidden = !full || st.phase !== 'fight'; if (!full) $('more').open = false;
+    if (full && st.phase === 'fight') {
+      if (P.own(st, '')) more = [{ id: 'own', act: 'Your own move', label: '1 action, or 2 if it is big. In your words', own: true }].concat(more);
+      more.forEach(function (x) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'way ghost'; b.setAttribute('data-id', x.id); b.innerHTML = '<span class="act">' + esc(x.act) + '</span><span class="lab">' + esc(x.label) + '</span>' + (x.guide ? '<span class="g">' + esc(x.guide) + '</span>' : '');
+        b.onclick = x.own ? function () { ownOpen = true; ownBox(); try { $('own').scrollIntoView({ block: 'center' }); } catch (e) {} $('ownText').focus(); } : function () { go(x.go); }; list.appendChild(b);
+      });
+      $('moreSum').textContent = 'More you can do (' + more.length + ')'; $('more').hidden = !more.length;
+    }
     lookButton(); ownBox(); abilities();
     $('after').hidden = !P.done(st);
     var ad = P.advice(st); $('advice').hidden = !ad; $('advice').innerHTML = ad ? '<b>Guide</b>' + esc(ad) : '';
@@ -310,6 +391,7 @@
         if (i.ok) { b.type = 'button'; b.onclick = function () { go({ c: 'use', a: i.id }); }; }
         b.innerHTML = '<b>' + esc(i.name) + '</b><span>' + esc(i.does) + '</span>' + (i.cost ? '<span>' + esc(i.cost) + '.</span>' : '') + (!i.ok && !i.always && i.played ? '<span>Not now: ' + esc(i.why) + '.</span>' : '') + (i.text ? '<span class="says">' + esc(i.text) + '</span>' : '') + (i.guide ? '<span class="g">' + esc(i.guide) + '</span>' : '');
         d.appendChild(b);
+        if (i.quick) { var q = document.createElement('button'); q.type = 'button'; q.className = 'quick ghost'; q.setAttribute('data-quick', i.id); q.textContent = i.name + '. ' + i.quick.label + (i.quick.guide ? '. ' + i.quick.guide : ''); q.onclick = function () { go(i.quick.go); }; d.appendChild(q); }
       });
       box.appendChild(d);
     });
@@ -318,7 +400,7 @@
   function findAbility() {
     var q = $('abilFindRow').hidden ? '' : $('abilFind').value.trim().toLowerCase(), any = false;
     [].forEach.call(document.querySelectorAll('#abilList .abiGroup'), function (g) {
-      var n = 0; [].forEach.call(g.querySelectorAll('.abi'), function (b) { var hit = !q || b.textContent.toLowerCase().indexOf(q) >= 0; b.hidden = !hit; if (hit) n++; }); g.hidden = !n; any = any || n > 0;
+      var n = 0; [].forEach.call(g.querySelectorAll('.abi,.quick'), function (b) { var hit = !q || b.textContent.toLowerCase().indexOf(q) >= 0; b.hidden = !hit; if (hit) n++; }); g.hidden = !n; any = any || n > 0;
     });
     $('abilNone').hidden = any;
   }
@@ -332,7 +414,8 @@
   var ownNow = null, ownWas = '', ownGame = '';
   function ownBox() {
     var o = ownNow = P.own(st, $('ownText').value), sel = $('ownScore'), game = st.seed + '|' + JSON.stringify(st.char), html = '', kind = '';
-    $('own').hidden = !o; $('ownErr').textContent = ''; if (!o) return;
+    $('own').hidden = !o || (!!o.full && !ownOpen); $('ownErr').textContent = ''; if (!o) return;
+    $('ownBigRow').hidden = !(o.full && o.big); if ($('ownBigRow').hidden) $('ownBig').checked = false;
     o.list.forEach(function (x) {
       if (x.kind !== kind) { html += (kind ? '</optgroup>' : '') + '<optgroup label="' + (x.kind === 'aspect' ? 'Aspects' : 'Ability Scores') + '">'; kind = x.kind; }
       html += '<option value="' + esc(x.name) + '">' + esc(x.label) + '</option>';
@@ -346,7 +429,7 @@
   }
   function ownChance() {                          // the lines that follow the score chosen in the list
     var v = $('ownScore').value, x = ownNow && ownNow.list.filter(function (y) { return y.name === v; })[0], g = x && x.guide;
-    $('ownDice').textContent = x ? 'd20 ' + x.label.slice(x.name.length + 1) + x.dice + '.' + (ownNow.fight ? '' : ' It counts with ' + x.way + '.') : '';
+    $('ownDice').textContent = x ? 'd20 ' + x.label.slice(x.name.length + 1) + x.dice + '.' + (ownNow.fight || ownNow.full ? '' : ' It counts with ' + x.way + '.') : '';
     $('ownChance').hidden = !g; $('ownChance').innerHTML = g ? '<b>Guide</b>' + esc(g.replace(/^Guide: /, '')) : '';
   }
   $('ownScore').onchange = ownChance;
@@ -354,7 +437,8 @@
   $('own').onsubmit = function (e) {
     e.preventDefault();
     if (!P.ownText($('ownText').value)) { $('ownErr').textContent = P.EMPTY; $('ownText').focus(); return; }
-    if (go({ c: 'own', t: $('ownText').value, s: $('ownScore').value })) { $('ownText').value = ''; if (st.powers) ownBox(); }
+    var mine = { c: 'own', t: $('ownText').value, s: $('ownScore').value }; if ($('ownBig').checked) mine.big = 1;
+    ownOpen = false; if (go(mine)) { $('ownBig').checked = false; $('ownText').value = ''; if (st.powers) ownBox(); }
   };
   function port() { if (!st) { $('xOut').value = ''; $('xTale').value = ''; return; } $('xOut').value = P.exportGame(st); $('xTale').value = P.tell(st, { numbers: numbersOn }).join('\n\n'); }
   function render(all) {
@@ -363,19 +447,19 @@
     for (; shown < st.log.length; shown++) { el = entry(st.log[shown]); tale.appendChild(el); if (!first) first = el; }
     status(); buttons(); port(); showSwitches();
     $('campLink').href = 'campaign.html?seed=' + encodeURIComponent(st.seed); $('campLink').textContent = 'This campaign on paper' + (P.tonguesOf(st) === P.TONGUES ? '' : ' (its places have newer names there)');
-    try { if (all) (tale.lastElementChild || tale).scrollIntoView({ block: 'center' }); else if (first) first.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+    try { if (all) (tale.lastElementChild || tale).scrollIntoView({ block: 'center' }); else if (first) { first.style.scrollMarginTop = inFight() ? ($('status').parentNode.offsetHeight + 6) + 'px' : ''; first.scrollIntoView({ block: 'start', behavior: 'smooth' }); } } catch (e) {}
   }
   function keep() { if (!set(KEY, P.save(st))) note('This browser refused to keep the game: use Export to keep it yourself.'); }
   function go(id) {
     note('');
-    try { P.act(st, id); } catch (e) { note('That step did not work (' + e.message + '). The game is unchanged.'); return false; }
+    try { P.act(st, id); settle(); } catch (e) { note('That step did not work (' + e.message + '). The game is unchanged.'); return false; }
     keep(); render(false); return true;
   }
   function view(game) { $('start').hidden = game; $('game').hidden = !game; }
   function begin(seed) {
     note('');
-    try { st = P.newGame(seed, charIn, null, { guide: guideOn, allure: true, powers: true }); } catch (e) { note('The game could not start (' + e.message + ').'); return; }
-    keep(); view(true); render(true);
+    try { st = P.newGame(seed, charIn, null, { guide: guideOn, allure: true, powers: true, fights: fullOn ? 'full' : 'quick' }); } catch (e) { note('The game could not start (' + e.message + ').'); return; }
+    ownOpen = false; keep(); view(true); render(true);
     try { window.scrollTo(0, 0); history.replaceState(null, '', '?seed=' + encodeURIComponent(st.seed)); } catch (e) {}
   }
   // the era comes first: what the seed has drawn, before any character is made or chosen
@@ -415,11 +499,13 @@
     takeGame(g); note('The game is back, die for die.'); keep(); view(true); render(true);
   };
   $('forget').onclick = function () {
-    del(KEY); del(KEYC); del(KEYG); del(KEYN); st = null; guideOn = true; numbersOn = true; port(); $('tale').innerHTML = ''; shown = 0; startScreen();
+    del(KEY); del(KEYC); del(KEYG); del(KEYN); del(KEYF); del(KEYA); st = null; guideOn = true; numbersOn = true; fullOn = P.playsFull; autoOn = phone(); port(); $('tale').innerHTML = ''; shown = 0; startScreen();
     note('Forgotten: this page keeps no game and no choice now.' + (tableThere ? ' The character kept by the table stays with the table.' : ''));
   };
   $('simpList').innerHTML = P.SIMPLIFIES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
   var pc = P.powerCount(); $('powCount').textContent = pc.all ? 'The ' + pc.all + ' abilities of the rulebook, by effect: ' + pc.a + ' strikes and spells with their own dice, ' + pc.b + ' that heal, ' + pc.c + ' shields, stances and bonuses, ' + pc.d + ' sure things, ' + pc.e + ' edges, ' + pc.f + ' not played.' : '';
+  $('fullList').innerHTML = P.FULL_SIMPLIFIES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  var pf = P.playsFull && P.powerCount(true); $('powCountFull').textContent = pf ? 'In a full fight ' + (pf.c - pc.c) + ' more are played, so ' + pf.f + ' are left out.' : '';
   $('endList').innerHTML = P.ENDING_RULES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
   $('guideList').innerHTML = P.GUIDE_RULES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
 
@@ -427,6 +513,8 @@
   var q = null; try { q = new URLSearchParams(location.search).get('seed'); } catch (e) {}
   guideOn = get(KEYG) !== '0';                      // on at a first visit, then as it was left
   numbersOn = get(KEYN) === null ? guideOn : get(KEYN) === '1';   // the numbers follow the Guide until switched by hand
+  function phone() { try { return window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 700; } catch (e) { return false; } }
+  fullOn = P.playsFull && get(KEYF) !== '0'; autoOn = get(KEYA) === null ? phone() : get(KEYA) === '1';      // new games are full until you say otherwise; on a phone the game answers for you
   $('seed').value = q !== null && q !== '' ? q : fresh();
   startScreen();
 })();
