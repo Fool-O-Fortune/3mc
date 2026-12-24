@@ -31,7 +31,7 @@ function makeRoll(R, rnd) {
   // advantage meets disadvantage: they cancel, and several disadvantage dice count as one (TO CONFIRM)
   const net = (adv, dis) => (adv ? 1 : 0) - (dis ? 1 : 0);
   function side(o) {
-    const cap = ceiling(o.level || 1);
+    const cap = ceiling(o.level || 1) + Math.max(0, o.raised || 0); // raised: what a curse adds to the ceiling, for good
     const num = Math.min(o.number || 0, cap); // no more than the ceiling of his level
     return { num, capped: (o.number || 0) > cap, cap };
   }

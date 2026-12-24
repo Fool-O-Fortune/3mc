@@ -31,6 +31,7 @@ function make(R) {
     return { aspects: t.aspects, scores: t.ability_scores, ap: t.abilities };
   };
   const ceiling = lv => C.ceiling_by_level.table[String(lv)];
+  const ceilingOf = c => ceiling(c.level) + curseRank(c.curse);   // a curse raises the ceiling for good, by its rank
   const tier = ap => ap <= 5 ? 'Novice' : ap <= 12 ? 'Intermediate' : ap <= 19 ? 'Expert' : ap <= 27 ? 'Master' : 'Legendary';
 
   function blank() {
@@ -174,7 +175,7 @@ function make(R) {
     const z = { head: p.head + mat + sh, body: p.torso + mat + sh, arm: p.arms + mat + sh, leg: p.legs + mat + sh };
     const pr = a.price || {}, agi = (pr.Agility || 0) + (pr.Agility_full_set || 0);
     return { armour: a.class, shield: s ? s.name : null, material: mat, absorb: z, agility: agi, noisy: !!pr.noisy_legs, evade: s ? (s.gives.Evade || 0) : 0,
-      stealthDisadvantage: a.class === 'Medium' || a.class === 'Heavy', ceiling: ceiling(c.level) };
+      stealthDisadvantage: a.class === 'Medium' || a.class === 'Heavy', ceiling: ceilingOf(c) };
   }
   const yes = w => ({ ok: true, why: w || '' }), no = w => ({ ok: false, why: w });
 
@@ -205,14 +206,14 @@ function make(R) {
   }
   function numbers(c) {
     const st = c.scores.Stamina || 0, ap = apSpent(c);
-    return { ceiling: ceiling(c.level), hp: (10 + st) * c.level, movement: 25 + 5 * st, apSpent: ap, tier: tier(ap),
+    return { ceiling: ceilingOf(c), hp: (10 + st) * c.level, movement: 25 + 5 * st, apSpent: ap, tier: tier(ap),
       label: c.classes.apex && labelEarned(c, c.classes.apex) ? c.classes.apex : c.classes.advanced && labelEarned(c, c.classes.advanced) ? c.classes.advanced : labelEarned(c, c.classes.base) ? c.classes.base : '' };
   }
   // The object the S2 sheet draws.
   function toSheet(c) {
     const n = numbers(c), bt = {};
     for (const t of BT_LIST) if (c.buildTypes[t]) bt[t] = c.buildTypes[t];
-    return { name: c.name, player: c.player, people: c.people, classLabel: n.label, level: c.level, pointsSpent: n.apSpent,
+    return { name: c.name, player: c.player, people: c.people, classLabel: n.label, level: c.level, curse: curseRank(c.curse), pointsSpent: n.apSpent,
       main: c.main, aspects: c.aspects, scores: c.scores, buildTypes: bt, hpNow: n.hp,
       abilities: c.classAbilities.map(x => ({ name: x.name, what: x.cls + ' · ' + x.kind })).concat(c.perks.map(p => ({ name: p, step: PERK[p].step, what: PERK[p].effect }))),
       weapon: c.weapon, classes: c.classes, tier: n.tier, armour: armourInfo(c), title: titleOf(c) };
@@ -290,7 +291,7 @@ function make(R) {
     for (let lv = start; lv <= 30; lv++) { const c = fillAt(name, lv, base); if (c) return c; }
     return null;
   }
-  return { R, ASPECTS, SCORES, BY_ASPECT, ASPECT_OF, BT, BT_LIST, LINES, PERK, CLASS, WEAPONS, budgets, ceiling, tier, blank, left, apSpent, apBudget, CURSE_AP, curseRank,
+  return { R, ASPECTS, SCORES, BY_ASPECT, ASPECT_OF, BT, BT_LIST, LINES, PERK, CLASS, WEAPONS, budgets, ceiling, ceilingOf, tier, blank, left, apSpent, apBudget, CURSE_AP, curseRank,
     scoreCap, canAspect, canScore, canBT, canPerk, canClass, canClassAbility, canWeapon, canGear, armourInfo, ARMOURS, SHIELDS, labelEarned, treeOf, validate, numbers, toSheet, preset, presetOrder, needsText,
     titleOf, unmet, negInfo, presetScores, classEntryAP, abilityGate, LABEL_AT, STEP_AP, CAP, BT_MAX };
 }

@@ -1,5 +1,5 @@
 /* 3MC creator data: the words the creator shows that the rules data does not carry yet.
-   1. The background rule and its table of twenty, word for word from the rulebook (1.1.2).
+   1. The background rule and its table of thirty-three, word for word from the rulebook (1.1.2).
    2. One plain line for each build type, from the rulebook (1.1.1 and 2.1): what it does in play. No new mechanics.
    3. One short line for each Ability Score, the same words as the character sheet.
    4. One sentence for each class, spoken by the class in the first person, drawn from its abilities and requirements. DRAFT.
@@ -8,8 +8,8 @@
 (function (root) {
 'use strict';
 
-var BACKGROUND_RULE = 'A background gives three things and no number: a trade (advantage on rolls of that trade outside a fight), one person who remembers you, and one aim. Alternatively, roll a d20 and let the fates decide.';
-var BACKGROUND_HEAD = ['d20', 'Background', 'Trade', 'An aim to start from'];
+var BACKGROUND_RULE = 'A background gives three things and no number: a trade (advantage on rolls of that trade outside a fight), one person who remembers you, and one aim. Alternatively, roll a d100, divide it by 3, round up, and let the fates decide. On a 100, you choose.';
+var BACKGROUND_HEAD = ['No.', 'Background', 'Trade', 'An aim to start from'];
 var BACKGROUNDS = [
   [1, 'Farmhand', 'Land, weather and beasts of burden', 'Own the ground you worked'],
   [2, 'Soldier', 'Camps, ranks and marching', 'Find the one who gave the order'],
@@ -30,8 +30,21 @@ var BACKGROUNDS = [
   [17, 'Scribe', 'Records, seals and forgeries', 'Read the page that was removed'],
   [18, 'Exile', 'Borders, strangers and old grudges', 'Go home, on your own terms'],
   [19, 'Pilgrim', 'Shrines, charity and the road', 'Reach the place, and ask your question'],
-  [20, 'Orphan of war', 'Ruins, scavenging and silence', 'Build what was burned']
-].map(function (r) { return { d20: r[0], name: r[1], trade: r[2], aim: r[3] }; });
+  [20, 'Orphan of war', 'Ruins, scavenging and silence', 'Build what was burned'],
+  [21, 'Gravedigger', 'Graves, mourners and patience', 'Find who left the empty coffin'],
+  [22, 'Gambler', 'Odds, tells and back doors', 'Win back what you never should have bet'],
+  [23, 'Innkeeper', 'Guests, gossip and watered ale', "Hear the end of a stranger's story"],
+  [24, 'Mason', 'Stone, arches and hidden rooms', 'Finish the tower that fell'],
+  [25, 'Cook', 'Spices, appetites and poisons', 'Name the taste you never found again'],
+  [26, 'Messenger', 'Shortcuts, secrets and sore feet', 'Deliver the letter you opened'],
+  [27, 'Tinkerer', 'Gears, scrap and odd ideas', 'Finish the machine they laughed at'],
+  [28, 'Beast tamer', 'Cages, treats and old scars', 'Ride what nobody has ridden'],
+  [29, 'Mapmaker', 'Coasts, stars and blank spaces', 'Draw the place that will not stay put'],
+  [30, 'Wild child', 'Dens, scents and pack law', 'Learn who left you there'],
+  [31, 'Swindler', 'Promises, potions and new names', 'Do one honest thing that counts'],
+  [32, 'Executioner', 'Locks, verdicts and last words', 'Learn whether one of them was innocent'],
+  [33, 'Nobody', 'Queues, corners and being overlooked', 'Become the one the story is about']
+].map(function (r) { return { no: r[0], name: r[1], trade: r[2], aim: r[3] }; });
 
 // what each build type does in play
 var BUILD_TYPE_LINES = {
@@ -221,7 +234,7 @@ var VARIATIONS = [
   { name: 'Plain Face', what: 'Nobody remembers it, your friends included', helps: 'an advantage die when you Hide in a crowd', costs: '\u22122 when you Persuade someone who has met you before' }
 ];
 // the three ranks of a curse at the start: what it gives is counted by the engine
-var CURSE_RANKS = [null, { takes: 1, broken: 'from level 1' }, { takes: 2, broken: 'from level 9' }, { takes: 3, broken: 'only after level 20' }];
+var CURSE_RANKS = [null, { takes: 1, ceiling: 1, broken: 'from level 1' }, { takes: 2, ceiling: 2, broken: 'from level 9' }, { takes: 3, ceiling: 3, broken: 'only after level 20' }];
 
 var API = { SIZE_CHANGE: SIZE_CHANGE, MUTATIONS: MUTATIONS, VARIATIONS: VARIATIONS, CURSE_RANKS: CURSE_RANKS, BACKGROUND_RULE: BACKGROUND_RULE, BACKGROUND_HEAD: BACKGROUND_HEAD, BACKGROUNDS: BACKGROUNDS, BUILD_TYPE_LINES: BUILD_TYPE_LINES,
   SCORE_LINES: SCORE_LINES, VOICES: VOICES, VOICE_STATUS: VOICE_STATUS, PEOPLE_FAMILIES: PEOPLE_FAMILIES, EXTRA_PEOPLES: EXTRA_PEOPLES, EXTRA_ERAS: EXTRA_ERAS };

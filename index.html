@@ -110,7 +110,7 @@ function draw(){
   if(c.weapon){const wh=lab(p1,"Weapon");if(wh){const row=wh.parentElement.nextElementSibling;if(row)put(row.children[0],c.weapon+" weapon","15px");const pd=row&&row.children[3]&&row.children[3].firstElementChild;if(pd){pd.style.background="#1B1815";pd.setAttribute('data-dot','1');}}}
   let absNote="";
   if(c.armour&&c.armour.absorb){const ab=lab(p1,"Absorb","14px");const row=ab&&ab.parentElement.nextElementSibling;
-   if(row){const z=c.armour.absorb,ce=CEIL[c.level];[["Head","head"],["Body","body"],["Arm","arm"],["Leg","leg"]].forEach(([t,k])=>{const s=spans(row).find(e=>e.textContent.trim()===t);if(s)put(s.nextElementSibling,Math.min(z[k],ce),"17px");});
+   if(row){const z=c.armour.absorb,ce=c.armour.ceiling||CEIL[c.level];[["Head","head"],["Body","body"],["Arm","arm"],["Leg","leg"]].forEach(([t,k])=>{const s=spans(row).find(e=>e.textContent.trim()===t);if(s)put(s.nextElementSibling,Math.min(z[k],ce),"17px");});
     absNote="Absorb boxes: "+(c.armour.armour||"None")+" armour"+(c.armour.shield?" + "+c.armour.shield+" shield":"")+", held to your ceiling of "+ce+". Not counted: a weapon Proficiency (an open question) and the main Aspect (only through a balanced perk). Strength never adds.";}}
   document.getElementById('absnote').textContent=absNote;document.getElementById('whonote').textContent=c.who||"";
  }else{document.getElementById('absnote').textContent="";document.getElementById('whonote').textContent="";}

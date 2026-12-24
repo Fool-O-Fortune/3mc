@@ -33,6 +33,7 @@ const SIMPLIFIES = [
   'Your blow does the die of your weapon with its Proficiency, plus the number you attack with, the way the damage of a beast is its dice + its Attack number. No weapon, or a weapon with no die in the weapon table: unarmed. The other gifts of a weapon are not played.',
   'A fight stops before fatigue would begin. If both still stand, the one that lost the larger share of its Hit Points gives ground; on equal shares it is you.',
   'Fleeing always works and costs a tick. The beast takes no parting blow.',
+  'A curse: its Ability Points are on your character, and its rank raises your ceiling by 1, 2 or 3. What it takes is named with a World Master, so it is not played here.',
   'No rest and no healing: Hit Points lost stay lost. At 0 Hit Points the game ends; the count of the dying is not played. A beast beaten in a zone is not remembered if the road comes back.',
   'The quick character: the score points of its level, from the budget table, shared between its three best scores. Aspects are not checked. It carries the strongest weapon those scores can hold by the weapon table, and no armour.',
   'The signs are told with the beast that leaves them. One rumour is told in a game, and shown false after the first try in its zone or by a look around that wins. The safe square is told when you are hurt, when the clock warns or when a look around finds it. None of them changes a roll.',
@@ -71,6 +72,7 @@ function make(dep) {
   const WARN_AT = 2;                                            // the zone card: a warning at two ticks
   const SCORE_CAP = (C.ability_cap && C.ability_cap.max_bonus) || 10;
   const ceiling = lv => X.ceiling(lv);
+  const ceilingOf = ch => ceiling(ch.level) + (ch.curse || 0);  // a curse raises the ceiling for good, by its rank
   const RNGS = new WeakMap();
   let FEED = null;                                              // the dice of a saved step, while a game is played again
 
@@ -216,6 +218,7 @@ function make(dep) {
         out.agi = Math.min(0, Math.max(-10, Math.round(Number(g.agility)) || 0));
         out.evade = Math.min(10, Math.max(0, Math.round(Number(g.evade)) || 0));
       }
+      const cr = c.curse === true ? 1 : Math.min(3, Math.max(0, Math.trunc(Number(c.curse)) || 0)); if (cr) out.curse = cr;
       if (Array.isArray(c.best)) out.best = pickBest(c.best);
     } else {
       const best = pickBest(c.best);
@@ -248,11 +251,11 @@ function make(dep) {
     let name = WAY_SCORES[way][0];
     for (const s of WAY_SCORES[way]) if ((ch.scores[s] || 0) > (ch.scores[name] || 0)) name = s;
     const value = ch.scores[name] || 0;
-    return { name: name, value: value, bonus: Math.min(value, ceiling(ch.level)) };
+    return { name: name, value: value, bonus: Math.min(value, ceilingOf(ch)) };
   }
   // the numbers an own move can be made with: the nine scores, then the Aspects if the character has them
   function ownList(ch) {
-    const cap = ceiling(ch.level), one = (name, value, kind) => ({ name: name, kind: kind, value: value, bonus: Math.min(value, cap), way: famOf(name) });
+    const cap = ceilingOf(ch), one = (name, value, kind) => ({ name: name, kind: kind, value: value, bonus: Math.min(value, cap), way: famOf(name) });
     return SCORES.map(s => one(s, ch.scores[s] || 0, 'score')).concat(ch.aspects ? ASPECTS.map(a => one(a, ch.aspects[a] || 0, 'aspect')) : []);
   }
   const usesOf = (st, name) => (st.usedBy && st.usedBy[name]) || 0;                               // how often a score was used in this encounter
@@ -262,7 +265,7 @@ function make(dep) {
   function answerOf(ch) {
     const ev = (ch.scores.Agility || 0) + (ch.agi || 0) + (ch.evade || 0), ab = ch.absorb || 0;
     const a = ab > ev ? { name: 'Absorb', number: ab } : { name: 'Evade', number: ev };
-    a.bonus = Math.min(a.number, ceiling(ch.level)); return a;
+    a.bonus = Math.min(a.number, ceilingOf(ch)); return a;
   }
   function beastAnswer(b) {
     const ab = num(b.Absorb), ev = num(b.Evade);
@@ -270,7 +273,7 @@ function make(dep) {
   }
   function sheetLine(ch) {
     const f = scoreFor(ch, 'force'), w = scoreFor(ch, 'wits'), s = scoreFor(ch, 'words'), a = answerOf(ch);
-    return 'You play ' + ch.name + ', level ' + ch.level + ': ' + hpMaxOf(ch) + ' Hit Points, ceiling ' + plus(ceiling(ch.level)) +
+    return 'You play ' + ch.name + ', level ' + ch.level + ': ' + hpMaxOf(ch) + ' Hit Points, ceiling ' + plus(ceilingOf(ch)) +
       '. By force: ' + f.name + ' ' + plus(f.bonus) + '. By wits: ' + w.name + ' ' + plus(w.bonus) + '. By words: ' + s.name + ' ' + plus(s.bonus) +
       '. Weapon: ' + (ch.weapon ? ch.weapon : 'none, unarmed') + ' (' + weaponDice(ch.weapon) + '). You answer a blow with ' + a.name + ' ' + plus(a.bonus) + '.';
   }
@@ -290,11 +293,11 @@ function make(dep) {
     return X.rollOff(Object.assign({}, a, { deck: hand() }), Object.assign({}, d, { deck: hand() }), 'cards');
   }
   // the numbers of each roll, built in one place: for the roll itself and for the Guide
-  function groundSpec(st, value, n, full, adv) { const z = zone(st); return [{ level: st.char.level, number: value, attackNo: n, dis: !!full, adv: !!adv }, { level: z.level, number: ceiling(z.level), answer: 'Absorb' }]; }
+  function groundSpec(st, value, n, full, adv) { const z = zone(st); return [{ level: st.char.level, raised: st.char.curse || 0, number: value, attackNo: n, dis: !!full, adv: !!adv }, { level: z.level, number: ceiling(z.level), answer: 'Absorb' }]; }
   const waySpec = (st, way, n, full, adv) => groundSpec(st, scoreFor(st.char, way).value, n, full, adv);
   const blowSpec = (st, n, full, adv) => strikeSpec(st, scoreFor(st.char, 'force').value, n, full, adv);
-  function strikeSpec(st, value, n, full, adv) { const b = beastOf(zone(st)), ans = beastAnswer(b); return [{ level: st.char.level, number: value, attackNo: n, dis: !!full, adv: !!adv }, { level: b.level, number: ans.number, answer: 'Absorb' }]; }
-  function foeSpec(st, guard, full, adv) { const b = beastOf(zone(st)), mine = answerOf(st.char); return [{ level: b.level, number: num(b.Attack) || 0, dis: !!guard }, { level: st.char.level, number: mine.number, answer: 'Absorb', dis: !!full, adv: !!adv }]; }
+  function strikeSpec(st, value, n, full, adv) { const b = beastOf(zone(st)), ans = beastAnswer(b); return [{ level: st.char.level, raised: st.char.curse || 0, number: value, attackNo: n, dis: !!full, adv: !!adv }, { level: b.level, number: ans.number, answer: 'Absorb' }]; }
+  function foeSpec(st, guard, full, adv) { const b = beastOf(zone(st)), mine = answerOf(st.char); return [{ level: b.level, number: num(b.Attack) || 0, dis: !!guard }, { level: st.char.level, raised: st.char.curse || 0, number: mine.number, answer: 'Absorb', dis: !!full, adv: !!adv }]; }
   function rollExpr(st, rng, expr) {              // "2d6+3", "d8", "d6 + d8", "d4 - 1"
     const dice = []; let total = 0, m;
     const s = String(expr).replace(/\s+/g, '').replace(/\u2212/g, '-'), re = /([+-]?)(?:(\d*)d(\d+)|(\d+))/g;
@@ -419,7 +422,7 @@ function make(dep) {
   function look(st) {
     if (st.phase !== 'choose' || st.looked) return null;
     const z = zone(st), v = st.char.scores.Awareness || 0, full = clockFull(st), o = st.guide ? odds(groundSpec(st, v, 1, full, false)) : null;
-    return { id: 'look', act: 'Look around first.', bonus: Math.min(v, ceiling(st.char.level)), label: 'Awareness ' + plus(Math.min(v, ceiling(st.char.level))) + diceWords(full, false) + '. Win: your next roll here keeps the higher of two dice. Lose: one tick.',
+    return { id: 'look', act: 'Look around first.', bonus: Math.min(v, ceilingOf(st.char)), label: 'Awareness ' + plus(Math.min(v, ceilingOf(st.char))) + diceWords(full, false) + '. Win: your next roll here keeps the higher of two dice. Lose: one tick.',
       detail: 'Against d20 ' + plus(ceiling(z.level)) + '. Once an encounter, not a try.', guide: o ? 'Guide: ' + pct(o.win, o.of) + ' to win.' : null };
   }
   const diceWords = (dis, adv) => dis && adv ? ', one die (the better and the worse cancel)' : dis ? ', two dice, the lower kept' : adv ? ', two dice, the higher kept' : '';

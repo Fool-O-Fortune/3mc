@@ -25,7 +25,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
   const own = (c, cls) => { let n = 0; for (const x of c.classAbilities) if (x.cls === cls) n++; return n; };
   const apAt = (lv, curse) => E.apBudget({ level: lv, curse });
   const CURSE_AP = E.CURSE_AP, CURSE_RANKS = DATA.CURSE_RANKS || [];
-  const curseWords = r => 'Rank ' + r + ' gives ' + CURSE_AP[r] + ' Ability Points and takes the worth of ' + CURSE_RANKS[r].takes + ' elsewhere. It can be broken ' + CURSE_RANKS[r].broken + ': then what it took comes back, and what it gave stays.';
+  const curseWords = r => 'Rank ' + r + ' gives ' + CURSE_AP[r] + ' Ability Points and takes the worth of ' + CURSE_RANKS[r].takes + ' elsewhere. It raises your ceiling by ' + CURSE_RANKS[r].ceiling + ' for good. It can be broken ' + CURSE_RANKS[r].broken + ': then what it took comes back, and what it gave stays.';
   const yes = (c, note) => ({ ok: true, c, note: note || '' }), no = why => ({ ok: false, why });
   const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
@@ -232,7 +232,12 @@ function makeLogic(E, R, DATA, CAMP, F) {
   const giftPool = c => { const r = refRow(c.era, c.race); return giftChoice(c.gift) || (r && giftChoice(r.gift)) || null; };
   function setGiftPick(c0, v) { const g = giftPool(c0); if (v !== '' && !(g && g.options.includes(v))) return no('That is not one of the choices of this gift.'); const c = clone(c0); c.giftPick = v; return yes(c); }
   function setBackground(c0, name) { if (name !== '' && !background(name)) return no('That background is not in the table.'); const c = clone(c0); c.background = name; return yes(c); }
-  function rollBackground(c0, d) { const b = (DATA.BACKGROUNDS || []).find(x => x.d20 === d); if (!b) return no('The die shows ' + d + ': the table has no such line.'); const c = clone(c0); c.background = b.name; return yes(c, 'The d20 shows ' + d + ': ' + b.name + '. Roll again or pick another if you like.'); }
+  // a d100, a third of it, rounded up; on a 100 the player chooses
+  function rollBackground(c0, d) {
+    if (d === 100) return yes(clone(c0), 'The d100 shows 100: you choose.');
+    const b = (DATA.BACKGROUNDS || []).find(x => x.no === Math.ceil(d / 3)); if (!b) return no('The dice show ' + d + ': the table has no such line.');
+    const c = clone(c0); c.background = b.name; return yes(c, 'The d100 shows ' + d + ', a third of it, rounded up, is ' + b.no + ': ' + b.name + '. Roll again or pick another if you like.');
+  }
 
   // ---------------------------------------------------------------- chance: Math.random through one function, so a test can hand in its own
   let chance = null;
@@ -763,8 +768,8 @@ function pageWho() {
     }
   }
   h += head('Background', 'What you did before the story began.') + '<p class="cr-small">' + esc(DATA.BACKGROUND_RULE || '') + '</p>';
-  h += '<div class="cr-pair">' + sel((DATA.BACKGROUNDS || []).map(b => ({ v: b.name, t: b.d20 + ' \u00B7 ' + b.name })), c.background, v => apply(L.setBackground(c, v)), 'Choose a background', 'cr-bg') +
-    btn('Roll a d20', OK, () => apply(L.rollBackground(c, 1 + Math.floor(Math.random() * 20))), '', ' id="cr-bg-roll"') + '</div>';
+  h += '<div class="cr-pair">' + sel((DATA.BACKGROUNDS || []).map(b => ({ v: b.name, t: b.no + ' \u00B7 ' + b.name })), c.background, v => apply(L.setBackground(c, v)), 'Choose a background', 'cr-bg') +
+    btn('Roll a d100', OK, () => apply(L.rollBackground(c, 1 + Math.floor(Math.random() * 100))), '', ' id="cr-bg-roll"') + '</div>';
   const b = L.background(c.background);
   if (b) h += '<p class="cr-card" id="cr-bg-card"><b>Trade:</b> ' + esc(b.trade) + '<br><b>An aim to start from:</b> ' + esc(b.aim) + '</p>';
   h += head('Name', 'Yours to make up. Both may wait.') + '<div class="cr-field"><span><label for="cr-name">Character</label></span><div class="cr-pair">' +
