@@ -63,7 +63,7 @@ function whoAmI() { const h = hold(READY); U.who.textContent = ''; U.who.append(
 function rowText(r) {
   const d = r.row, l = land(d.seed, d.langs), min = Math.floor((Date.now() - d.since) / 60000), all = d.who.concat(d.take ? [d.take] : []);
   X.put(r.a, r.off ? T.closed : l.name + ', ' + l.era); X.put(r.b, r.off ? '' : 'Level ' + mean(all) + ' \u00b7 ' + d.who.length + ' of ' + d.seats + ' seats taken \u00b7 ' + (d.play ? 'in play' : 'waiting' + (min < 1 ? '' : ' for ' + (min < 120 ? min + ' min' : Math.floor(min / 60) + ' hours'))));
-  X.put(r.c, r.off ? '' : d.play ? 'You would go on as the ' + whoText(d.take) + '.' : 'At the table: ' + d.who.map(w => CLASSES[w[0]] + ' ' + w[1]).join(', ') + '.');
+  X.put(r.c, r.msg && !(r.off && r.msg === T.why.gone) ? r.msg : r.off ? '' : d.play ? 'You would go on as the ' + whoText(d.take) + '.' : 'At the table: ' + d.who.map(w => CLASSES[w[0]] + ' ' + w[1]).join(', ') + '.');
 }
 function add(d) { const e = X.btn('', 'way', () => tap(d.id)), r = { id: d.id, e: e, row: d, off: false, a: el('span', 'act'), b: el('span', 'lab'), c: el('span', 'lab who') }; e.append(r.a, r.b, r.c); e.dataset.id = d.id; R.set(d.id, r); rowText(r); U.list.insertBefore(e, U.news); return r; }
 const busy = r => pressed || r.e.matches(':focus-visible'), below = e => e.offsetTop + 24 > U.list.scrollTop + U.list.clientHeight;
@@ -85,9 +85,10 @@ function tap(id) {
   sit(r);
 }
 async function sit(r) {
-  const w = W, d = r.row; sitting = d.id; say(T.sitting); r.e.setAttribute('aria-busy', 'true'); const h = hold(d.take ? d.take[1] : mean(d.who)); let got = null, why = '';
+  const w = W, d = r.row; sitting = d.id; say(T.sitting); r.msg = T.sitting; rowText(r); r.e.setAttribute('aria-busy', 'true'); const h = hold(d.take ? d.take[1] : mean(d.who)); let got = null, why = '';
   try { got = await w.sit(d.id, { mark: await LIVE.lobby.mark(own(), d), c: h.c, l: h.l }); } catch (e) { why = e.why || 'silent'; }
-  sitting = ''; r.e.removeAttribute('aria-busy'); if (w !== W) return; if (!got) { say(T.why[why] || T.why.silent); return; }
+  sitting = ''; r.e.removeAttribute('aria-busy'); if (w !== W) return;
+  if (!got) { const m = r.msg = T.why[why] || T.why.silent; say(m); rowText(r); rows(w.rows()); setTimeout(() => { if (r.msg === m) { r.msg = ''; rowText(r); } }, 6000); return; }      // the table can have left the list while we knocked
   if (X.shared()[got.name] && X.shared()[got.name].h) X.apart(got.name, {});      // a table that another tab of this browser holds: here sits somebody else
   say(''); closeList(true); X.save(got.name, { s: got.secret, m: 'live', q: got.ticket, me: { c: h.c, l: h.l, x: h.x }, n: null, t: null, g: null }); sitDown(got.name);
 }
