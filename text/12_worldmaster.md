@@ -213,6 +213,17 @@ A Variant may be born with an unusual build in place of an unusual size:
 
 #### Age of Arcanus
 
+**The tree of the peoples.** Every people grows from one of six trunks.
+
+| Trunk | What it is | Its peoples |
+| --- | --- | --- |
+| Ækur | Matter that woke up | Humans, Mutants, Variants, Far Travelers, Hybrids, the Engineered, the machines |
+| Ælfs | Of the Æther, and lawful. They were perfect enough to roam it beyond time, and they fight the hunger that comes with it | High Elves, Wood Elves, Star Elves, Dwarves |
+| Fæ | Of the Æther, and chaotic: fateful and eerie | Gnomes, Tall gnomes, Leprechauns, Fairies, all Beastfolk |
+| Dark Ælfs | Ælfs who gave in to the hunger. Evil by nature | Goblins, Kobolds, Orcs, Hobgoblins, Trolls, Bugbears |
+| Demi-Fæ | The hunger, with the rest worn away. Evil by nature | Spectres, Skeletons, Ghouls, Revenants, the Stitched |
+| Æsars | The greater spirits, and what they make of the world | Greater Avatars, Spirits, Legendary Souls, Elementals |
+
 **Homelanders:** Humans, Mutants and Variants, as above.
 
 **Fantasians**
@@ -243,7 +254,22 @@ A Variant may be born with an unusual build in place of an unusual size:
 
 Every goblinkin rages from birth. That is one tier of rage (1.3), and it stacks with the tiers a class gives: an orc Barbarian rages one tier above a human Barbarian or an orc Rogue.
 
-**Fae** (Gnomes, Tall gnomes, Leprechauns, Fairies). Enigmatic and unpredictable.
+A great orc is called a demon, and a great demon a devil.
+
+**Ælf or Dark Ælf?** They are one stock, and this is how to tell them apart:
+
+| What you see | Ælf | Dark Ælf |
+| --- | --- | --- |
+| Skin | Light green to pale purple | Dark green, red, deep purple |
+| Hands | Three fingers | Three fingers |
+| Nature | Lawful, reasonable, alluring | Self-serving, insatiable, hollow |
+| Face | Gives nothing away | Hides nothing |
+| Eyes | On something far behind you | On what you are carrying |
+| Body | At rest | Grown toward what it craves: a goblin’s fingers want to have, a troll’s jaw wants to eat, an orc’s shoulders want to break something |
+
+**Warning: evil by nature.** This goes for every goblinkin and for the undead. Born hungry, never got better. You may play one against its nature. Tell your World Master before your party finds out.
+
+**Fae** (Gnomes, Tall gnomes, Leprechauns, Fairies, and all Beastfolk). Enigmatic and unpredictable.
 
 **Fairies.** Manifestations of the Aetherial Realm brought to self-awareness. They may take any humanoid-ish form their creator intended, within the rules of balancing according to the intended start level.
 
