@@ -535,12 +535,12 @@ function makeLogic(E, R, DATA, CAMP, F) {
       return out; }
     if (c.level < ml) { out.state = 'blocked'; out.missing = shortfall(name, c.level, paid(c));
       out.text = 'Blocked at level ' + c.level + ': ' + LABEL_WORDS + ' can be held from level ' + ml + (mlc != null && mlc < ml ? ', or from level ' + mlc + ' with a curse of rank ' + rank + (CURSES ? ' named with your World Master' : '') : '') + '. ' +
-        (out.missing.length ? 'It asks ' + out.missing.join('; ') + '.' : '') + apex + ' What to do: raise the level at the top of this step, or tap a class that is not greyed.'; return out; }
+        (out.missing.length ? 'It asks ' + out.missing.join('; ') + '.' : '') + apex + ' What to do: raise the level on page 2, or tap a class that is not greyed.'; return out; }
     const d = doorOf(c, name); out.missing = d.missing;
     if (c.classes[st] && c.classes[st] !== name) out.other = c.classes[st];
     if (d.ok && !out.other) { out.state = 'open'; out.text = 'Open to you now. Take three of its abilities and ' + LABEL_WORDS + ' is yours.'; }
     else if (d.ok) { out.state = 'other'; out.text = 'Open by the numbers, but you follow the ' + out.other + ' as your ' + st + ' class, and a character holds one ' + st + ' class. Switch if you want this one: the ' + out.other + ' hands its abilities back.'; }
-    else { out.state = 'notyet'; out.text = 'Your level allows it, but not yet: ' + d.missing.join(' \u00B7 ') + '.' + (st === 'base' ? ' Place your points on the next step, or press Choose for me.' : ' Press Choose for me, or build toward it step by step.'); }
+    else { out.state = 'notyet'; out.text = 'Your level allows it, but not yet: ' + d.missing.join(' \u00B7 ') + '.' + (st === 'base' ? ' Move your points on page 2, or press Choose for me.' : ' Press Choose for me, or build toward it step by step.'); }
     return out;
   }
   function ability(c0, cls, abName) {
@@ -685,7 +685,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
         const p = { chain: [], need: {}, main: lead && ASPECTS.includes(CLASS[lead].aspect) ? CLASS[lead].aspect : main, sc: {}, asp: {}, toward: lead };
         for (const s of SCORES) p.sc[s] = 0; for (const a of ASPECTS) p.asp[a] = 0;
         b = construct(p, lv, paid(c0), c0, 'preset', lead ? wishOf([], p.main, [lead]) : null); }
-      if (!b) return no('Nothing could be filled at level ' + lv + '. Place your points by hand on the next steps.');
+      if (!b) return no('Nothing could be filled at level ' + lv + '. Place your points by hand on page 2.');
       const why = shut && ml != null && lv >= ml ? 'The ' + name + ' waits on its door: it is met in play, and the World Master judges it. Tap "Door not met yet" when that is done, then Choose for me again.'
         : ml == null ? 'The ' + name + ' is out of reach of the creator.' : 'The ' + name + ' can be held from level ' + ml + ', and your level is ' + lv + '.';
       note = why + ' Filled for level ' + lv + ' instead: ' + (reached ? 'a ' + reached + ', its points turned toward the ' + name + '. ' : 'no class yet, your points set on its road. ') + summary(b);
@@ -739,9 +739,9 @@ function makeLogic(E, R, DATA, CAMP, F) {
     if (k && k.mutations && !c.mutation) return 'Now choose its mutation.';
     if (k && k.type === 'parents' && (c.parents || []).filter(Boolean).length < 2) return 'Now choose its two parents.';
     if (k && k.type !== 'parents' && !c.kind) return k.type === 'size' ? 'Now choose its size.' : k.type === 'variation' ? 'Now choose its variation.' : 'Now choose its kind.';
-    if (step === 0) return !c.era ? 'Start here: choose an era.' : !c.people ? (lineOpen ? 'Now choose its kind in the second list.' : 'Now choose a people.') : !c.background ? 'Now choose a background, or roll a d100.' : 'This step is done. Press Next for your level and your class.';
-    if (step === 1) return !c.aim && !c.classes.base ? 'Set your level, then tap a class to hear it. Not sure? Tap one and press Choose for me.' : 'Press Next to place your points, or tap another class to compare.';
-    if (step === 2) return !c.main ? 'Mark one main Aspect first.' : l.aspects > 0 ? pl(l.aspects, 'Aspect point') + ' left to place.' : l.scores > 0 ? pl(l.scores, 'score point') + ' left to place.' : 'Your points are placed. Press Next for your abilities.';
+    if (step === 0) return !c.era ? 'Start here: choose an era.' : !c.people ? (lineOpen ? 'Now choose its kind in the second list.' : 'Now choose a people.') : !c.background ? 'Now choose a background, or roll a d100.' : 'This step is done. Press Next for your level and your points.';
+    if (step === 1) return !c.main ? 'Set your level, then mark one main Aspect.' : l.aspects > 0 ? pl(l.aspects, 'Aspect point') + ' left to place.' : l.scores > 0 ? pl(l.scores, 'score point') + ' left to place.' : 'Your points are placed. Press Next to see which classes stand on them.';
+    if (step === 2) return c.classes.base ? 'Take its abilities here, or press Next for the others.' : 'Tap a class to hear it and to take its abilities. A class can wait: press Next for your other abilities.';
     if (step === 3) return l.ap > 0 ? pl(l.ap, 'Ability Point') + ' left: a build type, a perk, a spell or a miracle, or a class ability. Points may also be kept for later.' : 'Every Ability Point is spent. Press Next for your weapon.';
     if (step === 4) return !c.weapon ? 'Pick one weapon: it comes free, with its Proficiency.' : 'Press Next for the last check.';
     return audit(c).length ? 'Fix what the check lists (Back takes you there), then keep your character.' : 'Every rule holds. Keep your character: save it, download it, or play.';
@@ -781,9 +781,9 @@ const store = {
 };
 const STEPS = [
   { t: 'Who you are', what: 'Where your character comes from: an era, a people, a background. No numbers here.' },
-  { t: 'Level and class', what: 'The level says how much you can spend. A class is a road you may follow.' },
-  { t: 'Aspects and scores', what: 'Body, Mind and Spirit, and the nine scores that stand on them: the numbers you add to a d20.' },
-  { t: 'Abilities', what: 'Spend your Ability Points: one point, one tick. In the order of the rulebook: build types and perks first, then magic, classes last.' },
+  { t: 'Level, Aspects and scores', what: 'How far along you are. Then Body, Mind and Spirit, and the nine scores that stand on them: the numbers you add to a d20.' },
+  { t: 'Class', what: 'A class is a road you may follow, and it stands on your Aspects and scores. The ones open to you come first. It can wait.' },
+  { t: 'Abilities', what: 'Spend the Ability Points you have left: one point, one tick. Build types and perks first, then magic.' },
   { t: 'Weapon and armour', what: 'One weapon comes free with its Proficiency. Training in armour costs Ability Points; the armour itself does not.' },
   { t: 'Check and keep', what: 'The numbers you roll, a check of every rule, and where your character is kept.' }
 ];
@@ -914,11 +914,11 @@ function chip(key, k) {
   return '<button type="button" class="cr-b cr-chip st-' + st.state + (isOpen ? ' cr-look' : '') + '" data-class="' + esc(k.name) + '" data-state="' + st.state + '" aria-expanded="' + isOpen + '" data-h="' +
     on(() => { open[key] = isOpen ? null : k.name; if (!isOpen) c.aim = k.name; note = ''; draw(); }) + '">' + esc(k.name) + ' <small>' + (st.state === 'in' ? 'yours \u00B7 ' : '') + tag + '</small></button>' + (isOpen ? panel(key, k, st) : '');
 }
-function browser(key) {
+function browser(key, but) {
   let h = '<div class="cr-browser" data-browser="' + key + '">';
   for (const st of L.STEPS) {
-    const list = R.classes.filter(k => k.step === st), gid = key + st;
-    const isOpen = groups[gid] != null ? groups[gid] : (st === 'base' || list.some(k => k.name === open[key] || c.classes[st] === k.name));
+    const list = R.classes.filter(k => k.step === st && !(but && but.has(k.name))), gid = key + st; if (!list.length) continue;
+    const isOpen = groups[gid] != null ? groups[gid] : ((st === 'base' && !(but && but.size)) || list.some(k => k.name === open[key] || c.classes[st] === k.name));
     h += '<details class="cr-group" data-g="' + gid + '"' + (isOpen ? ' open' : '') + '><summary>' + cap(st) + ' classes <small>' + list.length + '</small></summary><p class="cr-what">' + esc(STEP_WHAT[st]) + '</p>';
     const asp = []; for (const k of list) if (asp.indexOf(k.aspect) < 0) asp.push(k.aspect);
     for (const a of asp) h += '<div class="cr-sub">' + esc(a) + '</div><div class="cr-chips">' + list.filter(k => k.aspect === a).map(k => chip(key, k)).join('') + '</div>';
@@ -927,7 +927,7 @@ function browser(key) {
   return h + '</div>';
 }
 
-// ---------------------------------------------------------------- step 2: level and class
+// ---------------------------------------------------------------- parts of step 2: the level, a curse
 // six lines, the top one first: whole or broken
 const hexagram = x => '<span class="cr-hex" role="img" aria-label="The six lines of ' + esc(x.hex) + '">' + L.CURSES.lines(x.d).slice().reverse().map(v => '<i' + (v ? '' : ' class="cr-open"') + '></i>').join('') + '</span>';
 function whichCurse() {
@@ -941,26 +941,42 @@ function whichCurse() {
   else h += '<p class="cr-small">' + esc(L.MIRACLE_RULE) + '</p>';
   return h;
 }
-function pageLevel() {
+function levelPart() {
   const b = E.budgets(c.level);
   let h = head('Level', 'How far along your character is. A new character is level 1; your World Master says if you start higher.');
   h += '<div class="cr-row" data-row="level"><div class="cr-name">Level</div>' + btn('\u2212', c.level > L.LEVELS[0] ? OK : { ok: false, why: 'Level ' + L.LEVELS[0] + ' is the lowest.' }, () => apply(L.setLevel(c, c.level - 1)), 'cr-sq', ' id="cr-lv-down" aria-label="One level down"') +
     '<span class="cr-val" id="cr-level">' + c.level + '</span>' + btn('+', c.level < L.TOP ? OK : { ok: false, why: 'Level ' + L.TOP + ' is the highest.' }, () => apply(L.setLevel(c, c.level + 1)), 'cr-sq', ' id="cr-lv-up" aria-label="One level up"') +
     '<div class="cr-line1">Level ' + c.level + ' gives ' + pl(b.aspects, 'Aspect point') + ', ' + pl(b.scores, 'score point') + ' and ' + pl(b.ap, 'Ability Point') + '.</div></div>';
+  return h;
+}
+function cursePart() {
+  let h = '';
   h += head('A curse, if you want one', L.CURSES ? 'A curse gives Ability Points at the start, or a boon in their place, and takes something else away. It has one of three ranks. There are sixty-four written curses, and each has a boon, a bane and an end.' : 'A curse gives Ability Points at the start and takes something else away. It has one of three ranks. Your World Master names yours.');
   h += sel(L.CURSE_AP.map((n, r) => ({ v: String(r), t: !r ? 'No curse' : c.curseId && r === c.curse ? 'Rank ' + r + ': its boon, no points' : 'Rank ' + r + ': +' + n + ' Ability Points' })).slice(1), c.curse ? String(c.curse) : '', v => apply(L.setCurse(c, v)), 'No curse', 'cr-curse');
   if (c.curse) h += '<p class="cr-card" id="cr-curse-card">' + esc(L.curseWords(c.curse, !!c.curseId)) + '</p>' + whichCurse();
   if (L.CURSES) h += '<div class="cr-chips"><a class="cr-b cr-a" id="cr-curse-page" href="curses.html" target="_blank" rel="noopener">Read all sixty-four</a></div>';
-  h += head('Class', 'A class is a list of abilities you may take. Hold three of them and you earn its label: the name of that class on your sheet. Tap a class to hear it and to see its abilities. A greyed class asks a higher level, and says which.');
-  let first = null, openNow = 0; for (const k of R.classes) { const m = L.minLevel(k.name, L.paid(c)); if (m != null) { if (first == null || m < first) first = m; if (m <= c.level) openNow++; } }
-  if (!openNow && first != null) h += '<p class="cr-card" id="cr-noclass">At level ' + c.level + ' no class can be held yet: the first ones come at level ' + first + '. Two ways on: raise the level above, or tap a class and press Choose for me, which sets your level ' + c.level + ' points on its road. Your Ability ' + (b.ap === 1 ? 'Point' : 'Points') + ' can buy a build type on the Abilities step.</p>';
-  return h + browser('a');
+  return h;
 }
 
-// ---------------------------------------------------------------- step 3: aspects and scores (two steps of the old creator, now one)
+// ---------------------------------------------------------------- step 3: the class, on the Aspects and scores that stand now
+function pageClass() {
+  const b = E.budgets(c.level), state = new Map(R.classes.map(k => [k.name, L.classState(c, k.name).state])), now = R.classes.filter(k => ['in', 'open', 'other'].includes(state.get(k.name))), near = R.classes.filter(k => state.get(k.name) === 'notyet' && k.step === 'base');
+  let h = '<p class="cr-small">A class is a list of abilities you may take. Hold three of them and you earn its label: the name of that class on your sheet. Tap a class to hear it and to see its abilities.</p>', first = null, openNow = 0;
+  for (const k of R.classes) { const m = L.minLevel(k.name, L.paid(c)); if (m != null) { if (first == null || m < first) first = m; if (m <= c.level) openNow++; } }
+  if (!openNow && first != null) h += '<p class="cr-card" id="cr-noclass">At level ' + c.level + ' no class can be held yet: the first ones come at level ' + first + '. Read them now, or press Next: your Ability ' + (b.ap === 1 ? 'Point buys' : 'Points buy') + ' a build type, a perk or a spell on the page after this one.</p>';
+  const group = (id, title, what, list) => { if (!list.length) return ''; const gid = 'now' + id, isOpen = groups[gid] != null ? groups[gid] : true;
+    return '<details class="cr-group" data-g="' + gid + '"' + (isOpen ? ' open' : '') + '><summary>' + title + ' <small>' + list.length + '</small></summary><p class="cr-what">' + what + '</p><div class="cr-chips">' + list.map(k => chip('a', k)).join('') + '</div></details>'; };
+  h += group('open', 'Open to you now', 'Your level, your Aspects and your scores hold them.', now) + group('near', 'With other points', 'Your level allows them, but your points stand elsewhere. Each says what it misses.', near);
+  return h + browser('a', new Set(now.concat(near).map(k => k.name)));
+}
+
+// ---------------------------------------------------------------- step 2: the level, the Aspects, the scores
 function pagePoints() {
-  let h = c.aim ? '<p class="cr-card" id="cr-aim">' + esc(L.aimLine(c)) + '</p><div class="cr-chips">' + btn('Choose for me: the ' + esc(c.aim), OK, () => apply(L.chooseForMe(c, c.aim)), 'cr-go', ' id="cr-cfm-points"') + '</div>'
-    : '<p class="cr-wait" id="cr-aim-none">Not sure where to put them? Tap a class on step 2 and press Choose for me: it places these points for you.</p>';
+  let h = levelPart();
+  const byStep = L.STEPS.map(st => R.classes.filter(k => k.step === st && L.chainsFor(k.name).length)).reduce((x, y) => x.concat(y), []);
+  h += '<details class="cr-group" data-g="short"' + ((groups.short != null ? groups.short : !!c.aim) ? ' open' : '') + '><summary>Not sure where to put your points?</summary><p class="cr-what">Name the class you dream of, and your points are placed on its road. You can still move every one of them.</p>' +
+    sel(byStep.map(k => ({ v: k.name, t: k.name, g: cap(k.step) + ' classes' })), c.aim || '', v => { c.aim = v || null; note = ''; draw(); }, 'Choose a class to aim at', 'cr-aim-pick') +
+    (c.aim ? '<p class="cr-card" id="cr-aim">' + esc(L.aimLine(c)) + '</p><div class="cr-chips">' + btn('Choose for me: the ' + esc(c.aim), OK, () => apply(L.chooseForMe(c, c.aim)), 'cr-go', ' id="cr-cfm-points"') + '</div>' : '') + '</details>';
   h += head('Main Aspect', 'Pick one of the three. Under it a score may reach twice the Aspect, and a roll with one of its scores adds the Aspect too.');
   h += '<div class="cr-chips">' + E.ASPECTS.map(a => btn(a + (c.main === a ? ' \u00B7 main' : ''), OK, () => apply(L.setMain(c, a)), c.main === a ? 'cr-on' : '', ' data-main="' + a + '" aria-pressed="' + (c.main === a) + '"')).join('') + '</div>';
   h += head('Aspect points', 'Body, Mind and Spirit are the three roots of a character. A score can never pass its Aspect.');
@@ -970,10 +986,10 @@ function pagePoints() {
   h += E.ASPECTS.map(a => '<div class="cr-sub">' + a + ' ' + c.aspects[a] + (c.main === a ? ' (main)' : '') + '</div>' + E.BY_ASPECT[a].map(s =>
     stepper(s, c.scores[s], L.can(L.score(c, s, -1)), L.can(L.score(c, s, 1)), () => apply(L.score(c, s, -1)), () => apply(L.score(c, s, 1)),
       ((DATA.SCORE_LINES && DATA.SCORE_LINES[s]) ? DATA.SCORE_LINES[s] + ' \u00B7 ' : '') + 'cap ' + E.scoreCap(c, s), s)).join('')).join('');
-  return h;
+  return h + cursePart();
 }
 
-// ---------------------------------------------------------------- step 4: abilities (build types, perks, then the classes)
+// ---------------------------------------------------------------- step 4: abilities (build types, perks, magic)
 function techniques() {
   const n = c.buildTypes[L.TECH_BT] || 0; if (!n) return '';
   let h = '<div class="cr-tech">';
@@ -998,8 +1014,10 @@ function pageAbilities() {
     h += '</details>';
   }
   h += pageMagic();
-  h += head('Classes', 'Each class opens to show the abilities you can take from it, and closes again. Three abilities of a class earn its label: the name of that class on your sheet.');
-  return h + browser('b');
+  const held = L.STEPS.map(st => c.classes[st]).filter(Boolean);
+  h += head(held.length > 1 ? 'Your classes' : 'Your class', held.length ? 'More abilities of the road you follow.' : 'You follow none yet. Page 3 shows which ones are open to you.');
+  h += held.map(n => { const k = R.classes.find(x => x.name === n); return '<div class="cr-sub">' + esc(n) + '</div>' + panel('b', k, L.classState(c, n)); }).join('');
+  return h + '<div class="cr-chips">' + btn('See the classes: page 3', OK, () => go(2), '', ' id="cr-to-class"') + '</div>';
 }
 
 // ---------------------------------------------------------------- magical and weapon abilities: one row, one fold
@@ -1164,7 +1182,7 @@ function pageKeep() {
 }
 
 // ---------------------------------------------------------------- the frame: what is left, the steps, the note, the way on
-const pages = [pageWho, pageLevel, pagePoints, pageAbilities, pageGear, pageKeep];
+const pages = [pageWho, pagePoints, pageClass, pageAbilities, pageGear, pageKeep];
 function go(i) { step = Math.max(0, Math.min(STEPS.length - 1, i)); note = ''; asking = null; draw(); }
 function topBar() {
   const l = E.left(c), b = E.budgets(c.level);
