@@ -42,7 +42,7 @@ A turn is three actions. A physical action costs 1, a spell costs 2, and a free 
 *Social Actions*
 
 - **Communicate** (free): no roll. The character divulges information in a language they know.
-- **Lie**, **Persuade**, **Intimidate** (1 action in a fight, free outside one): d20 + Charisma. A lie and a bargain are answered by d20 + Insight, a threat by d20 + Resilience, and whatever asks somebody to betray a person or a belief by d20 + Conviction. Persuasive and Intimidating points add to their own roll.
+- **Lie**, **Persuade**, **Intimidate** (1 action in a meeting or a fight, free at any other time): d20 + Charisma. A lie and a bargain are answered by d20 + Insight, a threat by d20 + Resilience, and whatever asks somebody to betray a person or a belief by d20 + Conviction. Persuasive and Intimidating points add to their own roll.
 
 **Overt Actions…** Actions that a character cannot perform subtly without an Ability that proclaims otherwise.
 

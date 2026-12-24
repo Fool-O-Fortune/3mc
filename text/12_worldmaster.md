@@ -118,7 +118,7 @@ First we must establish a Tone and Theme. It is important to always consider the
 | The character loses | A stranger: they are watched, prices go up, and the wrong rumour is believed about them |
 | The character loses by 10 | An affront: the tenant does what it does to the rude, and the hazard clock gains a tick |
 
-Allure sets how the character is first seen, never what anyone chooses to do next. Against a beast, it only decides whether the beast tests its nerve or comes closer. In a meeting (1.3) that is its first notch: one notch calmer for a win, one notch hotter for an affront.
+Allure sets how the character is first seen, never what anyone chooses to do next. Against a beast, it only decides whether the beast tests its nerve or comes closer. In a meeting (1.3), with a beast or a person, it sets the first notch: one calmer for a win, one hotter for an affront.
 
 **A wonder.** The first time a place sees a being it has no word for, such as a minotaur walking into a mead hall of the First Era, nobody shrugs. There is no die for home or out of place, and no middle result: a win is admired, and a loss is an affront. Before the tenant acts on that affront, the World Master calls the nerve test for free (1.2.1.2). If the tenant loses, it flees, hides or kneels, and the clock gains no tick. If it holds, it does what it does to the rude. A place wonders only once: on the next visit, the character rolls like anyone else.
 
@@ -378,7 +378,7 @@ At the 2nd Degree, we emulate the awareness of insects and beasts alike. Emotion
 | Scavenger | 7 | +3 | d6+3 | 1 | 5 | 5 | 5 | 1 | 77 |
 | Scavenger | 15 | +6 | d6+6 | 4 | 8 | 8 | 8 | 4 | 210 |
 
-**The nerve test.** Every foe has a nerve, and every shock tests it (1.3, Meetings): first blood, half its Hit Points, the fall of the one it follows, and the moment its kind names below. The test is the free voice of that shock. The party says who speaks, and how. When nobody chooses, it is fear, and the one who caused the shock rolls: d20 + Charisma against its d20 + Nerve. One blow is one shock, even when it draws first blood and takes half its Hit Points. If the beast loses, it is Frightened, and two notches calmer. If it loses by 10, it is Panicked, and Gone. Young to defend gives the character a disadvantage die. A beast is easy to scare, and that is the point: most of these fights should end early.
+**The nerve test.** Every foe has a nerve, and every shock tests it (1.3, Meetings): first blood, half its Hit Points, the fall of the one it follows, and the moment its kind names below. The test is the free voice of that shock. At half its Hit Points it is leaving already (1.3), and the voice only decides how. The party says who speaks, and how. When nobody chooses, it is fear, and the one who caused the shock rolls: d20 + Charisma against its d20 + Nerve. One blow is one shock, even when it draws first blood and takes half its Hit Points. If the beast loses, it is Frightened, and two notches calmer. If it loses by 10, it is Panicked, and Gone. Young to defend gives the character a disadvantage die. A beast is easy to scare, and that is the point: most of these fights should end early.
 
 **Chargers**
 
@@ -390,7 +390,7 @@ At the 2nd Degree, we emulate the awareness of insects and beasts alike. Emotion
 
 **Prowlers**
 
-- *It begins* Hungry, at Wary, and nobody has seen it yet. For who starts, it rolls its Stealth number. Once seen, it goes last, or it goes home.
+- *It begins* Hungry, at Wary, and nobody has seen it yet: its Stealth number against your Sense says how long. Unseen, it takes a whole turn first. Once seen, it goes last, or it goes home.
 - *Its turn:* Sneak, and one surprise attack, always on the character furthest from the others. Next turn: Attack, Move, Hide.
 - *Its answer:* Evade. Two or three blows in one round tire it.
 - *Its nerve breaks* when it is seen before it strikes. It leaves, and comes back at night.
@@ -414,7 +414,7 @@ At the 2nd Degree, we emulate the awareness of insects and beasts alike. Emotion
 
 **Ambushers**
 
-- *It begins* Hungry, with all day to wait. For who starts, it rolls its Stealth number, once you are within 10 ft. Found, it goes last.
+- *It begins* Hungry, with all day to wait. Once you are within 10 ft, its Stealth number meets your Sense. Unseen, it takes a whole turn first. Found, it goes last.
 - *Its turn:* none until you are close. Then a surprise attack, a Grapple, and a Move that drags the prey home.
 - *Its answer:* Absorb. Holding someone, it does not Evade.
 - *Its nerve breaks* when its first strike misses. It hides again, or it leaves.
@@ -486,7 +486,7 @@ At the 3rd Degree, we emulate the awareness of emotionally complex entities.
 
 *An example with no name.* A toll keeper. Wish: a quiet day. Fear: his captain. Price: four coins, and a kind word about his new hat. Face: the two boys behind him, who copy everything he does.
 
-**The reaction.** A character who speaks to sway rolls Lie, Persuade or Intimidate against the person’s Insight or Resilience. The agenda sets the step. A favour is asked at Easy (1.3, Meetings). At Wary the step is 5 worse, and at Warning nobody hears it.
+**The reaction.** A character who speaks to sway rolls Lie, Persuade or Intimidate against the person’s Insight, Resilience or Conviction (1.1.1). The agenda sets the step. A favour is asked at Easy (1.3, Meetings). At Wary the step is 5 worse, and at Warning nobody hears it.
 
 | Agenda | Step for the character |
 | --- | --- |

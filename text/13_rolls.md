@@ -128,7 +128,7 @@ A notch says how close it is to blows. Down is calmer, up is hotter. The World M
 | Notch | What it does | What it hears |
 | --- | --- | --- |
 | **Gone** | It leaves, it yields, or it agrees. The meeting is over | Nothing more |
-| **Easy** | It lets you be | Everything. Only here do you ask a favour (1.2.1.2) |
+| **Easy** | It lets you be | Everything. Here you ask a favour (1.2.1.2) |
 | **Wary** | It has stopped, and watches your hands | Gifts and voices |
 | **Warning** | Once a round it comes at whoever stands in front, and stops short. A person shoves, or shouts in his face | Gifts and voices. Everyone is ready now |
 | **Blows** | It fights, by its nature | Gifts, and one voice after each shock |
@@ -212,7 +212,7 @@ Any character may do any of these. An ability that does the same thing does it b
 - **Read it** (1 action): A beast: Awareness + Watch against Difficulty 10. A person: Insight + Deduction against his Charisma. *Win:* you know its want; of a person, his wish or his fear. *By 5:* you also know what would turn it against you; of a person, his price. *Lose:* you looked too long, and it looks back. If it was Easy, it is Wary.
 - **Back away, facing it** (1 action; a gift): No roll. Half a Move, slowly. Guarding, Cornered or Hurt: one notch down. Hungry: it follows, and comes no nearer this round. *Price:* the ground.
 - **Stand your ground** (free, an answer): It comes at you and stops short, or a man shouts in your face: Resilience + Nerve against its Nerve. *Win:* one notch down. *By 5:* it turns aside, and a friend may walk past it. *Lose:* you flinch: one notch up. Or do not roll, and give ground: Guarding, Cornered or Hurt goes one notch down, any other one notch up.
-- **Go round by the wind** (your Move, at half pace): The stealth roll (1.3) against Sense, with an advantage die when the wind is in your face. *Win:* you are past, and it never knew. *By 5:* so is the whole party. *Lose:* it is Curious, and stands where you wanted to go.
+- **Go round by the wind** (2 actions, at half pace): The stealth roll (1.3) against Sense, with an advantage die when the wind is in your face. *Win:* you are past, and it never knew. *By 5:* so is the whole party. *Lose:* it is Curious, and stands where you wanted to go.
 - **Keep a tree between you** (1 action): A tree, a pillar, a wagon: Agility + Reflex against Attack. *Win:* it cannot reach you before your next turn. *By 5:* it runs into it: *shock*, and it is open to you. *Opening.* *Lose:* it comes round the other side: its next blow at you has an advantage die.
 - **Open a way out** (1 action; a gift): No roll. Step aside, open the door, call off your friends. A Cornered creature takes it at once and is Gone. So does a Hurt one. *Price:* it leaves with all it has, through whoever still stands in the way.
 
@@ -293,7 +293,7 @@ Any character may do any of these. An ability that does the same thing does it b
 
 - **Wait for the thunder** (1 action; thunder, a wave, a gust, a mill wheel): Fortune against Difficulty 10 in a storm, 15 without one. *Win:* nobody hears what you do next this round. *By 5:* nor in the round after. *Lose:* it comes a moment late, and you are heard.
 - **Take the weather side** (your Move): Sun, wind or rain at your back: Awareness + Watch against Sense. *Win:* its shots and its Sense have a disadvantage die until it comes round you: 1 action. *By 5:* so do its blows, this round. *Lose:* it is all in your own face: the same, for you.
-- **Vanish into the rain** (your Move; rain, fog, snow, dust): The stealth roll (1.3) against Sense, with an advantage die, even while it looks at you. *Win:* you are Hidden, and leave no track. *By 5:* so is the whole party. *Lose:* you are gone from its eyes, and from your friends’: the party is split.
+- **Vanish into the rain** (2 actions; rain, fog, snow, dust): The stealth roll (1.3) against Sense, with an advantage die, even while it looks at you. *Win:* you are Hidden, and leave no track. *By 5:* so is the whole party. *Lose:* you are gone from its eyes, and from your friends’: the party is split.
 - **Outwait it** (an hour): Stamina + Road against its Stamina. A roof, a fire or food gives an advantage die. *Win:* it leaves. *By 5:* and it forgets you. *Lose:* you are Winded, and it has called another.
 
 ### Use what is lying there
@@ -344,7 +344,7 @@ Combat is played in rounds of about ten seconds. In a round every fighter takes 
 
 Ask three questions, in this order, and stop at the first yes.
 
-1. **Is one side not seen?** It takes a whole turn before anyone rolls. A blow in that turn is a surprise attack.
+1. **Is one side not seen?** It takes a whole turn before anyone rolls. The first blow of that turn is a surprise attack.
 2. **Does somebody strike while the other is Easy or Wary?** He takes his turn first, then the others roll. He has broken the peace: if the other one wanted nothing of his, his karma falls one step.
 3. **Is it at Warning, or already at Blows?** Then everyone is ready, and each fighter rolls d20 + the score of what he was really doing: hand on his weapon, Agility; watching, Awareness; talking, Charisma; following his own plan, Insight. The highest goes first, and equal totals roll again.
 
