@@ -88,3 +88,6 @@ summary small{font:400 13px 'Cormorant Garamond',Georgia,serif;opacity:.75}
 .cr-worn{display:grid;text-align:left}.cr-b.cr-off[aria-disabled=true]{opacity:.62;border-style:dashed}.cr-worn small{font-style:italic}
 .cr-rules{margin:4px 0;padding-left:18px}
 .cr-bare{border-left-color:var(--acc)}
+
+.cr-evil{border:2px solid #8c2f22;border-left-width:8px;background:rgba(140,47,34,.16);padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.45}
+.cr-evil b{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin-bottom:3px}

@@ -85,12 +85,16 @@ function makeLogic(E, R, DATA, CAMP, F) {
     const has = FAMS.filter(f => f.row === people || entries(f).some(e => e[1] === people));
     return has.find(f => entries(f).some(e => e[1] === people && e[0] === kind)) || has.find(f => f.other && f.other[1] === people && kind) || has[0] || null;
   }
+  const trunkOf = f => ((DATA.TRUNKS || {})[f && f.trunk] || {}).text || '';
+  // a people that is evil by nature carries a label; a Mutant or a Variant carries the one of its race
+  const evilLine = id => { const f = FAMS.find(x => (x.row || 'group:' + x.line) === id); return !!((DATA.TRUNKS || {})[f && f.trunk] || {}).evil; };
+  const evil = x => { const f = x && famOf(x.people, x.kind), r = String((x && x.race) || '').split('|'); return !!((DATA.TRUNKS || {})[f && f.trunk] || {}).evil || !!(r[0] && ((DATA.TRUNKS || {})[(famOf(r[0], r[1]) || {}).trunk] || {}).evil); };
   // the first list: one line for each family the era has, then any people no family names
   function peopleLines(era) {
     const rows = peoplesOf(era), out = [], named = {};
     for (const f of FAMS) {
       const l = (f.row ? [f.row] : entries(f).map(e => e[1])).filter((r, i, a) => a.indexOf(r) === i && rows.some(p => p.people === r)); l.forEach(r => { named[r] = 1; });
-      if (l.length) out.push(f.row ? { id: f.row, text: f.line + (f.race || f.parents ? '' : sized(rowOf(era, f.row).size)), group: false, rows: l } : { id: 'group:' + f.line, text: f.line, group: true, rows: l });
+      if (l.length) out.push(f.row ? { id: f.row, text: f.line + (f.race || f.parents ? '' : sized(rowOf(era, f.row).size)), group: false, rows: l, g: trunkOf(f) } : { id: 'group:' + f.line, text: f.line, group: true, rows: l, g: trunkOf(f) });
     }
     for (const p of rows) if (!named[p.people]) out.push({ id: p.people, text: bare(p.people) + sized(p.size), group: false, rows: [p.people] });
     return out;
@@ -756,7 +760,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     return out;
   }
 
-  return { allureWords, allureLine, fresh, adopt, toText, fromText, isBlank, peoplesOf, alsoOf, background, giftChoice, setEra, setPeople, setGiftPick, setBackground, rollBackground,
+  return { evil, evilLine,  allureWords, allureLine, fresh, adopt, toText, fromText, isBlank, peoplesOf, alsoOf, background, giftChoice, setEra, setPeople, setGiftPick, setBackground, rollBackground,
     peopleLines, lineOf, kindsOf, kindShown, peopleWords, bare, priceOf, raceOptions, refWords, birthGifts, giftPool, isDraft, familyNotes, setLine, setKind, nameKind, setRace, setMutation, variationsOf, presetOf, presetText, sizeChange, setParent, setRandom, randomName, surprise,
     audit, tidy, attempt, repair, orderProblem, chainsFor, needOptions, plan, plansFor, fits, construct, build, minInfo, minLevel, shortfall, apWords,
     doorOf, classState, ability, abilityState, leave, setDoor, setLevel, setCurse, paid, pickCurse, drawCurse, curseOf, CURSES, MIRACLE_RULE, settle, untrainedLine, setMain, aspect, score, buildType, perk, magic, arm, weapon, armour, shield, pickWeapon,
@@ -844,7 +848,7 @@ function pageWho() {
   if (!c.era) h += '<p class="cr-wait">Choose an era first: its peoples appear here.</p>';
   else {
     const lines = L.peopleLines(c.era), cur = c.people ? L.lineOf(c.era, c.people, c.kind) : (lines.some(l => l.id === lineSel) ? lineSel : '');
-    h += sel(lines.map(l => ({ v: l.id, t: l.text })), cur, v => applyLine(L.setLine(c, v), v), 'Choose a people', 'cr-people');
+    h += sel(lines.map(l => ({ v: l.id, t: l.text, g: l.g })), cur, v => applyLine(L.setLine(c, v), v), 'Choose a people', 'cr-people');
     const k = cur ? L.kindsOf(c.era, cur, c) : null;
     if (k && k.type === 'parents') k.labels.forEach((t, i) => { h += '<label class="cr-field"><span>' + t + '</span>' + sel(k.options, (c.parents || [])[i] || '', v => apply(L.setParent(c, i, v)), 'Choose the ' + t.toLowerCase(), 'cr-parent' + (i + 1)) + '</label>'; });
     else if (k) {
@@ -854,6 +858,7 @@ function pageWho() {
       h += '<label class="cr-field"><span>' + k.label + '</span>' + sel(k.options, shown, v => applyLine(L.setKind(c, cur, v), cur), k.empty, 'cr-kind') + '</label>';
       if (k.other && shown === k.other) h += '<label class="cr-field"><span>Which one <small>a word or two</small></span><input class="cr-in" id="cr-kind-other" maxlength="30" autocomplete="off" value="' + esc(c.kind === k.other ? '' : c.kind) + '" data-c="' + on(v => apply(L.nameKind(c, v))) + '"></label>';
     }
+    if (L.evil(c) || (!c.people && L.evilLine(cur))) h += '<p class="cr-evil" id="cr-evil" role="note"><b>Warning: evil by nature</b>' + esc(DATA.EVIL_LABEL || '') + '</p>';
     if (c.people) {
       h += '<p class="cr-card" id="cr-gift"><b>Size:</b> ' + esc(String(c.size || '\u2014').replace(/^\u2014,\s*/, '')) + (L.sizeChange(c) ? '. ' + esc(L.sizeChange(c)) : '') + L.birthGifts(c).map(g => '<br><b>' + esc(g.name) + ':</b> ' + esc(g.what) + (g.price ? ' <i>(price of this gift: ' + esc(g.price) + ')</i>' : '')).join('') + '</p>' +
         L.familyNotes(c).map(n => '<p class="cr-small"><b>' + esc(n) + '</b></p>').join('') + '' +

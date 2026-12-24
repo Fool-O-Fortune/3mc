@@ -247,22 +247,32 @@ var VOICES = {
 // "form" is how a kind reads on the sheet; without it the kind stands alone. A people no family names still shows, on a line of its own.
 var DW = 'Dwarves (Stonehammer, Ironfoot, Crystalson)', BE = 'Beastfolk, Half-Beasts (Satyrs, Centaurs, Minotaurs and so on)', EL = 'Elementals (solid, liquid, gas, plasma)',
   SP = 'Spectre (undying accursed), Legendary Soul', EN = 'Engineered (droids, clones)';
+// The tree of the peoples: six trunks. A trunk that is evil by nature carries the label.
+var TRUNKS = {
+  'Ækur': { text: 'Ækur, matter that woke' },
+  'Ælfs': { text: 'Ælfs, the lawful' },
+  'Fæ': { text: 'Fæ, the chaotic' },
+  'Dark Ælfs': { text: 'Dark Ælfs, evil by nature', evil: true },
+  'Demi-Fæ': { text: 'Demi-Fæ, evil by nature', evil: true },
+  'Æsars': { text: 'Æsars, the greater spirits' }
+};
+var EVIL_LABEL = 'Born hungry, never got better. You may play one against its nature. Tell your World Master before your party finds out.';
 var PEOPLE_FAMILIES = [
-  { line: 'Humans', one: 'Human', row: 'Humans' },
-  { line: 'Mutants', one: 'Mutant', row: 'Mutants', race: true, mutation: true },          // of any race, and a size
-  { line: 'Variants', one: 'Variant', row: 'Variants', race: true, variation: true },
-  { line: 'Dwarves', form: '{} Dwarf', kinds: [['Stonehammer', DW], ['Ironfoot', DW], ['Crystalson', DW]] },
-  { line: 'Elves', kinds: [['High Elf', 'High Elf'], ['Wood Elf', 'Wood Elf'], ['Star Elf', 'Star Elf']] },
-  { line: 'Goblinkin', kinds: [['Goblin', 'Goblins, Kobolds'], ['Kobold', 'Goblins, Kobolds'], ['Orc', 'Orcs, Hobgoblins'], ['Hobgoblin', 'Orcs, Hobgoblins'], ['Troll', 'Trolls, Bugbears'], ['Bugbear', 'Trolls, Bugbears']] },
-  { line: 'Fae', kinds: [['Gnome', 'Gnomes'], ['Tall gnome', 'Tall gnomes'], ['Leprechaun', 'Leprechauns'], ['Fairy', 'Fairies']] },
-  { line: 'Beastfolk', form: 'Beastfolk ({})', kinds: [['Satyr', BE], ['Centaur', BE], ['Minotaur', BE], ['Turtle-folk', 'Turtle-folk, naturally armoured'], ['Winged folk', 'Winged folk']], other: ['Another beast', BE] },
-  { line: 'Elementals', form: '{} Elemental', kinds: [['Solid', EL], ['Liquid', EL], ['Gas', EL], ['Plasma', EL]] },
-  { line: 'Spirits', kinds: [['Greater Avatar', 'Greater Avatar, Spirit'], ['Spirit', 'Greater Avatar, Spirit'], ['Legendary Soul', SP]] },
-  { line: 'Undead', kinds: [['Spectre', SP], ['Skeleton', 'Skeleton'], ['Ghoul', 'Ghoul'], ['Revenant', 'Revenant'], ['Stitched', 'Stitched']] },
-  { line: 'Engineered', kinds: [['Droid', EN], ['Clone', EN], ['Robot', 'Robot'], ['Scrapborn', 'Scrapborn'], ['Cyborg', 'Cyborg']] },
-  { line: 'Far Travelers', note: 'Far Travelers begin their journey at level 6, as Intermediates.', kinds: [['Greys', 'Greys (5)'], ['Paralaxians', 'Paralaxians (6)'], ['Ghariz', 'Ghariz (11)'], ['Khazarians', 'Khazarians (7)'],
+  { trunk: 'Ækur', line: 'Humans', one: 'Human', row: 'Humans' },
+  { trunk: 'Ækur', line: 'Mutants', one: 'Mutant', row: 'Mutants', race: true, mutation: true },          // of any race, and a size,
+  { trunk: 'Ækur', line: 'Variants', one: 'Variant', row: 'Variants', race: true, variation: true },
+  { trunk: 'Ækur', line: 'Far Travelers', note: 'Far Travelers begin their journey at level 6, as Intermediates.', kinds: [['Greys', 'Greys (5)'], ['Paralaxians', 'Paralaxians (6)'], ['Ghariz', 'Ghariz (11)'], ['Khazarians', 'Khazarians (7)'],
     ['Lykwarians', 'Lykwarians (1 Greater Ability)'], ['Frezian', 'Frezian (8)'], ['Levrosians', 'Levrosians'], ['Idics', 'Idics'], ['Orosians', 'Orosians (1 Greater Ability)'], ['Intactavians', 'Intactavians'], ['Vyrohk', 'Vyrohk'], ['Unkovians', 'Unkovians']] },
-  { line: 'Hybrids', one: 'Hybrid', row: 'Hybrids', parents: true }
+  { trunk: 'Ækur', line: 'Engineered', kinds: [['Droid', EN], ['Clone', EN], ['Robot', 'Robot'], ['Scrapborn', 'Scrapborn'], ['Cyborg', 'Cyborg']] },
+  { trunk: 'Ækur', line: 'Hybrids', one: 'Hybrid', row: 'Hybrids', parents: true },
+  { trunk: 'Ælfs', line: 'Elves', kinds: [['High Elf', 'High Elf'], ['Wood Elf', 'Wood Elf'], ['Star Elf', 'Star Elf']] },
+  { trunk: 'Ælfs', line: 'Dwarves', form: '{} Dwarf', kinds: [['Stonehammer', DW], ['Ironfoot', DW], ['Crystalson', DW]] },
+  { trunk: 'Fæ', line: 'Fae', kinds: [['Gnome', 'Gnomes'], ['Tall gnome', 'Tall gnomes'], ['Leprechaun', 'Leprechauns'], ['Fairy', 'Fairies']] },
+  { trunk: 'Fæ', line: 'Beastfolk', form: 'Beastfolk ({})', kinds: [['Satyr', BE], ['Centaur', BE], ['Minotaur', BE], ['Turtle-folk', 'Turtle-folk, naturally armoured'], ['Winged folk', 'Winged folk']], other: ['Another beast', BE] },
+  { trunk: 'Dark Ælfs', line: 'Goblinkin', kinds: [['Goblin', 'Goblins, Kobolds'], ['Kobold', 'Goblins, Kobolds'], ['Orc', 'Orcs, Hobgoblins'], ['Hobgoblin', 'Orcs, Hobgoblins'], ['Troll', 'Trolls, Bugbears'], ['Bugbear', 'Trolls, Bugbears']] },
+  { trunk: 'Demi-Fæ', line: 'Undead', kinds: [['Spectre', SP], ['Skeleton', 'Skeleton'], ['Ghoul', 'Ghoul'], ['Revenant', 'Revenant'], ['Stitched', 'Stitched']] },
+  { trunk: 'Æsars', line: 'Spirits', kinds: [['Greater Avatar', 'Greater Avatar, Spirit'], ['Spirit', 'Greater Avatar, Spirit'], ['Legendary Soul', SP]] },
+  { trunk: 'Æsars', line: 'Elementals', form: '{} Elemental', kinds: [['Solid', EL], ['Liquid', EL], ['Gas', EL], ['Plasma', EL]] }
 ];
 // The undead and the machines of the rulebook (1.2.1): peoples of the Age of Arcanus and of the Cyberverse.
 var EXTRA_ERAS = ['Age of Arcanus', 'Cyberverse'];
@@ -312,7 +322,7 @@ var VARIATIONS = [
 var CURSE_RANKS = [null, { takes: 1, ceiling: 1, broken: 'from level 1' }, { takes: 2, ceiling: 2, broken: 'from level 9' }, { takes: 3, ceiling: 3, broken: 'only after level 20' }];
 
 var API = { SIZE_CHANGE: SIZE_CHANGE, MUTATIONS: MUTATIONS, VARIATIONS: VARIATIONS, CURSE_RANKS: CURSE_RANKS, BACKGROUND_RULE: BACKGROUND_RULE, BACKGROUND_HEAD: BACKGROUND_HEAD, BACKGROUNDS: BACKGROUNDS, BUILD_TYPE_LINES: BUILD_TYPE_LINES,
-  SCORE_LINES: SCORE_LINES, VOICES: VOICES, VOICE_STATUS: VOICE_STATUS, PEOPLE_FAMILIES: PEOPLE_FAMILIES, EXTRA_PEOPLES: EXTRA_PEOPLES, EXTRA_ERAS: EXTRA_ERAS };
+  SCORE_LINES: SCORE_LINES, VOICES: VOICES, VOICE_STATUS: VOICE_STATUS, PEOPLE_FAMILIES: PEOPLE_FAMILIES, TRUNKS: TRUNKS, EVIL_LABEL: EVIL_LABEL, EXTRA_PEOPLES: EXTRA_PEOPLES, EXTRA_ERAS: EXTRA_ERAS };
 root.CREATOR_DATA3MC = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
