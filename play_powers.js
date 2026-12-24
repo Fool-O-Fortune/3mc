@@ -931,6 +931,8 @@ The Rage Obeys|auto|you may Guard in any rage
 Last One Standing|auto|once a day, a rage that would starve does not
 Quiet Mastery|auto|your Medium armour is not heard when you hide
 `.trim().split('\n').forEach(l => { const p = l.split('|'), w = p[1].split(' '); FULL[p[0]] = { how: w[0], cost: Number(w[1]) || 0, once: w[2] || '', says: p[2] }; });
+/* FULL_MAN: what a fight with people plays, because people Deflect and beasts do not */
+const FULL_MAN = { 'Feint': { how: 'act', cost: 1, once: '', says: 'Charisma against Insight; won, a person cannot Deflect your next attack' }, 'Breaker': { how: 'auto', cost: 0, once: '', says: 'once a turn, a blow that beats a Deflect by 5 knocks the weapon out of the hand' } };
 const ACTIONS = { 'Glitch': 1, 'Arcane Construct': 1, 'Lost Moment': 1, 'It Is Done': 1, 'Oath Reversed': 1, 'Lay Trap': 0, 'Under Seal': 2, 'Long Hold': 2, 'Tied Fates': 2, 'Sign of the God': 1, 'Domain: Light': 1, 'Domain: Natural Elements': 1 };
 const LAYS = { 'Incite Emotion': 'Frightened', 'The Warning': 'Frightened', 'Dread Walks First': 'Frightened', 'Terror of the Field': 'Frightened', 'Strings': 'Held', 'Nature: Moderate miracle': 'Held', 'Conjured Limb': 'Bound', 'Lost Moment': 'Dazed',
   'Staggering Word': 'lose1', 'Madness: Grand miracle': 'Stunned', 'Long Hold': 'Paralysed', 'The Waking Dream': 'Paralysed' };
@@ -953,7 +955,7 @@ const CURSES = {
   60: { boon: 'twice a day, in a full fight, a repeated attack rolls without the penalty', bane: 'each ability works once an encounter' }, 63: { boon: 'your last try at a task gets +2', bane: '', no: 'the wounds healed by magic are not counted apart' },
   64: { boon: 'twice a day, a last try that fails succeeds instead', bane: 'your last try at a task rolls the lower of two dice' }
 };
-const API = { TEXT: TEXT, magic: read(MAGIC), arms: read(ARMS), perks: read(PERKS), classes: cls, WHY: WHY, POOLS: POOLS, FULL: FULL, ACTIONS: ACTIONS, LAYS: LAYS, BY5: BY5, ELEMENT: ELEMENT, CURSES: CURSES };
+const API = { TEXT: TEXT, magic: read(MAGIC), arms: read(ARMS), perks: read(PERKS), classes: cls, WHY: WHY, POOLS: POOLS, FULL: FULL, FULL_MAN: FULL_MAN, ACTIONS: ACTIONS, LAYS: LAYS, BY5: BY5, ELEMENT: ELEMENT, CURSES: CURSES };
 root.PLAYPOWERS3MC = API;
 if (typeof module !== 'undefined') module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

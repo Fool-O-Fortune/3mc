@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>3MC - Adventure</title>
+<meta name="description" content="An open world drawn from a word. Go anywhere, speak to anyone, try anything: tap a choice or type what you do. One player, no account, nothing sent anywhere.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="adventure.css">
+<link rel="stylesheet" href="stone.css">
+<script src="stone.js" defer></script>
+</head>
+<body class="t3 t3-adventure">
+<main id="adv">
+
+ <section id="begin">
+  <div class="plate"><h1>Adventure</h1><p>A land drawn from a word. Go anywhere, speak to anyone, try anything.</p></div>
+  <p id="friend" class="slip" hidden></p>
+  <div class="doors">
+   <button id="goOn" class="door lit" type="button" hidden><b>Go on</b><small id="goOnWhere"></small></button>
+   <button id="walk" class="door" type="button"><b id="walkName">Walk into the world</b><small id="walkSays">A traveller and a land are drawn for you.</small></button>
+   <button id="choose" class="door" type="button" aria-expanded="false" aria-controls="pick"><b>Choose</b><small>Your own traveller, your own land.</small></button>
+  </div>
+  <div id="kept" hidden><p class="quiet">Or go on with an older tale:</p><div id="keptList"></div></div>
+
+  <section id="pick" class="panel" hidden>
+   <h2 id="pickLand">Which land</h2>
+   <p class="quiet">Any word or number is a seed. The same seed is always the same land.</p>
+   <div class="line"><input id="seed" type="text" aria-label="The seed of the land" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60"><button id="another" class="plain" type="button">Another</button></div>
+   <p id="land" aria-live="polite"></p>
+   <h2 id="pickWho">Who walks</h2>
+   <div id="folk" role="radiogroup" aria-labelledby="pickWho"></div>
+   <p class="pair"><a class="btn" id="maker" href="index.html">Make a new one</a><button id="fromFile" class="plain" type="button">Take one from a file</button><input id="charFile" type="file" accept=".json,application/json,text/plain" hidden></p>
+   <button id="enter" class="door lit" type="button"><b>Walk in</b><small id="enterAs"></small></button>
+   <p class="pair"><button id="loadGame" class="plain" type="button">Load a tale from a file</button><input id="gameFile" type="file" accept=".json,application/json,text/plain" hidden></p>
+  </section>
+ </section>
+
+ <section id="game" hidden>
+  <header id="top">
+   <button id="tPlace" type="button"><b id="tName"></b><span id="tWhen"></span></button>
+   <button id="tSelf" type="button"><span class="hp"><i id="tBar"><u></u></i><b id="tHp"></b></span><span id="tCoins"></span></button>
+   <button id="qSave" class="quick" type="button" aria-label="Quicksave" title="Quicksave (key S)"><span>Save</span></button>
+   <button id="qLoad" class="quick" type="button" aria-label="No quicksave yet" title="No quicksave yet (key L)" disabled><span>Load<small></small></span></button>
+   <button id="gear" type="button" aria-label="Settings, save and load" title="Settings, save and load"></button>
+  </header>
+  <button id="older" class="plain" type="button" hidden>Earlier</button>
+  <div id="tale" role="log" aria-live="polite" aria-relevant="additions" aria-label="The tale"></div>
+  <div id="before">
+   <div id="fight" hidden></div>
+   <p id="scene"></p>
+   <p id="question" hidden></p>
+  </div>
+  <form id="say" autocomplete="off">
+   <input id="words" type="text" role="combobox" aria-expanded="false" aria-controls="hints" aria-autocomplete="list" aria-label="What do you do?" placeholder="What do you do?" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" spellcheck="false" maxlength="200">
+   <button id="send" type="submit" aria-label="Do it" title="Do it"></button>
+  </form>
+  <div id="after">
+   <ul id="hints" role="listbox" aria-label="What you could type" hidden></ul>
+   <div id="choices" role="group" aria-label="Or one of these"></div>
+   <div id="rest" hidden></div>
+  </div>
+ </section>
+</main>
+
+<div id="veil" hidden></div>
+<section id="drawer" role="dialog" aria-labelledby="dName" tabindex="-1" hidden>
+ <header id="dHead"><h2 id="dName"></h2><div id="dTools"></div><button id="dClose" type="button" aria-label="Close" title="Close"></button></header>
+ <div id="dBody"></div>
+</section>
+<nav id="bar" aria-label="What you know and carry" hidden></nav>
+<p id="note" role="status" hidden></p>
+
+<footer id="foot"><a href="door.html">The door</a> · <a href="index.html">The table</a> · <a href="play.html">Play solo</a><br><em>By the Fool’s law, all rights reversed: take it, twist it, keep it free.</em><br>Æ Starlyt Manifestation</footer>
+<noscript><p class="slip">This page is a game, and it needs JavaScript.</p></noscript>
+<script src="adventure_page.js" data-files="adventure_folk.js seed.js names.js campaign_data.js campaign.js rules.js roll.js engine.js abilities_data.js world_data.js world.js delve_data.js delve.js understand.js play_powers.js play_text.js play_guide.js curses_data.js play_fight.js play.js fight_standin.js? adventure.js adventure_text.js"></script>
+</body>
+</html>

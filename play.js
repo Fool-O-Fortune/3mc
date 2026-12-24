@@ -23,6 +23,7 @@ const ENDINGS = ['triumph', 'revelation', 'sacrifice', 'defeat', 'escape', 'tran
 const SIMPLIFIES = [
   'Two kinds of fight. Quick: one choice a round. Full: turn by turn, three actions a turn, by the rules of the rulebook; its own list stands below. A new game begins with the kind you chose on this page, and you can change it at any moment outside a fight. A game begun before full fights existed stays quick until you change it. The lines here that speak of a round are for the quick fight.',
   'Armour worn without its Proficiency still protects. In a fight it takes 5 from your attacks, your Evade and your hiding, once, however many pieces you wear. The other ways past an obstacle do not count it.',
+  'A bolt, which is a point spell that strikes the body, is answered by Evade. In a full fight a damage spell may be cast with one hand for one action, its dice one step smaller, and Lay on Hands on yourself costs two. A game begun before these rules plays on by the ones it began with.',
   'One character, alone: no party and no World Master at the table. The seed tells the campaign, the dice decide.',
   'The zones take the level of your character, through the level setting of the campaign generator. The campaign page shows the same zones at level 1.',
   'The five encounters walk the zone cards in order. With fewer than five zones the road comes back to the first ones, and their clocks keep their ticks.',
@@ -51,7 +52,7 @@ const SIMPLIFIES = [
   'Your abilities: each one of the rulebook has one effect here, chosen by reading its text. A strike or a spell with its own dice is your round in a fight, or begins one. Healing gives back what its text says, to you, though many texts say an ally. A shield, a stance or a bonus holds for the next roll it serves or for the fight. A sure thing holds the task without a roll. An edge is an advantage die. The rest is grey in the list, with the reason.',
   'An edge is the call of a World Master: where a text helps but names no number that this game can play, it gives one advantage die on your next roll with a fitting score, one edge in each encounter.',
   'A sure thing is taken only where the text says that the thing simply happens, and only at the tasks it fits: to pass unseen or through a wall at a Recovery or an Escape, to be told what happened at an Investigation, to keep a door shut at a Protection. It counts with force, wits or words by its kind: spells with wits, miracles with words, a class ability by the Aspect of its class. It is never a clean win.',
-  'Costs: your casts a day are your Awareness, and a spell is always cast at the highest Spell Level you have, your Insight, never above 10, with both hands. Your miracle levels a day are three times your Conviction; a word that takes any number of levels spends as many as your Conviction. An ability with a pool of its class spends that pool. \u201cOnce an hour\u201d is played as once an encounter. Concentration, distance, components and Standing are not counted; the price of an ability is played only where it is Hit Points, a pool or a die.',
+  'Costs: your casts a day are your Awareness, and a spell is always cast at the highest Spell Level you have, your Insight, never above 10, with both hands (in a full fight you may choose one hand). Your miracle levels a day are three times your Conviction; a word that takes any number of levels spends as many as your Conviction. An ability with a pool of its class spends that pool. \u201cOnce an hour\u201d is played as once an encounter. Concentration, distance, components and Standing are not counted; the price of an ability is played only where it is Hit Points, a pool or a die.',
   'In a quick fight, an ability that takes one action, a reaction or none goes with your round, one a round; one that takes two actions or more is your round, and the beast strikes after it. A creature that loses an action or is bound strikes with a disadvantage die; one that is stunned, held or calmed does not strike. A step of +5 or \u22125 counts once on a roll.',
   'What a beast answers with: its Nerve stands for Resilience, Conviction and will, its Attack for Strength. An attack of the mind meets the better of its Nerve and its Sense. An attack with a miracle rolls your Conviction.',
   'A rage lasts the whole of a quick fight. Its tier is the number of rage abilities you hold. The limits on guarding, and the weariness after it, are not played.',
@@ -273,6 +274,7 @@ function make(dep) {
   function fill(s, v) { return String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? String(v[k]) : '')); }
   function pickOf(st, name, list, k) {
     if (!list || !list.length) return '';
+    if (st.duel) return list[(S.draw(st.seed, 'tell ' + name, list.length) + (k || 0)) % list.length];      // a fight that stands alone has no campaign
     camp(st);
     const dk = name + '|' + list.length;
     if (draws[dk] == null) draws[dk] = S.draw(st.seed, 'tell ' + name, list.length);
@@ -292,6 +294,7 @@ function make(dep) {
   }
   // the scene of one encounter: everything its telling is written from, in the order it is told
   function scene(st, at) {
+    if (st.duel) return st.duel.sc;
     at = at == null ? st.at : at;
     const c = camp(st), w = world(st), key = 'scene ' + at;
     if (draws[key]) return draws[key];
@@ -318,6 +321,7 @@ function make(dep) {
     return (draws[key] = sc);
   }
   function vars(st) {                             // the words of the scene, with the clock: for the lines of the clock and of the Guide
+    if (st.duel) return Object.assign({}, st.duel.sc);
     const v = Object.assign({}, world(st));
     if (st.at < camp(st).chain.length) { Object.assign(v, scene(st)); v.ticks = st.clocks[zoneIx(st)]; v.max = ticksMax(zone(st)); }
     return v;
@@ -536,7 +540,7 @@ function make(dep) {
     if (st.winded) a.plus = (a.plus || 0) - 5; if (n === 31 && name === 'Charisma' && PERSUADES.test(words || '')) a.number += 3; if (n === 35 && st.morning) a.number += 2; if (n === 46 && /\b(?:climb|clamber|scale)\b/i.test(words || '')) a.number += 2;
     if (n === 46 && /\b(?:climb down|descend|dig|dive|go down)\b/i.test(words || '')) a.dis = true; if (n === 34 && name === 'Strength' && /\b(?:break|smash|shatter|force open|batter)\b/i.test(words || '')) a.number += 4; if (last && n === 63) a.number += 2; if (last && n === 64) a.dis = true; return spec;
   }
-  const wayScore = (st, way) => scoreFor(st.char, way, st.char.pw ? scene(st).acts[way] : '', !beastOf(zone(st)));     // the number of a way, here: its act is known
+  const wayScore = (st, way) => st.duel ? scoreFor(st.char, way, '', false) : scoreFor(st.char, way, st.char.pw ? scene(st).acts[way] : '', !beastOf(zone(st)));     // the number of a way, here: its act is known
   const waySpec = (st, way, n, full, adv, after) => { const w = wayScore(st, way), s = groundSpec(st, w.value, n, full, adv); if (!st.char.curseId) return s; if (after) s.after = 1; return cursed(st, s, w.name, scene(st).acts[way]); };
   const blowSpec = (st, n, full, adv) => strikeSpec(st, scoreFor(st.char, 'force').value, n, full, adv);
   const strikeSpec = (st, value, n, full, adv) => (st.powers ? blowRoll : plainRoll)(st, value, n, full, adv);
@@ -570,8 +574,10 @@ function make(dep) {
     if (k.fa) a.adv = true; if (k.fm) a.plus = -5; if (k.w10) a.by = OPEN; if (k.g5) d.plus = 5; return [a, mine.name === 'Evade' ? unsuited(st, d) : d];
   }
   const isBlow = h => h.x.e === 'a' && ['strike', 'kill', 'lay'].indexOf(h.x.arg) >= 0, isCast = h => h.x.cost.some(c => c.p === 'cast');
+  // a bolt: a point spell that strikes the body (rulebook 2.2)
+  const isBolt = h => h.x.e === 'a' && isCast(h) && (h.x.arg === 'point' || h.x.arg === 'nova') && h.x.vs === 'body';
   function powerRoll(st, h) {                     // the roll of an ability: { name, vs, spec }
-    const x = h.x, b = foeOf(st), ch = st.char, blow = isBlow(h), at = blow ? wayScore(st, 'force') : null, name = blow ? at.name : LETTER[x.roll ? x.roll[0] : x.arg === 'word' ? 'V' : 'W'], k = mods(st, blow ? 'blow' : 'spell'), ans = foeNumber(b, x.e === 'c' ? x.roll[1] : x.vs, k);
+    const x = h.x, b = foeOf(st), ch = st.char, blow = isBlow(h), at = blow ? wayScore(st, 'force') : null, name = blow ? at.name : LETTER[x.roll ? x.roll[0] : x.arg === 'word' ? 'V' : 'W'], k = mods(st, blow ? 'blow' : 'spell'), ans = foeNumber(b, x.e === 'c' ? x.roll[1] : lawOf(st) > 1 && isBolt(h) ? 'Evade' : x.vs, k);
     const a = { level: ch.level, raised: ch.curse || 0, number: !blow ? valueOf(ch, name) : k.top ? 99 : at.value, attackNo: 1, dis: clockFull(st) || rageDis(st, name), adv: !!(st.edge || lendFits(st, name) || k.ha || (blow && st.fight && st.fight.adv)) }, d = { level: b.level, number: ans.number, answer: 'Absorb' };
     if (k.h5 || (auto(ch).cast5 && isCast(h))) a.plus = 5; if (k.hd) d.dis = true; if (x.e === 'a') unsuited(st, a);
     return { name: name, vs: ans.name, spec: [a, d] };
@@ -688,9 +694,9 @@ function make(dep) {
   const fullOf = h => (PW.FULL && h.x.e === 'f' ? PW.FULL[noClass(h.name)] : null);
   const chanceOf = (st, h) => ((h.x.e === 'a' || h.x.roll) && beastOf(zone(st)) ? odds(powerRoll(st, h).spec) : null);
   function fullItem(st, h) {                      // one line of the list in a game that plays its fights in full
-    const f = inFull(st), x = h.x, fu = fullOf(h), q = f ? FF.item(st, h) : { why: whyNot(st, h), act: '' }, why = q.why, always = x.t === 'auto' || !!(fu && fu.how === 'auto'), cost = always || (x.e === 'f' && !fu) ? '' : x.e === 'f' ? (fu.once ? upperFirst('once a ' + fu.once) : '') : costText(st, h), o = f && st.guide && !why ? q.chance : null;
+    const f = inFull(st), x = h.x, fu0 = fullOf(h), q = f ? FF.item(st, h) : { why: whyNot(st, h), act: '' }, fu = q.man ? PW.FULL_MAN[noClass(h.name)] : fu0, why = q.why, always = x.t === 'auto' || !!(fu && fu.how === 'auto'), cost = always || (x.e === 'f' && !fu) ? '' : x.e === 'f' ? (fu.once ? upperFirst('once a ' + fu.once) : '') : costText(st, h), o = f && st.guide && !why ? q.chance : null;
     const act = f ? q.act : '', does = fu ? (fu.how === 'auto' ? 'Always on in a full fight: ' : 'In a full fight: ') + fu.says + '.' : doesOf(st, h).replace(/ It is your round\.$/, '').replace(/ It goes with your round\.$/, '').replace(/ In a fight it is your round\.$/, '').replace(/ In a fight it goes with your round\.$/, '').replace(' It begins the fight.', '');
-    return { id: h.id, g: h.g, name: h.name + (h.n > 1 ? ' \u00d7' + h.n : ''), effect: x.e === 'f' && fu ? 'c' : x.e, text: shortText(h.text), does: does, cost: [act ? upperFirst(act) : '', act && cost ? lowerFirst(cost) : cost].filter(Boolean).join(', '), ok: !why, always: always, played: x.e !== 'f' || !!fu, why: why, quick: f ? q.quick || null : null, chance: q.chance || null, guide: o ? 'Guide: ' + pct(o.win, o.of) + ' to work.' : null };
+    return { id: h.id, g: h.g, name: h.name + (h.n > 1 ? ' \u00d7' + h.n : ''), effect: fu ? 'c' : x.e, text: shortText(h.text), does: does, cost: [act ? upperFirst(act) : '', act && cost ? lowerFirst(cost) : cost].filter(Boolean).join(', '), ok: !why, always: always, played: x.e !== 'f' || !!fu, why: why, quick: f ? q.quick || null : null, chance: q.chance || null, guide: o ? 'Guide: ' + pct(o.win, o.of) + ' to work.' : null };
   }
   function curseItems(st) {                       // a curse chosen from the sixty-four: its boon and its bane, played or not
     const n = st.char.curseId; if (!n || !CUT) return []; const c = dep.curses.byNumber(n), p = CUT[n] || {}, no = p.no || 'its text gives no number and no die that this game rolls', full = wantFull(st);
@@ -762,7 +768,8 @@ function make(dep) {
     while ((m = re.exec(s))) { const sg = m[1] === '-' ? -1 : 1, k = m[2] ? Number(m[2]) : 1; if (m[3]) t += sg > 0 ? k * Number(m[3]) : -k; else t += sg * Number(m[4]); }
     return Math.max(0, t);
   }
-  function gsay(st, kind, v) { const list = G[kind]; if (!list || !list.length) return ''; return fill(list[S.draw(st.seed, 'guide ' + kind + ' ' + st.steps.length, list.length)], v); }
+  function gsay(st, kind, v) { const list = G[kind]; if (!list || !list.length) return ''; const t = fill(list[S.draw(st.seed, 'guide ' + kind + ' ' + st.steps.length, list.length)], v); return st.duel ? fightWords(t) : t; }
+  const fightWords = t => String(t).replace(/\ban encounter\b/g, 'a fight').replace(/\bAn encounter\b/g, 'A fight').replace(/\bencounter/g, 'fight').replace(/\bEncounter/g, 'Fight');      // a fight that stands alone knows no encounters
   function gput(st, kind, v, x) { if (!st.guide) return; const t = gsay(st, kind, v); if (t) put(st, 'guide', t, Object.assign({ g: kind }, x)); }
   function gfirst(st, key, v) {                   // a rule, the first time it shows: once a game
     if (!st.guide || (st.seen && st.seen[key])) return;
@@ -869,6 +876,7 @@ function make(dep) {
   }
   const better = (a, b) => a.win * b.of - b.win * a.of;        // above 0: a is the better chance
   function advice(st) {                           // one line, by the stated rules of the Guide
+    if (st.duel) return !st.guide || st.phase === 'end' ? '' : st.phase === 'fate' ? roadAdvice(st) : FF.advice(st);
     if (!st.guide || st.phase === 'end' || st.at >= camp(st).chain.length) return '';
     if (st.phase === 'door') return doorAdvice(st);
     if (st.phase === 'fate' || st.phase === 'rest') return roadAdvice(st);
@@ -943,6 +951,7 @@ function make(dep) {
 
   // ---------- the clock of a zone
   function tick(st, kind) {
+    if (st.duel) return;
     const zi = zoneIx(st), max = ticksMax(zone(st)), before = st.clocks[zi], v = vars(st), k = st.at + st.tries + (st.fight ? st.fight.round : 0);
     if (before >= max) { put(st, 'num', 'The clock is already full: ' + max + ' of ' + max + '.'); return; }
     st.clocks[zi] = before + 1;
@@ -955,7 +964,7 @@ function make(dep) {
       st.safeTold = true;                          // the safe corner: told when the place warns (or on arrival when you are hurt), once an encounter
     }
   }
-  const clockFull = st => st.clocks[zoneIx(st)] >= ticksMax(zone(st));
+  const clockFull = st => !st.duel && st.clocks[zoneIx(st)] >= ticksMax(zone(st));
 
   // ---------- the tale
   function opening(st) {
@@ -1085,10 +1094,10 @@ function make(dep) {
     st.steps.push({ c: 'luck', u: u, d: [] }); st.phase = q.was; st.fate = null;
     if (!u) { put(st, 'you', 'Let it stand.'); put(st, 'text', pickOf(st, 'luck no', T.luck.no, k), { part: 'luck' }); return resolve(st, rng, q.c, q.r); }
     if (u === 2) { put(st, 'you', 'Roll it again.'); st.uses.again = (st.uses.again || 0) + 1; } else { put(st, 'you', 'Spend a Fortune Die.'); st.pool.luck--; }
-    const r = rollOff(st, rng, spec[0], spec[1]), good = mine ? r.win !== 'attack' : r.win === 'attack', b = q.c.beast ? { kind: q.c.beast } : beastOf(zone(st)), me = u === 2 ? 'rolled again' : 'Fortune Die', foe = q.c.k === 'way' || q.c.k === 'own' || q.c.k === 'look' ? 'The ground' : 'The ' + b.kind;
+    const r = rollOff(st, rng, spec[0], spec[1]), good = mine ? r.win !== 'attack' : r.win === 'attack', b = q.c.beast ? { kind: q.c.beast } : beastOf(zone(st)), me = u === 2 ? 'rolled again' : 'Fortune Die', foe = q.c.k === 'way' || q.c.k === 'own' || q.c.k === 'look' ? 'The ground' : st.duel ? upperFirst(b.kind) : 'The ' + b.kind;
     if (mine) putRoll(st, r, foe, 'the same die', 'You', me); else putRoll(st, r, 'You', me, foe, 'the same die');
     gwhy(st, r, spec, !mine, q.c.beast);
-    put(st, 'text', fill(pickOf(st, 'luck ' + (good ? 'win' : 'loss'), T.luck[good ? 'win' : 'loss'], k), Object.assign({}, scene(st), q.c.beast ? { beast: q.c.beast } : {})), { part: 'luck', win: good });
+    put(st, 'text', fill(pickOf(st, 'luck ' + (good ? 'win' : 'loss'), T.luck[good ? 'win' : 'loss'], k), Object.assign({}, scene(st), q.c.beast ? { beast: q.c.beast } : {})).replace(/\b([Tt])he (?=the |[A-Z])/g, (m, t) => (st.duel ? (t === 'T' ? '\u0001' : '') : m)).replace(/\u0001(.)/g, (m, x) => x.toUpperCase()), { part: 'luck', win: good });
     if (u === 2) return resolve(st, rng, q.c, small(r));
     if (!good && a.onlyif) st.pool.luck++; else if (a.collect && !st.here.collect) { st.here.collect = 1; st.pool.luck++; }
     if (good && a.borne) st.hp = Math.min(st.hpMax, st.hp + Math.max(0, st.char.scores.Stamina || 0));
@@ -1117,7 +1126,9 @@ function make(dep) {
     if (st.tries >= TRIES) { result(st, false, null, false, false); st.streak = { way: null, n: 0 }; put(st, 'text', fill(pickOf(st, 'lost', T.lost, st.at), sc)); advance(st); }
     else { st.phase = 'choose'; put(st, 'ask', fill(pickOf(st, 'again', T.again, k), sc) + ' ' + T.tries[Math.max(0, Math.min(T.tries.length, TRIES - st.tries) - 1)]); }
   }
-  function rumourCheck(st) {                      // the one rumour of the game is shown false after the first roll in its zone
+  function rumourCheck(st) {                      // (a fight that stands alone knows no rumour)
+    if (st.duel) return;
+    // the one rumour of the game is shown false after the first roll in its zone
     if (st.rumourZone === zoneIx(st) && st.rumourShown === false) { st.rumourShown = true; put(st, 'text', fill(pickOf(st, 'rumour wrong', T.rumour.wrong, st.at), scene(st)), { part: 'rumour' }); }
   }
   const roundLine = st => fill(T.fight.round[0], { round: st.fight.round, rounds: ROUNDS }) + ' You can strike, guard or run, or make your own move.';
@@ -1553,6 +1564,7 @@ function make(dep) {
   }
 
   // ---------- a game
+  const LAW = 2, lawOf = st => (st.duel ? (st.duel.opts && st.duel.opts.law) || 1 : st.law || 1);      // the wording of the rules a game began with: 1, or 2 with bolts answered by Evade, spells with one hand and the price of Lay on Hands
   function newGame(seed, input, rng, opt) {
     seed = String(seed == null ? '' : seed); if (seed === '') seed = '0';   // the seed is kept as typed, like the campaign page
     const whole = !!(opt && opt.powers && PW), ch = character(input, !whole);
@@ -1561,7 +1573,7 @@ function make(dep) {
       guide: !!(opt && opt.guide), seen: {}, hpIn: null, safeTold: false, lastWay: null, usedBy: {}, edge: false, looked: false, lastOwn: null, fightOwn: null, twistDue: false, rumourZone: null, rumourShown: false };
     if (opt && opt.allure) { st.allure = true; st.looks = []; st.helper = false; }      // the mark of a game that plays Allure; a game begun without it never asks
     if (!(opt && opt.tongues === null)) st.tongues = (opt && opt.tongues && Math.min(TONGUES, opt.tongues)) || TONGUES;      // how many languages the place names were drawn from; null: an export without the number, of an earlier game
-    if (whole) { Object.assign(st, { powers: true, pool: {}, uses: {}, ever: {}, here: {}, lend: null, edged: false, rested: false, tithed: 0, fate: null, lastPow: null }); if (FF && opt.fights === 'full') { st.fights = 'full'; st.fights0 = 'full'; } fillPools(st, 'all'); }      // the mark of a game that plays what the character is
+    if (whole) { Object.assign(st, { powers: true, pool: {}, uses: {}, ever: {}, here: {}, lend: null, edged: false, rested: false, tithed: 0, fate: null, lastPow: null }); if (FF && opt.fights === 'full') { st.fights = 'full'; st.fights0 = 'full'; } const law = opt.law == null ? LAW : Math.min(LAW, Math.max(1, Math.round(Number(opt.law)) || 1)); if (law > 1) st.law = law; fillPools(st, 'all'); }      // the mark of a game that plays what the character is
     const c = camp(st);
     if (!c.zones || !c.zones.length || !c.chain || !c.chain.length) throw new Error('the campaign of this seed has no zones or no chain');
     st.clocks = c.zones.map(() => 0); st.came = c.zones.map(() => false);
@@ -1597,14 +1609,14 @@ function make(dep) {
     return st;
   }
   // export and import: the seed, the character, the choices and the dice play the same game again
-  const exportGame = st => JSON.stringify(Object.assign({ game: '3MC play solo', v: SAVE_V, seed: st.seed, character: st.char, steps: st.steps, guide: !!st.guide }, st.allure ? { allure: true } : {}, st.powers ? { powers: true } : {}, st.fights0 ? { fights: st.fights0 } : {}, st.tongues ? { tongues: st.tongues } : {}));
+  const exportGame = st => JSON.stringify(Object.assign({ game: '3MC play solo', v: SAVE_V, seed: st.seed, character: st.char, steps: st.steps, guide: !!st.guide }, st.allure ? { allure: true } : {}, st.powers ? { powers: true } : {}, st.fights0 ? { fights: st.fights0 } : {}, st.law > 1 ? { law: st.law } : {}, st.tongues ? { tongues: st.tongues } : {}));
   function replay(saved) {
     const g = typeof saved === 'string' ? JSON.parse(saved) : saved;
     if (!g || !Array.isArray(g.steps) || g.seed == null) throw new Error('this is not an exported game');
     const none = () => { throw new Error('the saved dice run out'); };
     if (g.powers === true && !PW) throw new Error('this page could not load the abilities of that game');
     if (g.fights === 'full' && !FF) throw new Error('this page could not load the full fight of that game');
-    const st = newGame(g.seed, g.character, none, { guide: g.guide === true, allure: g.allure === true, powers: g.powers === true, fights: g.fights === 'full' ? 'full' : null, tongues: Number.isInteger(g.tongues) && g.tongues > 0 ? g.tongues : null });
+    const st = newGame(g.seed, g.character, none, { guide: g.guide === true, allure: g.allure === true, powers: g.powers === true, law: g.law || 1, fights: g.fights === 'full' ? 'full' : null, tongues: Number.isInteger(g.tongues) && g.tongues > 0 ? g.tongues : null });
     for (const s of g.steps) {
       if (st.phase === 'end') throw new Error('the export goes on after the ending');
       FEED = (s.d || []).slice().reverse();          // read from the end: the first die rolled comes first
@@ -1616,8 +1628,9 @@ function make(dep) {
   if (dep.fight && dep.fight.make && PW && PW.FULL && dep.campaign.sized && dep.campaign.beast && T.full && DATA.tables && DATA.tables.beasts) FF = dep.fight.make({ S: S, CG: CG, DATA: DATA, C: C, T: T, X: X, PW: PW, num: num, upperFirst: upperFirst, lowerFirst: lowerFirst, plus: plus, fill: fill, put: put, die: die, rollOff: rollOff, unsuited: unsuited, BARE: BARE, rollExpr: rollExpr, odds: odds, putRoll: putRoll, gfirst: gfirst, gwhy: (st, r) => { if (!st.guide) return; if (r.attack.die === 1) gfirst(st, 'nat1', {}); if (r.attack.die === 20 || r.answer.die === 20) gfirst(st, 'nat20', {}); }, gsay: gsay, settle: settle, small: small,
     zone: zone, zoneIx: zoneIx, camp: camp, clockFull: clockFull, scene: scene, vars: vars, held: held, auto: auto, valueOf: valueOf, ceilingOf: ceilingOf, wayScore: wayScore, tick: tick, won: won, lostTry: lostTry, result: result, finish: finish, rumourCheck: rumourCheck, heldLine: heldLine, lentLine: lentLine, useLend: useLend, lendFits: lendFits, spellLevel: spellLevel, powerRoll: powerRoll, powerDice: powerDice, average: average, diceMax: diceMax,
     pay: pay, lacks: lacks, isBlow: isBlow, isCast: isCast, saysOf: saysOf, SAYS: SAYS, mods: mods, serves: serves, blowDice: blowDice, blowText: blowText, weaponDie: weaponDie, stepUp: stepUp, answerList: answerList, sideText: sideText, OPEN: OPEN, ASPECT_OF: ASPECT_OF, shown: shown, mirOf: mirOf, tale: tale, poolMax: poolMax, fillPools: fillPools, rageDis: rageDis, readOwn: readOwn, quoted: quoted,
-    noClass: noClass, manyDice: manyDice, buildN: (ch, b) => (ch.buildTypes || {})[b] || 0, listArms: n => LIST.arms[noClass(n)], beastOf: beastOf, OWN_MAX: OWN_MAX });
-  return { fights: fights, setFights: setFights, fullFight: FF, playsFull: !!FF, question: st => (inFull(st) ? FF.question(st) : ''), autoStep: st => (inFull(st) ? FF.autoStep(st) : null), plan: st => (inFull(st) && st.phase !== 'fate' ? FF.plan(st) : null), FULL_SIMPLIFIES: FF ? dep.fight.FULL_SIMPLIFIES : [], newGame: newGame, ways: ways, own: own, look: look, ownMove: ownMove, lookAround: lookAround, firstLook: firstLook, allureOdds: allureOdds, door: door, ownText: ownText, ownList: ownList, aspectsFor: aspectsFor, choose: choose, fightAct: fightAct, act: act, done: done, ending: ending, tell: tell, status: status, save: save, load: load,
+    noClass: noClass, manyDice: manyDice, buildN: (ch, b) => (ch.buildTypes || {})[b] || 0, listArms: n => LIST.arms[noClass(n)], beastOf: beastOf, OWN_MAX: OWN_MAX, SAVE_V: SAVE_V, ceiling: ceiling, weaponDice: weaponDice, character: c => character(c), hpMaxOf: hpMaxOf, rankOf: rankOf, lawOf: lawOf, LAW: LAW, isBolt: isBolt, fightWords: fightWords, hasGuide: k => !!(G[k] && G[k].length), act: act, ways: ways, own: own, powers: powers, pools: pools, advice: advice,
+    withDice: (list, fn) => { FEED = (list || []).slice().reverse(); try { const x = fn(); if (FEED.length) throw new Error('dice left over in a step'); return x; } finally { FEED = null; } } });
+  return { duel: FF ? FF.duel : null, fightView: st => (FF ? FF.viewOf(st) : null), fights: fights, setFights: setFights, fullFight: FF, playsFull: !!FF, question: st => (inFull(st) ? FF.question(st) : ''), autoStep: st => (inFull(st) ? FF.autoStep(st) : null), plan: st => (inFull(st) && st.phase !== 'fate' ? FF.plan(st) : null), FULL_SIMPLIFIES: FF ? dep.fight.FULL_SIMPLIFIES : [], DUEL_SIMPLIFIES: (FF && dep.fight.DUEL_SIMPLIFIES) || [], newGame: newGame, ways: ways, own: own, look: look, ownMove: ownMove, lookAround: lookAround, firstLook: firstLook, allureOdds: allureOdds, door: door, ownText: ownText, ownList: ownList, aspectsFor: aspectsFor, choose: choose, fightAct: fightAct, act: act, done: done, ending: ending, tell: tell, status: status, save: save, load: load,
     exportGame: exportGame, replay: replay, scene: scene, world: world, setGuide: setGuide, advice: advice, powers: powers, usePower: usePower, pools: pools, poolMax: poolMax, powerCount: powerCount, held: held, restAct: restAct, luckAct: luckAct, luckSpec: luckSpec, powerRoll: powerRoll, valueOf: valueOf, tonguesOf: tonguesOf, TONGUES: TONGUES, playsPowers: !!PW, odds: odds, pct: pct, character: character, pickCharacter: pickCharacter, sheetLine: sheetLine, hpMaxOf: hpMaxOf, campaignOf: camp, weaponDice: weaponDice,
     WAYS: WAYS, ACTS: ACTS, ENDINGS: ENDINGS, SIMPLIFIES: SIMPLIFIES, ENDING_RULES: ENDING_RULES, GUIDE_RULES: GUIDE_RULES, TRIES: TRIES, ROUNDS: ROUNDS, OPEN: OPEN, SCORES: SCORES, ASPECTS: ASPECTS, OWN_MAX: OWN_MAX, EMPTY: EMPTY, VERSION: 'play solo v6, with full fights' };
 }
