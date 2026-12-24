@@ -267,19 +267,20 @@ The goblinkin are the Dark Ælfs. The Trows are of their stock too: Medium, Char
 | Eyes | On something far behind you | On what you are carrying |
 | Body | At rest | Grown toward its sin |
 
-**Seven kinds, seven sins.** An Ælf has a temptation. A Dark Ælf has a master.
+**The seven sins.** An Ælf has a temptation. A Dark Ælf has a master. Each kind has its usual sin, and the old tales give it a second: choose one.
 
-| Kind | Its sin | How it shows |
-| --- | --- | --- |
-| Goblin | Greed | Long fingers. It counts your coins while you talk |
-| Kobold | Envy | It lives in other people’s houses, and thinks of them as its own |
-| Orc | Wrath | All shoulders. Doors are a suggestion |
-| Hobgoblin | Pride | A very straight back, even when it runs |
-| Troll, ogre | Gluttony | All jaw. It has never met a stranger, only a meal |
-| Bugbear | Sloth | It does not hunt. It waits until you are close enough |
-| Trow | Lust | The fairest of the seven. You see exactly what it wants, and you go anyway |
+| Kind | Its sin | Or | How it shows |
+| --- | --- | --- | --- |
+| Goblin | Greed | Envy | Long fingers. It counts your coins while you talk |
+| Kobold | Envy | Wrath | It lives in other people’s houses, and thinks of them as its own |
+| Orc | Wrath | Gluttony | All shoulders. Doors are a suggestion |
+| Hobgoblin | Pride | Sloth | A very straight back, even when it runs |
+| Troll | Gluttony | Greed | All jaw. It has never met a stranger, only a meal |
+| Ogre | Gluttony | Pride | It sets a fine table, and you are on it |
+| Bugbear | Sloth | Gluttony | It does not hunt. It waits until you are close enough |
+| Trow | Lust | Envy | The fairest of them all. You see exactly what it wants, and you go anyway |
 
-When the sin has eaten all the rest, what is left is called a demon: there is one for every sin. The devils stand above them, and they did not climb there. They fell.
+When the sin has eaten all the rest, what is left is called a demon. Some demons serve a chief. Others follow no one. A great demon and a devil stand on the same step, and came to it by different roads: the demon climbed, the devil fell.
 
 **Warning: evil by nature.** This goes for every goblinkin and for the undead. Born hungry, never got better. You may play one against its nature. Tell your World Master before your party finds out.
 
