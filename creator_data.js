@@ -247,26 +247,28 @@ var VOICES = {
 // "form" is how a kind reads on the sheet; without it the kind stands alone. A people no family names still shows, on a line of its own.
 var DW = 'Dwarves (Stonehammer, Ironfoot, Crystalson)', BE = 'Beastfolk, Half-Beasts (Satyrs, Centaurs, Minotaurs and so on)', EL = 'Elementals (solid, liquid, gas, plasma)',
   SP = 'Spectre (undying accursed), Legendary Soul', EN = 'Engineered (droids, clones)';
-// The tree of the peoples: six trunks. A trunk that is evil by nature carries the label.
+// The tree of the peoples: eight trunks. A trunk that is evil by nature carries the label.
 var TRUNKS = {
-  'Ækur': { text: 'Ækur, matter that woke' },
+  'Homelanders': { text: 'Homelanders' },
+  'Far Travelers': { text: 'Far Travelers, from other stars' },
+  'Ækur': { text: 'Ækur, made and not born' },
   'Ælfs': { text: 'Ælfs, the lawful' },
   'Fæ': { text: 'Fæ, the chaotic' },
   'Dark Ælfs': { text: 'Dark Ælfs, evil by nature', evil: true },
   'Demi-Fæ': { text: 'Demi-Fæ, evil by nature', evil: true },
   'Æsars': { text: 'Æsars, the greater spirits' }
 };
-// each kind of Dark Ælf serves one sin: the usual one first, then the one the old tales give it
-var SINS = { Goblin: ['greed', 'envy'], Kobold: ['envy', 'wrath'], Orc: ['wrath', 'gluttony'], Hobgoblin: ['pride', 'sloth'], Troll: ['gluttony', 'greed'], Ogre: ['gluttony', 'pride'], Bugbear: ['sloth', 'gluttony'], Trow: ['lust', 'envy'] };
+// each kind of Dark Ælf serves one sin: the usual one first, then those the old tales give it
+var SINS = { Goblin: ['greed', 'envy', 'gluttony'], Kobold: ['envy', 'wrath', 'pride'], Orc: ['wrath', 'gluttony', 'greed'], Hobgoblin: ['pride', 'sloth', 'lust'], Troll: ['gluttony', 'greed', 'lust', 'wrath'], Ogre: ['gluttony', 'pride', 'greed'], Bugbear: ['sloth', 'gluttony'], Trow: ['lust', 'envy', 'sloth'] };
 var EVIL_LABEL = 'Born hungry, never got better. You may play one against its nature. Tell your World Master before your party finds out.';
 var PEOPLE_FAMILIES = [
-  { trunk: 'Ækur', line: 'Humans', one: 'Human', row: 'Humans' },
-  { trunk: 'Ækur', line: 'Mutants', one: 'Mutant', row: 'Mutants', race: true, mutation: true },          // of any race, and a size,
-  { trunk: 'Ækur', line: 'Variants', one: 'Variant', row: 'Variants', race: true, variation: true },
-  { trunk: 'Ækur', line: 'Far Travelers', note: 'Far Travelers begin their journey at level 6, as Intermediates.', kinds: [['Greys', 'Greys (5)'], ['Paralaxians', 'Paralaxians (6)'], ['Ghariz', 'Ghariz (11)'], ['Khazarians', 'Khazarians (7)'],
+  { trunk: 'Homelanders', line: 'Humans', one: 'Human', row: 'Humans' },
+  { trunk: 'Homelanders', line: 'Mutants', one: 'Mutant', row: 'Mutants', race: true, mutation: true },          // of any race, and a size,
+  { trunk: 'Homelanders', line: 'Variants', one: 'Variant', row: 'Variants', race: true, variation: true },
+  { trunk: 'Far Travelers', line: 'Far Travelers', note: 'Far Travelers begin their journey at level 6, as Intermediates.', kinds: [['Greys', 'Greys (5)'], ['Paralaxians', 'Paralaxians (6)'], ['Ghariz', 'Ghariz (11)'], ['Khazarians', 'Khazarians (7)'],
     ['Lykwarians', 'Lykwarians (1 Greater Ability)'], ['Frezian', 'Frezian (8)'], ['Levrosians', 'Levrosians'], ['Idics', 'Idics'], ['Orosians', 'Orosians (1 Greater Ability)'], ['Intactavians', 'Intactavians'], ['Vyrohk', 'Vyrohk'], ['Unkovians', 'Unkovians']] },
+  { trunk: 'Far Travelers', line: 'Hybrids', one: 'Hybrid', row: 'Hybrids', parents: true },
   { trunk: 'Ækur', line: 'Engineered', kinds: [['Droid', EN], ['Clone', EN], ['Robot', 'Robot'], ['Scrapborn', 'Scrapborn'], ['Cyborg', 'Cyborg']] },
-  { trunk: 'Ækur', line: 'Hybrids', one: 'Hybrid', row: 'Hybrids', parents: true },
   { trunk: 'Ælfs', line: 'Elves', kinds: [['High Elf', 'High Elf'], ['Wood Elf', 'Wood Elf'], ['Star Elf', 'Star Elf']] },
   { trunk: 'Ælfs', line: 'Dwarves', form: '{} Dwarf', kinds: [['Stonehammer', DW], ['Ironfoot', DW], ['Crystalson', DW]] },
   { trunk: 'Fæ', line: 'Fae', kinds: [['Gnome', 'Gnomes'], ['Tall gnome', 'Tall gnomes'], ['Leprechaun', 'Leprechauns'], ['Fairy', 'Fairies']] },
