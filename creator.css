@@ -29,6 +29,11 @@
 .cr-in,.cr-sel,.ld textarea{font:16px 'Cormorant Garamond',Georgia,serif;min-height:44px;padding:0 10px;border:1px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);width:100%;max-width:100%}
 .ld textarea{padding:8px 10px;min-height:88px}
 .cr-ab{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:start;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.cr-ab>.cr-two{display:grid;gap:4px;opacity:1}
+.cr-in1{padding-left:10px;border-left:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}
+.cr-tick{border-color:transparent;padding:4px 0;gap:10px;font:500 17px 'Cormorant Garamond',Georgia,serif}
+.cr-box{width:24px;height:24px;flex:none;border:2px solid var(--ink);border-radius:4px;display:inline-grid;place-items:center;font:600 16px/1 Cinzel,'Times New Roman',serif}
+.cr-tick[aria-checked=true] .cr-box{background:var(--acc);border-color:var(--acc);color:#fff}
 .cr-dim>div{opacity:.6}.cr-dim .cr-why{opacity:1}
 .cr-line{margin:6px 0 10px}
 .cr-small{font-size:14px;opacity:.85}

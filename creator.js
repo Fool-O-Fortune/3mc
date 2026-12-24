@@ -2,6 +2,7 @@
    Part 1 is the logic, with no screen: what a class asks, the lowest level at which its label can be held, "choose for me",
    and every change the page can make to a character. The tests run it in node.
    Part 2 is the screen. It mounts into #creator and needs RULES3MC, Engine3MC, CREATOR_DATA3MC and Flavour3MC;
+   ABILITIES3MC (abilities_data.js) gives the magical and the weapon abilities, through the engine;
    CAMPAIGN_DATA gives the eras and their peoples; CREATOR_DATA3MC.PEOPLE_FAMILIES sorts them in families (the first list of step 1) and kinds (the second).
    NAMES3MC (names.js, with seed.js) makes the random name.
    Kept in this browser only: "3mc.character.v1" (the character being made, the same text as the download) and
@@ -42,6 +43,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     c.aspects = a; c.scores = s; c.buildTypes = b;
     c.perks = Array.isArray(c.perks) ? c.perks.filter(p => typeof p === 'string') : [];
     c.classAbilities = Array.isArray(c.classAbilities) ? c.classAbilities.filter(q => q && typeof q.cls === 'string' && typeof q.name === 'string').map(q => ({ cls: q.cls, name: q.name, kind: q.kind == null ? '' : String(q.kind) })) : [];
+    for (const f of ['magic', 'arms']) c[f] = Array.isArray(c[f]) ? c[f].filter(n => typeof n === 'string') : [];    // an older character has neither: both start empty
     const cl = c.classes || {}; c.classes = { base: typeof cl.base === 'string' ? cl.base : null, advanced: typeof cl.advanced === 'string' ? cl.advanced : null, apex: typeof cl.apex === 'string' ? cl.apex : null };
     for (const f of TEXT) c[f] = c[f] == null ? '' : String(c[f]);
     { const k = onlyKind(c.people); if (k) c.kind = k; }                       // a row that is one kind of its line says its kind by itself
@@ -277,15 +279,17 @@ function makeLogic(E, R, DATA, CAMP, F) {
   const plain = m => String(m || '').replace(/\bthe WM ticks it\b/g, 'the World Master judges it').replace(/\bWM\b/g, 'World Master')
     .replace(/needs the base label/, 'needs a base class with three of its abilities').replace(/needs the advanced label/, 'needs an advanced class with three of its abilities');
   // can the things held have been bought in some order? each asks a number of Ability Points spent before it
-  function orderProblem(c) {
+  function orderFail(c) {
     const items = [];
     for (const t of BT_LIST) for (let i = 0; i < (c.buildTypes[t] || 0); i++) items.push({ g: 0, what: t });
     for (const p of c.perks) items.push({ g: (PERK[p] && PERK[p].needs_AP_spent) || 0, what: p });
     for (const x of c.classAbilities) { const k = CLASS[x.cls], ab = k && k.abilities.find(a => a.name === x.name); items.push({ g: ab ? E.abilityGate(x.cls, ab) : 0, what: x.name + ' (' + x.cls + ')' }); }
+    for (const key of ['magic', 'arms']) c[key].forEach((n, i) => items.push({ g: E.gateOf(n, E.times(c[key].slice(0, i + 1), n)), what: n, key, i }));
     items.sort((a, b) => a.g - b.g);
-    for (let i = 0; i < items.length; i++) if (items[i].g > i) return items[i].what + ' needs ' + items[i].g + ' Ability Points spent before it';
-    return '';
+    for (let i = 0; i < items.length; i++) if (items[i].g > i) return items[i];
+    return null;
   }
+  const orderProblem = c => { const f = orderFail(c); return f ? f.what + ' needs ' + f.g + ' Ability Points spent before it' : ''; };
   function audit(c) {
     const out = E.validate(c).map(plain), add = m => { if (!out.includes(m)) out.push(m); };
     const seen = {};
@@ -319,6 +323,10 @@ function makeLogic(E, R, DATA, CAMP, F) {
     return bad.length ? no(bad[0] + '.') : yes(c);
   }
   const dropClass = (c, st) => { const nm = c.classes[st]; if (!nm) return; c.classAbilities = c.classAbilities.filter(x => x.cls !== nm); c.classes[st] = null; };
+  const weaponFits = c => { const w = E.WEAPONS.find(x => x.class === c.weapon); return !!w && E.canWeapon(c, w).ok; };
+  // the names of the magical and weapon abilities that a has and b no longer has, for the note
+  const goneNames = (a, b) => { const out = []; for (const key of ['magic', 'arms']) for (const n of a[key].filter((x, i) => a[key].indexOf(x) === i)) if (E.times(a[key], n) > E.times(b[key], n)) out.push(n); return out; };
+  const goneWords = (a, b) => { const l = goneNames(a, b); return l.length ? ' Handed back: ' + l.join(', ') + '.' : ''; };
   // after the level, the curse or the main Aspect changed: hand back whatever no longer fits, the last bought first
   function repair(c) {
     for (let guard = 0; guard < 500; guard++) {
@@ -328,6 +336,8 @@ function makeLogic(E, R, DATA, CAMP, F) {
       const sc = SCORES.find(s => c.scores[s] > E.scoreCap(c, s)); if (sc) { c.scores[sc]--; continue; }
       if (sum(c.scores) > B.scores) { const s = SCORES.slice().sort((x, y) => c.scores[y] - c.scores[x])[0]; c.scores[s]--; continue; }
       const bt = BT_LIST.find(t => c.buildTypes[t] > Math.max(0, c.scores[BT[t]])); if (bt) { c.buildTypes[bt]--; continue; }
+      if (c.weapon && !weaponFits(c)) { c.weapon = null; continue; }
+      const mf = E.misfits(c)[0]; if (mf) { c[mf.key].splice(mf.i, 1); continue; }
       const pk = c.perks.find(p => !PERK[p] || E.unmet(c, PERK[p].needs).length || (PERK[p].needs_perk && !c.perks.includes(PERK[p].needs_perk))); if (pk) { c.perks.splice(c.perks.indexOf(pk), 1); continue; }
       const stray = c.classAbilities.findIndex(x => { const k = CLASS[x.cls], ab = k && k.abilities.find(a => a.name === x.name); return !ab || c.classes[k.step] !== x.cls || E.unmet(c, ab.needs).length > 0; });
       if (stray >= 0) { c.classAbilities.splice(stray, 1); continue; }
@@ -337,6 +347,8 @@ function makeLogic(E, R, DATA, CAMP, F) {
           (st === 'apex' && (!E.labelEarned(c, c.classes.advanced) || !c.apexDoor || !E.treeOf(nm).some(t => t.advanced === c.classes.advanced)));
         if (bad) { dropClass(c, st); dropped = true; break; } }
       if (dropped) continue;
+      if (E.left(c).ap < 0) { const key = c.arms.length ? 'arms' : c.magic.length ? 'magic' : ''; if (key) { c[key].pop(); continue; } }
+      else { const f = orderFail(c); if (f && f.key) { c[f.key].splice(f.i, 1); continue; } }
       if (E.left(c).ap < 0 || orderProblem(c)) {
         if (c.perks.length && (E.left(c).ap < 0 ? true : c.perks.some(p => (PERK[p].needs_AP_spent || 0) > 0))) { c.perks.pop(); continue; }
         if (c.classAbilities.length) { c.classAbilities.pop(); continue; }
@@ -345,7 +357,6 @@ function makeLogic(E, R, DATA, CAMP, F) {
       }
       break;
     }
-    if (c.weapon) { const w = E.WEAPONS.find(x => x.class === c.weapon); if (!w || !E.canWeapon(c, w).ok) c.weapon = null; }
     if (c.armour && c.armour !== 'None') { const a = E.ARMOURS.find(x => x.class === c.armour); if (!a || !E.canGear(c, a).ok) c.armour = 'None'; }
     if (c.shield) { const s = E.SHIELDS.find(x => x.name === c.shield); if (!s || !E.canGear(c, s).ok) c.shield = null; }
     return tidy(c);
@@ -544,13 +555,21 @@ function makeLogic(E, R, DATA, CAMP, F) {
   function setLevel(c0, lv) {
     if (!LEVELS.includes(lv)) return no(lv < LEVELS[0] ? 'Level ' + LEVELS[0] + ' is the lowest.' : 'Level ' + TOP + ' is the highest.');
     const c = clone(c0); c.level = lv; repair(c);
-    return yes(c, handedBack(c0, c) ? 'Level ' + lv + '. What no longer fits this level was handed back: check your points.' : '');
+    return yes(c, handedBack(c0, c) ? 'Level ' + lv + '. What no longer fits this level was handed back: check your points.' + goneWords(c0, c) : '');
   }
-  function setCurse(c0, rank) { const c = clone(c0), was = E.curseRank(c0.curse); c.curse = E.curseRank(rank); repair(c); return yes(c, handedBack(c0, c) ? 'You have ' + (CURSE_AP[was] - CURSE_AP[c.curse]) + ' Ability Points fewer: the last bought were handed back.' : ''); }
-  function setMain(c0, a) { if (!ASPECTS.includes(a)) return no('No such Aspect.'); const c = clone(c0); c.main = a; repair(c); return yes(c, handedBack(c0, c) ? 'Main Aspect: ' + a + '. What no longer fits was handed back.' : ''); }
+  function setCurse(c0, rank) { const c = clone(c0), was = E.curseRank(c0.curse); c.curse = E.curseRank(rank); repair(c); return yes(c, handedBack(c0, c) ? 'You have ' + (CURSE_AP[was] - CURSE_AP[c.curse]) + ' Ability Points fewer: the last bought were handed back.' + goneWords(c0, c) : ''); }
+  function setMain(c0, a) { if (!ASPECTS.includes(a)) return no('No such Aspect.'); const c = clone(c0); c.main = a; repair(c); return yes(c, handedBack(c0, c) ? 'Main Aspect: ' + a + '. What no longer fits was handed back.' + goneWords(c0, c) : ''); }
   const step1 = (c0, r, fn, d) => { if (!r.ok) return no(plain(r.why) + '.'); if (d > 0) { const c = clone(c0); fn(c); return yes(tidy(c)); } return attempt(c0, fn); };
-  const aspect = (c0, a, d) => step1(c0, E.canAspect(c0, a, d), c => { c.aspects[a] += d; }, d);
-  const score = (c0, s, d) => step1(c0, E.canScore(c0, s, d), c => { c.scores[s] += d; }, d);
+  // lowering an Aspect or a score: a class, a perk or a weapon that stands on it holds it, as before; magical and weapon abilities are handed back
+  function lower(c0, r, fn) {
+    if (!r.ok) return no(plain(r.why) + '.');
+    const t = attempt(c0, fn); if (t.ok) return t;
+    const c = clone(c0); fn(c); const mine = E.misfits(c).map(m => plain(m.name + ': ' + m.why)); if (!mine.length) return t;
+    const before = audit(c0), other = audit(c).filter(m => !before.includes(m) && !mine.includes(m)); if (other.length) return no(other[0] + '.');
+    repair(c); return yes(c, 'What no longer fits was handed back.' + goneWords(c0, c));
+  }
+  const aspect = (c0, a, d) => { const r = E.canAspect(c0, a, d), fn = c => { c.aspects[a] += d; }; return d > 0 ? step1(c0, r, fn, d) : lower(c0, r, fn); };
+  const score = (c0, s, d) => { const r = E.canScore(c0, s, d), fn = c => { c.scores[s] += d; }; return d > 0 ? step1(c0, r, fn, d) : lower(c0, r, fn); };
   const buildType = (c0, t, d) => step1(c0, E.canBT(c0, t, d), c => { c.buildTypes[t] += d; }, d);
   function perk(c0, name) {
     if (!PERK[name]) return no('No such perk.');
@@ -558,12 +577,30 @@ function makeLogic(E, R, DATA, CAMP, F) {
     const r = E.canPerk(c0, name); if (!r.ok) return no(plain(r.why) + '.');
     const c = clone(c0); c.perks.push(name); return yes(c);
   }
-  function weapon(c0, cls) { if (cls == null || cls === c0.weapon) { const c = clone(c0); c.weapon = null; return yes(c); }
-    const w = E.WEAPONS.find(x => x.class === cls); if (!w) return no('No such weapon class.'); const r = E.canWeapon(c0, w); if (!r.ok) return no(plain(r.why) + '.'); const c = clone(c0); c.weapon = cls; return yes(c); }
+  // magical abilities (key 'magic') and weapon abilities (key 'arms'): take one, or one more rank; d = -1 hands the last rank back, and what stood on it
+  function take(c0, key, name, d) {
+    const e = (key === 'magic' ? E.MAGIC : E.ARMS)[name], n = E.times(c0[key], name);
+    if (!e && !n) return no('No such ability.');
+    if (d < 0 || (d == null && (!e || n >= (e.ranks || 1)))) {
+      if (!n) return no('You do not hold it.');
+      const was = E.misfits(c0).map(m => m.name), r = attempt(c0, c => { c[key].splice(c[key].lastIndexOf(name), 1);
+        for (let m; (m = E.misfits(c).find(x => !x.gate && !was.includes(x.name)));) c[m.key].splice(m.i, 1); });
+      if (r.ok) { const l = goneNames(c0, r.c).filter(x => x !== name); if (l.length) r.note = 'Handed back with it: ' + l.join(', ') + '.'; }
+      return r;
+    }
+    if (n >= (e.ranks || 1)) return no('All ' + e.ranks + ' ranks are yours.');
+    const r = key === 'magic' ? E.canMagic(c0, name) : E.canArm(c0, name); if (!r.ok) return no(plain(r.why) + '.');
+    const c = clone(c0); c[key].push(name); return yes(c);
+  }
+  const magic = (c0, name, d) => take(c0, 'magic', name, d), arm = (c0, name, d) => take(c0, 'arms', name, d);
+  // another free weapon: what stood on the old one goes back, and a Proficiency that was paid for and is free now gives its point back
+  function rearm(c0, cls) { const c = clone(c0), before = audit(c0); c.weapon = cls; for (let m; (m = E.misfits(c)[0]);) c[m.key].splice(m.i, 1); if (audit(c).some(m => !before.includes(m))) repair(c); return yes(c, goneWords(c0, c).trim()); }
+  function weapon(c0, cls) { if (cls == null || cls === c0.weapon) return rearm(c0, null);
+    const w = E.WEAPONS.find(x => x.class === cls); if (!w) return no('No such weapon class.'); const r = E.canWeapon(c0, w); if (!r.ok) return no(plain(r.why) + '.'); return rearm(c0, cls); }
   function armour(c0, cls) { const a = E.ARMOURS.find(x => x.class === cls); if (!a) return no('No such armour.'); const r = E.canGear(c0, a); if (!r.ok) return no(plain(r.why) + '.'); const c = clone(c0); c.armour = cls; return yes(c); }
   function shield(c0, name) { if (name == null || name === c0.shield) { const c = clone(c0); c.shield = null; return yes(c); }
     const s = E.SHIELDS.find(x => x.name === name); if (!s) return no('No such shield.'); const r = E.canGear(c0, s); if (!r.ok) return no(plain(r.why) + '.'); const c = clone(c0); c.shield = name; return yes(c); }
-  function pickWeapon(c0) { const w = weaponFor(c0, c0.classes.base || (c0.aim && (chainsFor(c0.aim)[0] || [])[0]) || null); if (!w) return no('No weapon class fits your scores yet: most ask a point of Agility or Strength.'); const c = clone(c0); c.weapon = w; return yes(c, 'Picked for you: a ' + w + ' weapon.'); }
+  function pickWeapon(c0) { const w = weaponFor(c0, c0.classes.base || (c0.aim && (chainsFor(c0.aim)[0] || [])[0]) || null); if (!w) return no('No weapon class fits your scores yet: most ask a point of Agility or Strength.'); const r = rearm(c0, w); return yes(r.c, 'Picked for you: a ' + w + ' weapon.' + (r.note ? ' ' + r.note : '')); }
   // the choice an ability holds: the pool is what its own text says
   function choiceSpec(cls, ab) {
     if (/learn one tier-1 ability from any other base/i.test(ab.effect || '')) {
@@ -658,7 +695,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     if (step === 0) return !c.era ? 'Start here: choose an era.' : !c.people ? (lineOpen ? 'Now choose its kind in the second list.' : 'Now choose a people.') : !c.background ? 'Now choose a background, or roll a d100.' : 'This step is done. Press Next for your level and your class.';
     if (step === 1) return !c.aim && !c.classes.base ? 'Set your level, then tap a class to hear it. Not sure? Tap one and press Choose for me.' : 'Press Next to place your points, or tap another class to compare.';
     if (step === 2) return !c.main ? 'Mark one main Aspect first.' : l.aspects > 0 ? pl(l.aspects, 'Aspect point') + ' left to place.' : l.scores > 0 ? pl(l.scores, 'score point') + ' left to place.' : 'Your points are placed. Press Next for your abilities.';
-    if (step === 3) return l.ap > 0 ? pl(l.ap, 'Ability Point') + ' left: a build type, a perk or a class ability. Points may also be kept for later.' : 'Every Ability Point is spent. Press Next for your weapon.';
+    if (step === 3) return l.ap > 0 ? pl(l.ap, 'Ability Point') + ' left: a build type, a perk, a spell or a miracle, or a class ability. Points may also be kept for later.' : 'Every Ability Point is spent. Press Next for your weapon.';
     if (step === 4) return !c.weapon ? 'Pick one weapon: it comes free, with its Proficiency.' : 'Press Next for the last check.';
     return audit(c).length ? 'Fix what the check lists (Back takes you there), then keep your character.' : 'Every rule holds. Keep your character: save it, download it, or play.';
   }
@@ -674,7 +711,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
   return { allureWords, allureLine, fresh, adopt, toText, fromText, isBlank, peoplesOf, alsoOf, background, giftChoice, setEra, setPeople, setGiftPick, setBackground, rollBackground,
     peopleLines, lineOf, kindsOf, kindShown, peopleWords, bare, priceOf, raceOptions, refWords, birthGifts, giftPool, isDraft, familyNotes, setLine, setKind, nameKind, setRace, setMutation, variationsOf, presetOf, presetText, sizeChange, setParent, setRandom, randomName, surprise,
     audit, tidy, attempt, repair, orderProblem, chainsFor, needOptions, plan, plansFor, fits, construct, build, minInfo, minLevel, shortfall, apWords,
-    doorOf, classState, ability, abilityState, leave, setDoor, setLevel, setCurse, setMain, aspect, score, buildType, perk, weapon, armour, shield, pickWeapon,
+    doorOf, classState, ability, abilityState, leave, setDoor, setLevel, setCurse, setMain, aspect, score, buildType, perk, magic, arm, weapon, armour, shield, pickWeapon,
     choiceSpec, pick, technique, chooseForMe, voice, btLine, who, sheet, aimLine, hint, allChoices, plain,
     STEPS, TOP, LEVELS, TECH, TECH_BT, CURSE_AP, curseWords, LABEL_WORDS, can: r => ({ ok: r.ok, why: r.ok ? '' : r.why }) };
 }
@@ -698,7 +735,7 @@ const STEPS = [
   { t: 'Who you are', what: 'Where your character comes from: an era, a people, a background. No numbers here.' },
   { t: 'Level and class', what: 'The level says how much you can spend. A class is a road you may follow.' },
   { t: 'Aspects and scores', what: 'Body, Mind and Spirit, and the nine scores that stand on them: the numbers you add to a d20.' },
-  { t: 'Abilities', what: 'Spend your Ability Points: one point, one tick. In the order of the rulebook: build types and perks first, classes last.' },
+  { t: 'Abilities', what: 'Spend your Ability Points: one point, one tick. In the order of the rulebook: build types and perks first, then magic, classes last.' },
   { t: 'Weapon and armour', what: 'One weapon comes free with its Proficiency. Armour and a shield cost no points.' },
   { t: 'Check and keep', what: 'The numbers you roll, a check of every rule, and where your character is kept.' }
 ];
@@ -895,9 +932,74 @@ function pageAbilities() {
         '<div><b>' + esc(p.name) + '</b><br>' + esc(p.effect) + (!r.ok && r.why ? '<div class="cr-why">' + esc(r.why) + '</div>' : '') + '</div></div>'; }).join('') + '</div>';
     h += '</details>';
   }
-  h += head('Magical abilities', 'Spells and miracles are in the rulebook (2.2). The creator does not list them yet: write yours on the sheet.');
+  h += pageMagic();
   h += head('Classes', 'Each class opens to show the abilities you can take from it, and closes again. Three abilities of a class earn its label: the name of that class on your sheet.');
   return h + browser('b');
+}
+
+// ---------------------------------------------------------------- magical and weapon abilities: one row, one fold
+let onlyOpen = false;                // "Show only what I can take now"
+const takeOf = (key, name, d) => key === 'magic' ? L.magic(c, name, d) : L.arm(c, name, d);
+const canOf = (key, e) => { const r = key === 'magic' ? E.canMagic(c, e.n) : E.canArm(c, e.n); return { ok: r.ok, why: r.ok ? '' : L.plain(r.why) }; };
+function abilityRow(key, e, title) {
+  const n = E.times(c[key], e.n), max = e.ranks || 1, full = n >= max, r = full ? L.can(takeOf(key, e.n, -1)) : canOf(key, e), dim = !r.ok && !n;
+  const label = esc(e.n), rank = Math.min(n + 1, max), gate = E.gateOf(e.n, rank), asks = [E.needsText(E.rankNeeds(e, rank)), gate ? gate + ' Ability Points spent' : ''].filter(Boolean).join(', ');
+  const small = [max > 1 ? (n ? 'rank ' + n + ' of ' + max : max + ' ranks') : '', e.dp || '', e.kind === 'miracle' ? 'spends ' + e.levels + (e.levels === 1 ? ' level' : ' levels') : ''].filter(Boolean).join(' \u00B7 ');
+  const b = max === 1 ? btn(n ? '\u2713' : '+', r, () => apply(takeOf(key, e.n)), 'cr-sq' + (n ? ' cr-on' : ''), ' data-take="' + label + '" aria-label="' + (n ? 'Hand back ' : 'Take ') + label + '"')
+    : btn(full ? '\u2713' : '+', full ? { ok: false, why: 'All ' + max + ' ranks are yours.' } : r, () => apply(takeOf(key, e.n, 1)), 'cr-sq' + (n ? ' cr-on' : ''), ' data-take="' + label + '" aria-label="One more rank of ' + label + '"') +
+      (n ? btn('\u2212', L.can(takeOf(key, e.n, -1)), () => apply(takeOf(key, e.n, -1)), 'cr-sq', ' data-less="' + label + '" aria-label="Hand back one rank of ' + label + '"') : '');
+  const text = t => esc(cap(t)).replace(/\bPrice:/g, '<i>Price:</i>'), pw = E.powers(c);
+  let h = '<div class="cr-ab' + (dim ? ' cr-dim' : '') + '"><div class="cr-two">' + b + '</div><div><b>' + esc(title || e.n) + '</b>' + (small ? ' <small>' + esc(small) + '</small>' : '') + '<br>' + (asks ? '<i>' + (max > 1 && n && !full ? 'The next rank asks ' : 'Asks ') + esc(asks) + '.</i> ' : '');
+  h += e.kind === 'domain' ? '<b>Its Minor miracle, yours with the domain:</b> ' + text(e.text) + (e.body ? '<div class="cr-small"><i>In a priest\u2019s body:</i> ' + esc(e.body) + '</div>' : '') : e.kind === 'school' && !e.text ? 'It opens the spells below.' : text(e.text);
+  if (e.list) h += '<div class="cr-small">' + esc(e.list.join(' \u00B7 ')) + '</div>';
+  if (e.least && pw.spellLevel < e.least && (n || r.ok)) h += '<div class="cr-small"><b>Not cast yet:</b> its least Spell Level is ' + e.least + ', and your Insight reaches ' + pw.spellLevel + '.</div>';
+  if (e.ask) h += '<div class="cr-small"><b>Ask your World Master.</b> ' + esc(e.ask) + '</div>';
+  return h + (!r.ok && r.why ? '<div class="cr-why">' + esc(r.why) + '</div>' : '') + '</div></div>';
+}
+const openNow = (key, e) => E.times(c[key], e.n) < (e.ranks || 1) && canOf(key, e).ok;
+function fold(gid, key, title, list, inner) {      // list = the abilities under it, for the count beside its name
+  const mine = list.reduce((k, e) => k + E.times(c[key], e.n), 0), can = list.filter(e => openNow(key, e)).length;
+  if (onlyOpen && key === 'magic' && !mine && !can) return '';
+  return '<details class="cr-group" data-g="' + esc(gid) + '"' + (groups[gid] ? ' open' : '') + '><summary>' + esc(title) + ' <small>' + (mine ? mine + ' yours \u00B7 ' : '') + (can ? can + ' open now' : 'none open now') + '</small></summary>' + inner + '</details>';
+}
+const what = t => t ? '<p class="cr-what">' + esc(cap(t)) + '</p>' : '';
+function rowsOf(key, list, title) {                // rows, with a small heading where a part begins; the forms of Conjuration in a fold of their own
+  let h = '', part = '';
+  for (const e of list) {
+    if (key === 'magic' && onlyOpen && !E.times(c.magic, e.n) && !openNow('magic', e)) continue;
+    if ((e.part || '') !== part && e.part !== 'Conjuration') { part = e.part || ''; if (part) h += '<div class="cr-sub">' + esc(part) + '</div>' + what(E.ABIL.groups[part]); }
+    if (e.part !== 'Conjuration') h += abilityRow(key, e, title && title(e));
+    if (e.n === 'Conjuration') { const f = E.MAGIC_LIST.filter(x => x.part === 'Conjuration'); h += '<div class="cr-in1">' + fold('mConjuration', 'magic', 'The forms of Conjuration', f, f.filter(x => !onlyOpen || E.times(c.magic, x.n) || openNow('magic', x)).map(x => abilityRow('magic', x)).join('')) + '</div>'; }
+  }
+  return h;
+}
+function pageMagic() {
+  let h = head('Magical abilities', 'Spells, instincts and miracles, 1 Ability Point each. Knowledge asks Mind, faith asks Conviction. Open a list to see what stands in it.'); if (!E.ABIL) return h;
+  const p = E.powers(c), M = E.MAGIC_LIST, G = E.ABIL.groups, uniq = l => l.filter((x, i) => l.indexOf(x) === i), num = (n, w) => '<b>' + n + '</b> ' + w + (n === 1 ? '' : 's');
+  h += '<p class="cr-card" id="cr-powers">In a day you can do this: ' + num(p.casts, 'cast') + ' (your Awareness), ' + (p.spellLevel ? 'spells up to Spell Level <b>' + p.spellLevel + '</b> (your Insight)' : 'no Spell Level yet (it comes from Insight)') + ', and ' + num(p.miracles, 'miracle level') + ' (three times your Conviction).</p>';
+  h += '<button type="button" class="cr-b cr-tick" id="cr-only" role="checkbox" aria-checked="' + onlyOpen + '" data-h="' + on(() => { onlyOpen = !onlyOpen; note = ''; draw(); }) + '"><span class="cr-box" aria-hidden="true">' + (onlyOpen ? '\u2713' : '') + '</span>Show only what I can take now</button>';
+  const sect = (sec, inner) => { const l = M.filter(e => e.sec === sec); h += fold('m' + sec, 'magic', sec, l, what(G[sec]) + '<div class="cr-in1">' + inner(l) + '</div>') || '<p class="cr-wait">' + esc(sec) + ': nothing is open to you yet.</p>'; };
+  sect('Arcane Knowledge', l => uniq(l.map(e => e.grp)).map(g => { const of = l.filter(e => e.grp === g), subs = uniq(of.map(e => e.sub || ''));
+    if (subs[0] === '') return fold('m' + g, 'magic', g, of, rowsOf('magic', of));
+    const f = subs.map(s => { const x = of.filter(e => e.sub === s); return fold('m' + s, 'magic', s, x, rowsOf('magic', x)); }).join('');
+    return f ? '<div class="cr-sub">' + esc(g) + '</div>' + what(G[g]) + f : ''; }).join(''));
+  sect('Cosmic Instincts', l => rowsOf('magic', l));
+  sect('Divine Powers', l => { const f = l.filter(e => e.grp === 'Miracles'), d = l.filter(e => e.kind === 'domain'), r = l.filter(e => e.kind === 'rune');
+    const doms = d.map(e => { const x = l.filter(y => y.sub === e.sub && y.grp === e.grp); return fold('m' + e.n, 'magic', e.sub, x, rowsOf('magic', x, y => y.kind === 'domain' ? 'The domain of ' + y.sub : y.n.split(': ')[1])); }).join('');
+    const one = fold('mfirst', 'magic', 'The first miracles', f, '<p class="cr-what">Open to any domain: take a domain first.</p>' + rowsOf('magic', f)), ru = fold('mrunes', 'magic', r[0].grp, r, what(G[r[0].grp]) + rowsOf('magic', r));
+    return (doms ? '<div class="cr-sub">Domains</div><p class="cr-what">A domain is what you believe in. It costs 1 Ability Point, and its Minor miracle comes with it. Each larger miracle costs 1 more, and opens when your Conviction reaches its size: Moderate 3, Major 5, Grand 7, Divine Intervention 9.</p>' + doms : '') + (one || ru ? '<div class="cr-sub">For every domain, and runes</div>' : '') + one + ru; });
+  return h;
+}
+function pageArms() {
+  let h = head('More with weapons', 'Each costs 1 Ability Point. Proficiency always comes first: it is the training that a weapon class asks.'); if (!E.ABIL) return h;
+  const A = E.ARMS_LIST, tr = E.trained(c), of = k => A.filter(e => e.grp === k);
+  const f = (g, list, first) => { h += fold('w' + g, 'arms', g, list, (first ? '<p class="cr-what">' + esc(first) + '</p>' : '') + rowsOf('arms', list)); };
+  f('More weapon classes', of('More weapon classes').filter(e => e.cls !== c.weapon), 'The Proficiency of a second class, or a third. Without it, every attack with that class rolls with a disadvantage die.');
+  f('Strike', of('Strike').filter(e => tr.includes(e.cls) || c.arms.includes(e.n)), tr.length ? 'For one weapon class at a time: the classes you are trained with stand here.' : 'Pick your free weapon first: its two strikes appear here.');
+  f('Parry', of('Parry')); f('Two weapons', of('Two weapons'));
+  f('Mastery', of('Mastery'), 'Three ranks in one weapon class. The first needs its Proficiency, the second 6 Ability Points spent, the third 13.');
+  f('Linked weapons', of('Linked weapons'));
+  return h;
 }
 
 // ---------------------------------------------------------------- step 5: weapon and armour
@@ -906,6 +1008,7 @@ function pageGear() {
   h += '<div class="cr-chips">' + E.WEAPONS.map(w => { const onW = c.weapon === w.class, r = onW ? OK : L.can({ ok: E.canWeapon(c, w).ok, why: E.canWeapon(c, w).why });
     return btn(esc(w.class), r, () => apply(L.weapon(c, w.class)), onW ? 'cr-on' : '', ' data-weapon="' + esc(w.class) + '"'); }).join('') + btn('Pick one for me', OK, () => apply(L.pickWeapon(c)), 'cr-go', ' id="cr-weapon-me"') + '</div>';
   if (c.weapon) { const w = E.WEAPONS.find(x => x.class === c.weapon); if (w) h += '<p class="cr-small">Proficiency gives: ' + esc(w.proficiency_gives) + '</p>'; }
+  h += pageArms();
   h += head('Armour', 'Only the zone struck counts. Armour costs no Ability Point.') + '<div class="cr-chips">' + E.ARMOURS.map(a => { const onA = (c.armour || 'None') === a.class, r = onA ? OK : L.can({ ok: E.canGear(c, a).ok, why: E.canGear(c, a).why });
     return btn(esc(a.class), r, () => apply(L.armour(c, a.class)), onA ? 'cr-on' : '', ' data-armour="' + esc(a.class) + '"'); }).join('') + '</div>';
   h += head('Shield', 'Optional. Tap again to put it down.') + '<div class="cr-chips">' + E.SHIELDS.map(s => { const onS = c.shield === s.name, r = onS ? OK : L.can({ ok: E.canGear(c, s).ok, why: E.canGear(c, s).why });

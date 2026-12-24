@@ -2,11 +2,18 @@
    Every number comes from RULES (rules.js). A later ruling = one data edit.
    Armour and shields come from the core data. A door may hold more than one "or" (any_of, any_of_2, ...).
    A Req with "or", an ability's own Req and the capstone are checked.
-   The title on the sheet lives in ONE function, titleOf. It opens nothing and closes nothing. */
+   The title on the sheet lives in ONE function, titleOf. It opens nothing and closes nothing.
+   Spells, miracles and weapon abilities come from abilities_data.js when the page loads it. Without that file they still count
+   as Ability Points spent, and nothing else is asked of them. */
 (function (root) {
 'use strict';
-function make(R) {
-  const C = R.core;
+// the data of the magical and the weapon abilities: handed in, on the page, or beside this file
+function abilityData(A) {
+  if (A) return A; if (root.ABILITIES3MC) return root.ABILITIES3MC;
+  try { return typeof module !== 'undefined' && typeof require === 'function' ? require('./abilities_data.js') : null; } catch (e) { return null; }
+}
+function make(R, ABIL) {
+  const C = R.core, DATA2 = abilityData(ABIL);
   const ASPECTS = C.aspects.list;
   const SCORES = C.ability_scores.list;
   const BY_ASPECT = C.ability_scores.by_aspect;
@@ -36,7 +43,7 @@ function make(R) {
 
   function blank() {
     const c = { name: '', player: '', people: '', background: '', level: 1, main: null, curse: 0,
-      aspects: {}, scores: {}, buildTypes: {}, perks: [], classAbilities: [], classes: { base: null, advanced: null, apex: null },
+      aspects: {}, scores: {}, buildTypes: {}, perks: [], classAbilities: [], magic: [], arms: [], classes: { base: null, advanced: null, apex: null },
       apexDoor: false, weapon: null, armour: 'None', shield: null };
     for (const a of ASPECTS) c.aspects[a] = 0;
     for (const s of SCORES) c.scores[s] = 0;
@@ -47,7 +54,7 @@ function make(R) {
   // a curse at the start: rank 1, 2 or 3 gives 3, 4 or 5 Ability Points (an older character kept yes or no: yes is rank 1)
   const CURSE_AP = [0, 3, 4, 5], curseRank = x => x === true ? 1 : Math.min(3, Math.max(0, Math.trunc(Number(x)) || 0));
   const apBudget = c => budgets(c.level).ap + CURSE_AP[curseRank(c.curse)];
-  const apSpent = c => sum(c.buildTypes) + c.perks.length + c.classAbilities.length;
+  const apSpent = c => sum(c.buildTypes) + c.perks.length + c.classAbilities.length + (c.magic || []).length + (c.arms || []).length;
   const scoreCap = (c, s) => Math.min(CAP, c.aspects[ASPECT_OF[s]] * (c.main === ASPECT_OF[s] ? 2 : 1));
   const value = (c, k) => k in c.aspects ? c.aspects[k] : k in c.scores ? c.scores[k] : k in c.buildTypes ? c.buildTypes[k] : 0;
   const left = c => { const b = budgets(c.level); return { aspects: b.aspects - sum(c.aspects), scores: b.scores - sum(c.scores), ap: apBudget(c) - apSpent(c) }; };
@@ -112,6 +119,7 @@ function make(R) {
   }
   function canClass(c, name) {
     const k = CLASS[name], why = unmet(c, k.needs);
+    if (/no spell, miracle/i.test(k.needs_text || '') && listOf(c, 'magic').some(n => isMagic(MAGIC[n]))) why.push('needs no spell and no miracle of your own');
     if (k.step === 'advanced') {
       if (!c.classes.base) why.push('needs a base class first');
       else if (!labelEarned(c, c.classes.base)) why.push('needs the ' + c.classes.base + ' label (3 of its abilities)');
@@ -192,6 +200,73 @@ function make(R) {
   const allurePlace = (top, sharp) => top + Math.min(ALLURE.tenant, Math.max(0, Number(sharp) || 0));
   const yes = w => ({ ok: true, why: w || '' }), no = w => ({ ok: false, why: w });
 
+  // ---- magical abilities (c.magic) and weapon abilities (c.arms): lists of names in the order they were bought. One name = 1 Ability Point;
+  //      an ability of several ranks stands once for each rank. The free weapon is c.weapon and never stands in c.arms.
+  const MAGIC = {}, ARMS = {}, MAGIC_LIST = [], ARMS_LIST = [];
+  const weaponName = {}; for (const e of (DATA2 && DATA2.arms) || []) if (e.kind === 'proficiency') weaponName[e.cls] = e.n.replace(/ Proficiency$/, '');
+  for (const e of (DATA2 && DATA2.magic) || []) { MAGIC[e.n] = e; MAGIC_LIST.push(e); }
+  for (const e of (DATA2 && DATA2.arms) || []) {
+    if (e.per !== 'weapon') { ARMS[e.n] = e; ARMS_LIST.push(e); continue; }
+    for (const w of WEAPONS) {                       // the strike line is bought for one weapon class at a time: "Second Strike (Fast)"
+      const x = Object.assign({}, e, { n: e.n + ' (' + w.class + ')', cls: w.class }); if (e.after === 'Proficiency') delete x.after; else x.after = e.after + ' (' + w.class + ')';
+      ARMS[x.n] = x; ARMS_LIST.push(x); }
+  }
+  const listOf = (c, k) => c[k] || [], times = (l, n) => { let i = 0; for (const x of l) if (x === n) i++; return i; };
+  const noMagic = c => Object.values(c.classes || {}).find(n => n && CLASS[n] && /no spell, miracle/i.test(CLASS[n].needs_text || '')) || '';   // a class that holds no magic of its own
+  const isMagic = e => !!e && (e.kind === 'spell' || e.kind === 'miracle' || e.kind === 'domain');
+  // the weapon classes the character is trained with: the free one, and those bought
+  function trained(c) { const out = c.weapon ? [c.weapon] : []; for (const n of listOf(c, 'arms')) { const e = ARMS[n]; if (e && e.kind === 'proficiency' && !out.includes(e.cls)) out.push(e.cls); } return out; }
+  const twice = needs => { const o = {}; for (const [k, v] of Object.entries(needs || {})) o[k] = Array.isArray(v) ? v.map(twice) : v * 2; return o; };
+  const rankNeeds = (e, rank) => { if (!e.step) return e.needs || {}; const o = Object.assign({}, e.needs); for (const k in e.step) o[k] = (o[k] || 0) + e.step[k] * (rank - 1); return o; };
+  // Ability Points that must already be spent before this rank of an ability
+  function gateOf(name, rank) { const e = MAGIC[name] || ARMS[name]; return !e ? 0 : e.taps ? e.taps[(rank || 1) - 1] || 0 : e.tap || 0; }
+  // what an ability asks and the character does not have, its Ability Points left aside
+  function lacks(c, e, rank) {
+    const has = n => listOf(c, 'magic').includes(n) || listOf(c, 'arms').includes(n), why = [];
+    for (const n of [e.after, e.also]) if (n && !has(n)) why.push('needs ' + n + ' first');
+    if (e.domain && !listOf(c, 'magic').some(n => MAGIC[n] && MAGIC[n].kind === 'domain')) why.push('needs a domain first');
+    why.push(...unmet(c, rankNeeds(e, rank)));
+    if (isMagic(e) && noMagic(c)) why.push('the ' + noMagic(c) + ' holds no spell and no miracle');
+    const tr = trained(c);
+    if ((e.kind === 'strike' || e.kind === 'mastery') && !tr.includes(e.cls)) why.push('needs ' + (weaponName[e.cls] || e.cls) + ' Proficiency first');
+    if (e.prof === 'any' && !tr.length) why.push('needs Proficiency with a weapon');
+    if (e.both && tr.length < 2 && !tr.some(w => !unmet(c, twice((WEAPONS.find(x => x.class === w) || {}).needs)).length))
+      why.push(tr.length ? 'needs Proficiency with a second weapon class, or twice what one class asks (' + tr.map(w => w + ': ' + needsText(twice(WEAPONS.find(x => x.class === w).needs))).join('; ') + ')' : 'needs Proficiency with both weapons');
+    return why;
+  }
+  function canAbility(c, key, name) {
+    const e = (key === 'magic' ? MAGIC : ARMS)[name]; if (!e) return no('no such ability in the rulebook\u2019s list');
+    const n = times(listOf(c, key), name); if (n >= (e.ranks || 1)) return yes('taken');
+    if (e.kind === 'proficiency') { if (c.weapon === e.cls) return no('this is your free weapon: its Proficiency is yours already'); if (!c.weapon) return no('pick your free weapon first: the first one costs nothing'); }
+    const why = lacks(c, e, n + 1), g = gateOf(name, n + 1), l = left(c).ap;
+    if (apSpent(c) < g) why.push('needs ' + g + ' Ability Points spent');
+    if (l < 1) why.unshift('no Ability Points left');
+    return why.length ? no(why.join(' \u00B7 ')) : yes();
+  }
+  const canMagic = (c, name) => canAbility(c, 'magic', name), canArm = (c, name) => canAbility(c, 'arms', name);
+  // the abilities held that no longer fit, the last bought first: [{ key, i, name, why, gate }] (gate: only the points spent are missing)
+  function misfits(c) {
+    const out = []; if (!DATA2) return out;
+    for (const key of ['arms', 'magic']) { const l = listOf(c, key), map = key === 'magic' ? MAGIC : ARMS;
+      for (let i = l.length - 1; i >= 0; i--) {
+        const name = l[i], e = map[name], add = (why, gate) => out.push({ key, i, name, why, gate: !!gate }); if (!e) { add('unknown ability'); continue; }
+        const rank = times(l.slice(0, i + 1), name), why = rank > (e.ranks || 1) ? ['held more than ' + (e.ranks > 1 ? e.ranks + ' times' : 'once')] : lacks(c, e, rank), g = gateOf(name, rank);
+        if (e.kind === 'proficiency' && c.weapon === e.cls) why.push('this is your free weapon: its Proficiency costs nothing');
+        const only = !why.length; if (apSpent(c) - 1 < g) why.push('needs ' + g + ' Ability Points spent');
+        if (why.length) add(why.join(', '), only); } }
+    return out;
+  }
+  // what the character can do in a day: casts, the highest Spell Level, miracle levels
+  const powers = c => ({ casts: Math.max(0, c.scores.Awareness || 0), spellLevel: Math.min(CAP, Math.max(0, c.scores.Insight || 0)), miracles: 3 * Math.max(0, c.scores.Conviction || 0) });
+  // the lines of the sheet for these abilities, the free Proficiency first
+  function abilityRows(c) {
+    const out = []; if (c.weapon) { const w = WEAPONS.find(x => x.class === c.weapon), e = ARMS_LIST.find(x => x.kind === 'proficiency' && x.cls === c.weapon); out.push({ name: (weaponName[c.weapon] || c.weapon + ' weapon') + ' Proficiency', what: 'free \u00B7 ' + (e ? e.text : (w && w.proficiency_gives) || '') }); }
+    for (const key of ['arms', 'magic']) { const l = listOf(c, key), map = key === 'magic' ? MAGIC : ARMS;
+      for (const n of l.filter((x, i) => l.indexOf(x) === i)) { const e = map[n] || {}, k = times(l, n), row = { name: n + (k > 1 && !e.taps ? ' \u00D7' + k : ''), what: (e.kind === 'domain' ? 'Minor miracle: ' : '') + (e.text || (e.kind === 'school' ? 'opens its spells' : '')) };
+        if (e.taps) row.step = k; out.push(row); } }
+    return out;
+  }
+
   // ---- the whole character against every rule (used on import, presets and tests)
   function validate(c) {
     const out = [], b = budgets(c.level), l = left(c);
@@ -214,6 +289,7 @@ function make(R) {
     if (c.weapon) { const w = WEAPONS.find(x => x.class === c.weapon); if (!w) out.push('unknown weapon class'); else { const r = canWeapon(c, w); if (!r.ok) out.push(c.weapon + ' weapon: ' + r.why); } }
     if (c.armour && c.armour !== 'None') { const a = ARMOURS.find(x => x.class === c.armour); if (!a) out.push('unknown armour ' + c.armour); else { const r = canGear(c, a); if (!r.ok) out.push(c.armour + ' armour: ' + r.why); } }
     if (c.shield) { const s = SHIELDS.find(x => x.name === c.shield); if (!s) out.push('unknown shield ' + c.shield); else { const r = canGear(c, s); if (!r.ok) out.push(c.shield + ' shield: ' + r.why); } }
+    for (const m of misfits(c).reverse()) out.push(m.name + ': ' + m.why);
     if (c.level < 1 || c.level > 30) out.push('level must be 1 to 30');
     return out;
   }
@@ -228,7 +304,7 @@ function make(R) {
     for (const t of BT_LIST) if (c.buildTypes[t]) bt[t] = c.buildTypes[t];
     return { name: c.name, player: c.player, people: c.people, classLabel: n.label, level: c.level, curse: curseRank(c.curse), pointsSpent: n.apSpent,
       main: c.main, aspects: c.aspects, scores: c.scores, buildTypes: bt, hpNow: n.hp,
-      abilities: c.classAbilities.map(x => ({ name: x.name, what: x.cls + ' · ' + x.kind })).concat(c.perks.map(p => ({ name: p, step: PERK[p].step, what: PERK[p].effect }))),
+      abilities: c.classAbilities.map(x => ({ name: x.name, what: x.cls + ' · ' + x.kind })).concat(c.perks.map(p => ({ name: p, step: PERK[p].step, what: PERK[p].effect })), abilityRows(c)), magic: listOf(c, 'magic').slice(), arms: listOf(c, 'arms').slice(),
       weapon: c.weapon, classes: c.classes, tier: n.tier, armour: armourInfo(c), allure: allureOf(c), title: titleOf(c) };
   }
 
@@ -306,7 +382,7 @@ function make(R) {
   }
   return { R, ASPECTS, SCORES, BY_ASPECT, ASPECT_OF, BT, BT_LIST, LINES, PERK, CLASS, WEAPONS, budgets, ceiling, ceilingOf, ALLURE, allureOf, allurePlace, tier, blank, left, apSpent, apBudget, CURSE_AP, curseRank,
     scoreCap, canAspect, canScore, canBT, canPerk, canClass, canClassAbility, canWeapon, canGear, armourInfo, ARMOURS, SHIELDS, labelEarned, treeOf, validate, numbers, toSheet, preset, presetOrder, needsText,
-    titleOf, unmet, negInfo, presetScores, classEntryAP, abilityGate, LABEL_AT, STEP_AP, CAP, BT_MAX };
+    titleOf, MAGIC, ARMS, MAGIC_LIST, ARMS_LIST, ABIL: DATA2, canMagic, canArm, misfits, gateOf, trained, powers, rankNeeds, times, weaponName, unmet, negInfo, presetScores, classEntryAP, abilityGate, LABEL_AT, STEP_AP, CAP, BT_MAX };
 }
 root.Engine3MC = { make };
 if (typeof module !== 'undefined') module.exports = { make };
