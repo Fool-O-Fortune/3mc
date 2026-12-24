@@ -169,8 +169,8 @@ var DW = 'Dwarves (Stonehammer, Ironfoot, Crystalson)', BE = 'Beastfolk, Half-Be
   SP = 'Spectre (undying accursed), Legendary Soul', EN = 'Engineered (droids, clones)';
 var PEOPLE_FAMILIES = [
   { line: 'Humans', one: 'Human', row: 'Humans' },
-  { line: 'Mutants', one: 'Mutant', row: 'Mutants', race: true },          // of any race, and a size
-  { line: 'Variants', one: 'Variant', row: 'Variants', race: true },
+  { line: 'Mutants', one: 'Mutant', row: 'Mutants', race: true, mutation: true },          // of any race, and a size
+  { line: 'Variants', one: 'Variant', row: 'Variants', race: true, variation: true },
   { line: 'Dwarves', form: '{} Dwarf', kinds: [['Stonehammer', DW], ['Ironfoot', DW], ['Crystalson', DW]] },
   { line: 'Elves', kinds: [['High Elf', 'High Elf'], ['Wood Elf', 'Wood Elf'], ['Star Elf', 'Star Elf']] },
   { line: 'Goblinkin', kinds: [['Goblin', 'Goblins, Kobolds'], ['Kobold', 'Goblins, Kobolds'], ['Orc', 'Orcs, Hobgoblins'], ['Hobgoblin', 'Orcs, Hobgoblins'], ['Troll', 'Trolls, Bugbears'], ['Bugbear', 'Trolls, Bugbears']] },
@@ -196,7 +196,34 @@ var EXTRA_PEOPLES = [
   { people: 'Cyborg', size: 'Medium', draft: true, gift: 'Living flesh, machine limbs. Strength +2, Accuracy 1, Conviction \u22122, Resilience \u22121' }
 ];
 
-var API = { BACKGROUND_RULE: BACKGROUND_RULE, BACKGROUND_HEAD: BACKGROUND_HEAD, BACKGROUNDS: BACKGROUNDS, BUILD_TYPE_LINES: BUILD_TYPE_LINES,
+// THE PRESETS of a Mutant and of a Variant. One structure for all: what it is, the one case it helps, the one lesser thing it costs.
+// The changes of the three sizes are the rulebook's own (1.1.2). The rest is DRAFT.
+var SIZE_CHANGE = { Small: ['Agility +1', 'weapon dice one Die Power step smaller'], Large: ['Absorb +2, weapon dice one Die Power step bigger', 'Agility \u22121'] };
+var MUTATIONS = [
+  { name: 'Two Hearts', what: 'Two hearts beat in your chest', helps: 'an advantage die on rolls to last: a long march, a long swim, a night without sleep', costs: '\u22122 when you Sneak: the beat carries' },
+  { name: 'Second Head', what: 'It is awake when you are not, and it has opinions', helps: 'an advantage die on Sense against a surprise', costs: '\u22122 when you Persuade: it does not always agree' },
+  { name: 'Third Arm', what: 'One arm more than the tailor expects', helps: 'an advantage die on rolls to climb or to hold on', costs: '\u22122 on rolls to pass for someone else' },
+  { name: 'Cat\u2019s Eyes', what: 'Your eyes shine in the dark', helps: 'an advantage die on Sense by sight in darkness', costs: '\u22122 on Sense by sight in bright light' },
+  { name: 'Keen Nose', what: 'You know who was here, and what they ate', helps: 'an advantage die on Sense by smell', costs: '\u22122 on rolls against a stench or a gas' },
+  { name: 'Gills', what: 'You breathe under water as well as above it', helps: 'an advantage die on rolls made swimming', costs: '\u22122 on rolls against smoke and dust' },
+  { name: 'Tail', what: 'It moves before you do', helps: 'an advantage die on rolls to keep your balance', costs: '\u22122 when you Lie: it gives you away' },
+  { name: 'Stone Skin', what: 'Grey, hard, and cold to the touch', helps: 'an advantage die on rolls against heat and cold', costs: '\u22122 on fine work with the hands' },
+  { name: 'Glowing Skin', what: 'You are your own lantern, wanted or not', helps: 'an advantage die when you Intimidate in the dark', costs: '\u22122 when you Hide in the dark' },
+  { name: 'No Pain', what: 'You feel nothing: someone has to tell you that you bleed', helps: 'an advantage die on rolls against torture', costs: '\u22122 on Sense to notice a wound, a poison or a sickness of your own' }
+];
+var VARIATIONS = [
+  { name: 'Small', size: 'Small', what: 'Born small for your people', helps: SIZE_CHANGE.Small[0], costs: SIZE_CHANGE.Small[1] },
+  { name: 'Medium', size: 'Medium', what: 'Born of middling size, in a people that is not', helps: 'nothing of your people\u2019s size weighs on you', costs: 'nothing of your people\u2019s size serves you' },
+  { name: 'Large', size: 'Large', what: 'Born large for your people', helps: SIZE_CHANGE.Large[0], costs: SIZE_CHANGE.Large[1] },
+  { name: 'Long-limbed', what: 'Doors, beds and sleeves were made for others', helps: 'an advantage die on rolls to climb or to reach', costs: '\u22122 on rolls made in a tight place' },
+  { name: 'Broad', what: 'As wide as the door', helps: 'an advantage die on rolls against being pushed or knocked down', costs: '\u22122 on rolls to squeeze through' },
+  { name: 'Narrow', what: 'You are easy to lose behind a post', helps: 'an advantage die on rolls to slip out of a grip or a bond', costs: '\u22122 on rolls against being pushed or knocked down' },
+  { name: 'Plain Face', what: 'Nobody remembers it, your friends included', helps: 'an advantage die when you Hide in a crowd', costs: '\u22122 when you Persuade someone who has met you before' }
+];
+// the three ranks of a curse at the start: what it gives is counted by the engine
+var CURSE_RANKS = [null, { takes: 1, broken: 'from level 1' }, { takes: 2, broken: 'from level 9' }, { takes: 3, broken: 'only after level 20' }];
+
+var API = { SIZE_CHANGE: SIZE_CHANGE, MUTATIONS: MUTATIONS, VARIATIONS: VARIATIONS, CURSE_RANKS: CURSE_RANKS, BACKGROUND_RULE: BACKGROUND_RULE, BACKGROUND_HEAD: BACKGROUND_HEAD, BACKGROUNDS: BACKGROUNDS, BUILD_TYPE_LINES: BUILD_TYPE_LINES,
   SCORE_LINES: SCORE_LINES, VOICES: VOICES, VOICE_STATUS: VOICE_STATUS, PEOPLE_FAMILIES: PEOPLE_FAMILIES, EXTRA_PEOPLES: EXTRA_PEOPLES, EXTRA_ERAS: EXTRA_ERAS };
 root.CREATOR_DATA3MC = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;

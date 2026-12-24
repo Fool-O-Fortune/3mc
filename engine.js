@@ -34,7 +34,7 @@ function make(R) {
   const tier = ap => ap <= 5 ? 'Novice' : ap <= 12 ? 'Intermediate' : ap <= 19 ? 'Expert' : ap <= 27 ? 'Master' : 'Legendary';
 
   function blank() {
-    const c = { name: '', player: '', people: '', background: '', level: 1, main: null, curse: false,
+    const c = { name: '', player: '', people: '', background: '', level: 1, main: null, curse: 0,
       aspects: {}, scores: {}, buildTypes: {}, perks: [], classAbilities: [], classes: { base: null, advanced: null, apex: null },
       apexDoor: false, weapon: null, armour: 'None', shield: null };
     for (const a of ASPECTS) c.aspects[a] = 0;
@@ -43,7 +43,9 @@ function make(R) {
     return c;
   }
   const sum = o => Object.values(o).reduce((x, y) => x + y, 0);
-  const apBudget = c => budgets(c.level).ap + (c.curse ? 3 : 0);
+  // a curse at the start: rank 1, 2 or 3 gives 3, 4 or 5 Ability Points (an older character kept yes or no: yes is rank 1)
+  const CURSE_AP = [0, 3, 4, 5], curseRank = x => x === true ? 1 : Math.min(3, Math.max(0, Math.trunc(Number(x)) || 0));
+  const apBudget = c => budgets(c.level).ap + CURSE_AP[curseRank(c.curse)];
   const apSpent = c => sum(c.buildTypes) + c.perks.length + c.classAbilities.length;
   const scoreCap = (c, s) => Math.min(CAP, c.aspects[ASPECT_OF[s]] * (c.main === ASPECT_OF[s] ? 2 : 1));
   const value = (c, k) => k in c.aspects ? c.aspects[k] : k in c.scores ? c.scores[k] : k in c.buildTypes ? c.buildTypes[k] : 0;
@@ -237,7 +239,7 @@ function make(R) {
   function fillAt(name, level, base) {
     const chain = chainFor(name); if (!chain) return null;
     const top = CLASS[name], c = blank();
-    Object.assign(c, { name: base.name || '', player: base.player || '', people: base.people || '', background: base.background || '', level, curse: false });
+    Object.assign(c, { name: base.name || '', player: base.player || '', people: base.people || '', background: base.background || '', level, curse: 0 });
     c.main = top.aspect; if (!ASPECTS.includes(c.main)) c.main = CLASS[chain[0]].aspect;
     const B = budgets(level);
     const need = {}; for (const nm of chain) for (const [k, v] of Object.entries(CLASS[nm].needs || {})) {
@@ -288,7 +290,7 @@ function make(R) {
     for (let lv = start; lv <= 30; lv++) { const c = fillAt(name, lv, base); if (c) return c; }
     return null;
   }
-  return { R, ASPECTS, SCORES, BY_ASPECT, ASPECT_OF, BT, BT_LIST, LINES, PERK, CLASS, WEAPONS, budgets, ceiling, tier, blank, left, apSpent, apBudget,
+  return { R, ASPECTS, SCORES, BY_ASPECT, ASPECT_OF, BT, BT_LIST, LINES, PERK, CLASS, WEAPONS, budgets, ceiling, tier, blank, left, apSpent, apBudget, CURSE_AP, curseRank,
     scoreCap, canAspect, canScore, canBT, canPerk, canClass, canClassAbility, canWeapon, canGear, armourInfo, ARMOURS, SHIELDS, labelEarned, treeOf, validate, numbers, toSheet, preset, presetOrder, needsText,
     titleOf, unmet, negInfo, presetScores, classEntryAP, abilityGate, LABEL_AT, STEP_AP, CAP, BT_MAX };
 }
