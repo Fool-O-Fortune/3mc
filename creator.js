@@ -631,9 +631,18 @@ function makeLogic(E, R, DATA, CAMP, F) {
     birthGifts(c).forEach((g, i) => s.abilities.push({ name: g.name, what: (!i && c.giftPick ? c.giftPick + ' \u00B7 ' : '') + g.what }));
     if (c.curse) s.abilities.push({ name: 'Curse, rank ' + c.curse, what: curseWords(c.curse) });
     s.notes = [c.era, c.background ? c.background + (b ? ' (trade: ' + b.trade + '; aim: ' + b.aim + ')' : '') : ''].filter(Boolean).join(' \u00B7 ');
+    s.allureLine = allureLine(c);
     s.who = who(c).join(' \u2022 ');
     return s;
   }
+  // the allure of what is worn now: never kept, worked out each time
+  const signed = n => (n < 0 ? '\u2212' + (-n) : '+' + n);
+  function allureWords(c) {
+    const a = E.allureOf(c), b = E.allureOf(c, true), w = [];
+    if (a.pieces) w.push('pieces ' + signed(a.pieces)); if (a.shield) w.push('shield ' + signed(a.shield)); if (a.material) w.push('better material ' + signed(a.material));
+    return 'It adds ' + signed(a.outfit) + (w.length ? ' (' + w.join(', ') + (a.pieces + a.shield + a.material > E.ALLURE.outfit ? ', ' + E.ALLURE.outfit + ' at most' : '') + ')' : '') + '.' + (a.helm ? ' With the helm off: ' + signed(b.outfit) + ', and no Absorb on the head.' : '');
+  }
+  function allureLine(c) { const a = E.allureOf(c), b = E.allureOf(c, true); return 'Allure ' + signed(a.outfit) + (a.helm && b.outfit > a.outfit ? ' \u00B7 helm off ' + signed(b.outfit) : ''); }   // on the sheet, beside the armour
   function aimLine(c) {
     const k = CLASS[c.aim]; if (!k) return '';
     const n = F && F.needsCheck ? F.needsCheck(c, k.needs) : [];
@@ -646,7 +655,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     if (k && k.mutations && !c.mutation) return 'Now choose its mutation.';
     if (k && k.type === 'parents' && (c.parents || []).filter(Boolean).length < 2) return 'Now choose its two parents.';
     if (k && k.type !== 'parents' && !c.kind) return k.type === 'size' ? 'Now choose its size.' : k.type === 'variation' ? 'Now choose its variation.' : 'Now choose its kind.';
-    if (step === 0) return !c.era ? 'Start here: choose an era.' : !c.people ? (lineOpen ? 'Now choose its kind in the second list.' : 'Now choose a people.') : !c.background ? 'Now choose a background, or roll a d20.' : 'This step is done. Press Next for your level and your class.';
+    if (step === 0) return !c.era ? 'Start here: choose an era.' : !c.people ? (lineOpen ? 'Now choose its kind in the second list.' : 'Now choose a people.') : !c.background ? 'Now choose a background, or roll a d100.' : 'This step is done. Press Next for your level and your class.';
     if (step === 1) return !c.aim && !c.classes.base ? 'Set your level, then tap a class to hear it. Not sure? Tap one and press Choose for me.' : 'Press Next to place your points, or tap another class to compare.';
     if (step === 2) return !c.main ? 'Mark one main Aspect first.' : l.aspects > 0 ? pl(l.aspects, 'Aspect point') + ' left to place.' : l.scores > 0 ? pl(l.scores, 'score point') + ' left to place.' : 'Your points are placed. Press Next for your abilities.';
     if (step === 3) return l.ap > 0 ? pl(l.ap, 'Ability Point') + ' left: a build type, a perk or a class ability. Points may also be kept for later.' : 'Every Ability Point is spent. Press Next for your weapon.';
@@ -662,7 +671,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     return out;
   }
 
-  return { fresh, adopt, toText, fromText, isBlank, peoplesOf, alsoOf, background, giftChoice, setEra, setPeople, setGiftPick, setBackground, rollBackground,
+  return { allureWords, allureLine, fresh, adopt, toText, fromText, isBlank, peoplesOf, alsoOf, background, giftChoice, setEra, setPeople, setGiftPick, setBackground, rollBackground,
     peopleLines, lineOf, kindsOf, kindShown, peopleWords, bare, priceOf, raceOptions, refWords, birthGifts, giftPool, isDraft, familyNotes, setLine, setKind, nameKind, setRace, setMutation, variationsOf, presetOf, presetText, sizeChange, setParent, setRandom, randomName, surprise,
     audit, tidy, attempt, repair, orderProblem, chainsFor, needOptions, plan, plansFor, fits, construct, build, minInfo, minLevel, shortfall, apWords,
     doorOf, classState, ability, abilityState, leave, setDoor, setLevel, setCurse, setMain, aspect, score, buildType, perk, weapon, armour, shield, pickWeapon,
@@ -906,6 +915,7 @@ function pageGear() {
   if (g.stealthDisadvantage) bits.push('loud armour: a sneak rolls with disadvantage');
   if (g.material) bits.push('better material +' + g.material + ' on every zone at your level (in force until ruled)');
   if (bits.length) h += '<p class="cr-small">' + esc(bits.join(' \u00B7 ')) + '</p>';
+  h += head('Allure of this outfit', 'How a place takes you on sight, before a word is said.') + '<p class="cr-card" id="cr-allure">' + esc(L.allureWords(c)) + '</p>';
   return h;
 }
 
@@ -951,6 +961,8 @@ function pageKeep() {
   if (t.line) h += '<p class="cr-small" id="cr-title-line">Title, just for the story: ' + esc(t.line) + (t.hint ? ' <span class="cr-faint">\u00B7 ' + esc(t.hint.toLowerCase()) + '</span>' : '') + '. It opens nothing and closes nothing.</p>';
   h += '<div class="cr-nums">' + [['Head', z.head], ['Body', z.body], ['Arm', z.arm], ['Leg', z.leg]].map(x => '<div><small>Absorb \u00B7 ' + x[0] + '</small><b>' + x[1] + (x[1] > g.ceiling ? ' \u2192 ' + g.ceiling : '') + '</b><small>' + (x[1] > g.ceiling ? 'held to the ceiling' : 'armour + shield') + '</small></div>').join('') +
     (g.evade ? '<div><small>Evade</small><b>+' + g.evade + '</b><small>small shield</small></div>' : '') + '</div>';
+  { const a = E.allureOf(c); h += '<div class="cr-nums" id="cr-allure-nums">' + [['Allure \u00B7 Charisma', a.Charisma], ['Allure \u00B7 Conviction', a.Conviction]].map(x => '<div><small>' + x[0] + '</small><b>d20 ' + (x[1] + a.outfit < 0 ? '\u2212' + -(x[1] + a.outfit) : '+' + (x[1] + a.outfit)) + '</b><small>score ' + x[1] + ', outfit ' + (a.outfit < 0 ? '\u2212' + -a.outfit : '+' + a.outfit) + '</small></div>').join('') + '</div>' +
+    '<p class="cr-small">Allure is never fixed: it is worked out each time from what you wear and how you carry yourself. You pick Charisma or Conviction when you roll.</p>'; }
   h += '<p class="cr-small">Counted here: armour pieces, better material (in force until ruled) and a shield. Not yet counted: a weapon Proficiency and the main Aspect (two open questions). Strength does not add to Absorb (ruled). Deflect and your weapon\u2019s attack still go on the sheet by hand.</p>';
   h += head('The check', 'Every rule the creator knows, against your whole character.');
   h += '<div class="cr-check ' + (v.length ? 'bad' : 'good') + '" id="cr-check">' + (v.length ? '<b>Not finished:</b><ul>' + v.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<b>Every rule holds.</b>') + '</div>';

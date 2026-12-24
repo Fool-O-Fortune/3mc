@@ -2,7 +2,7 @@
    Needs SEED3MC, CAMPAIGN3MC, CAMPAIGN_DATA, RULES3MC, Roll3MC, PLAYTEXT3MC (Engine3MC and PLAYGUIDE3MC are optional).
    Every game number is read from the rules data or from the campaign of the seed.
    What is simplified is listed in SIMPLIFIES, and shown on the page.
-   A game = the seed + the character + the steps (each choice with the dice it rolled; an own move also keeps its words and its score).
+   A game = the seed + the character + the steps (each choice with the dice it rolled; an own move also keeps its words and its score, a first look its score).
    The Guide (on or off) explains and counts; it never changes a roll or the game. */
 (function (root) {
 'use strict';
@@ -11,6 +11,7 @@ const WAYS = ['force', 'wits', 'words'];
 const WAY_NAME = { force: 'By force', wits: 'By wits', words: 'By words' };
 const WAY_SCORES = { force: ['Strength', 'Agility'], wits: ['Awareness', 'Insight'], words: ['Charisma'] };
 const ACTS = ['attack', 'guard', 'flee'];
+const FIRST = ['Charisma', 'Conviction'];                          // the two scores a place can be met with, on sight
 const OWN_MAX = 140;                                            // the longest text of a move of the player's own
 const FAMILY = { Body: 'force', Mind: 'wits', Spirit: 'words' };  // what an own move counts with, for the ending and the catalyst
 const EMPTY = 'Write what you do first, in a few words.';
@@ -27,6 +28,12 @@ const SIMPLIFIES = [
   'For the ending and for the catalyst, a move made with Body or a Body score (Agility, Stamina, Strength) counts with force, with Mind or a Mind score (Awareness, Insight, Resilience) with wits, with Spirit or a Spirit score (Charisma, Conviction, Fortune) with words.',
   'Your own move in a fight is your whole round: your score against the better answer of the beast. Won, the beast does not strike that round and your next blow in this fight has an advantage die; a clean win gives the same. Lost, the beast strikes as in a normal round. The fight counts as one use of the score you strike with, and the number your blows roll with is set when the fight begins.',
   'Look around: once an encounter, outside a fight, Awareness against the ground. It is no try, and the repeat rule leaves it out. Won, your next roll in the encounter has an advantage die (an answer to a blow counts as a roll) and one true thing is told. Lost, one tick. An advantage die and a disadvantage die cancel.',
+  'Allure, how a place takes you on sight: once for each zone, the first time you enter it, before the ways. The place rolls d20 + the ceiling of its level + up to 5 for the Sense of its tenant, never above 25; the tenant is the first beast on the card of the zone. You roll d20 + Charisma or Conviction, as you choose, held to your ceiling, + what your outfit adds. You must beat it: a tie is a loss. The score is the plain one, as in the three ways; the main Aspect is not added.',
+  'What Allure does here: a welcome tells you that the rumour of the zone is wrong; by 10 or more, or on a natural 20, you are admired and a helper also gives your next roll in the encounter an advantage die (a look around neither uses it nor adds a second one). A loss makes you a stranger: told, not played. A loss by 10 or more is an affront: one tick, and what the beast does to the rude is told, not played. To slip in unseen rolls nothing and changes nothing. None of it costs a try.',
+  'At home, an advantage die on that roll: when the people of your character are the people of the campaign. A character without a people has no home and is no wonder. Out of place, a disadvantage die, is the call of a World Master and is not played.',
+  'A wonder: when your people are not among the peoples of the era of the campaign. In an era where every people lives, nobody is a wonder. There is no middle result: you are admired, or your nerve is tested first, d20 + Charisma (held to your ceiling) against d20 + the Nerve of the tenant, and a tie is a loss. Won, the tenant flees, hides or kneels and no tick comes; it is back for the encounter. Lost, it is an affront. A natural 1, and a natural 20 in the nerve test, have no rule of their own here.',
+  'The outfit: what your armour, your shield and their material add to Allure, 5 at most, read from the data of your character. A closed helm is taken off at the door, so it does not count; that is told, and it changes nothing in a fight. A quick character, the plain default, and a character kept without that data add 0.',
+  'The sizes of the beasts are shown on the campaign page and not played here: a beast has the damage and the Hit Points of its kind and level.',
   'The clock: a loss adds a tick, choosing force adds a tick, fleeing adds a tick; a clean win (by 10 or more) by wits, by words or by a move of your own takes one off. While a clock is full, your rolls in that zone use a disadvantage die. "The zone moves one step worse" is told, not played.',
   'By force means a fight with the first beast on the card of the zone, with its numbers as the campaign gives them. One beast at a time: "in number", the second tenant and the trick of the beast are not played.',
   'A fight round is one choice, not three actions: Attack, Guard or Flee. Guard: the blow of the beast that round rolls with a disadvantage die. The beast answers with the better of its Absorb and Evade. You answer with the better of Evade (Agility) and Absorb (the armour on your body, if your sheet has any). Deflect and aimed blows are not played.',
@@ -54,6 +61,7 @@ const GUIDE_RULES = [
   'The Guide can be switched on and off at any moment. It never changes a roll or the game: the same seed, the same choices and the same dice give the same game with it or without it.',
   'Its chances are exact, not estimates: every pair of dice is counted with the rule of the roll itself (natural 1, natural 20, ties, the repeat rule, and the lower of two dice when the clock is full). A chance that two decimals cannot say exactly is followed by its count.',
   'Past an obstacle it names the better chance between wits and words. Force is a fight, several rolls and several choices, so it has no single chance: the Guide gives the chance of each blow, warns when the hardest blow of the beast would take all your Hit Points, and reminds you of the tick when the clock is at two or more.',
+  'When a place first sees you, it gives for each of the two scores the exact chance to be welcome or better, to be admired and to give an affront; for a wonder the nerve test is counted in. It names the score with the better chance to be welcome (then the smaller chance of an affront), or says to slip in unseen when an affront is likelier than a welcome.',
   'In a fight it says: Flee when the hardest blow of the beast would take all the Hit Points you have left; Guard in the last round when you are ahead; otherwise Attack.',
   'For a move of your own it gives the exact chance of the score chosen in the list, and names the score with the best chance. For a look around it gives the exact chance to win. An advantage die is counted in every chance it touches.',
   'It explains a rule the first time it shows, once a game, and after each roll it says what you needed on the die.'
@@ -71,8 +79,11 @@ function make(dep) {
   const ROUNDS = Math.max(1, (fat ? Number(fat[1]) : 6) - 1);   // a fight stops before the round where fatigue begins
   const WARN_AT = 2;                                            // the zone card: a warning at two ticks
   const SCORE_CAP = (C.ability_cap && C.ability_cap.max_bonus) || 10;
+  const TOTAL = (C.core_roll && C.core_roll.max_total) || 33;   // no total reads above this
+  const AL = (EN && EN.ALLURE) || { outfit: 5, tenant: 5, top: 25 };   // Allure: the most an outfit adds, the most the tenant adds, the most a place can total
   const ceiling = lv => X.ceiling(lv);
   const ceilingOf = ch => ceiling(ch.level) + (ch.curse || 0);  // a curse raises the ceiling for good, by its rank
+  const MOST = Math.max(0, ...Object.values(DATA.peoples || {}).map(e => ((e && e.peoples) || []).length));   // the era where every people of the game lives has this many
   const RNGS = new WeakMap();
   let FEED = null;                                              // the dice of a saved step, while a game is played again
 
@@ -98,9 +109,12 @@ function make(dep) {
 
   // ---------- the campaign of a seed, at the level of the character
   let lastKey = null, lastCamp = null, draws = {};
+  // the sizes of the beasts are not played here: the campaign is made without them, so a beast keeps the damage and the Hit Points of its kind
+  const PLAIN = Object.assign({}, DATA);
+  if (DATA.tables && DATA.tables.beasts && DATA.tables.beasts.sizes) { PLAIN.tables = Object.assign({}, DATA.tables, { beasts: Object.assign({}, DATA.tables.beasts) }); delete PLAIN.tables.beasts.sizes; }
   function camp(st) {
     const k = st.char.level + '|' + st.seed;
-    if (k !== lastKey) { lastCamp = CG.campaign(st.seed, Object.assign({}, DATA, { level: st.char.level })); lastKey = k; draws = {}; }
+    if (k !== lastKey) { lastCamp = CG.campaign(st.seed, Object.assign({}, PLAIN, { level: st.char.level })); lastKey = k; draws = {}; }
     return lastCamp;
   }
   const zoneIx = st => st.at % camp(st).zones.length;
@@ -218,6 +232,8 @@ function make(dep) {
         out.agi = Math.min(0, Math.max(-10, Math.round(Number(g.agility)) || 0));
         out.evade = Math.min(10, Math.max(0, Math.round(Number(g.evade)) || 0));
       }
+      const pe = txt(c.people, 120), er = txt(c.era); if (pe) out.people = pe; if (er) out.era = er;      // who the character is, for the first look of a place
+      const o = outfitOf(c, level); if (o.adds) out.outfit = o.adds; if (o.helm) out.helm = true;
       const cr = c.curse === true ? 1 : Math.min(3, Math.max(0, Math.trunc(Number(c.curse)) || 0)); if (cr) out.curse = cr;
       if (Array.isArray(c.best)) out.best = pickBest(c.best);
     } else {
@@ -226,6 +242,23 @@ function make(dep) {
       out.best = best; out.scores = quickScores(level, best); out.weapon = weaponFor(out.scores);
     }
     return out;
+  }
+  // what the outfit adds to Allure: worked out from the armour, or read from the sheet; a closed helm is taken off at the door. Nothing known: 0
+  function outfitOf(c, level) {
+    const hold = v => Math.min(AL.outfit, Math.max(-AL.outfit, Math.round(Number(v)) || 0));
+    if (typeof c.absorb === 'number') return { adds: hold(c.outfit), helm: c.helm === true };                          // the character as this page keeps it
+    try {
+      if (c.allure && typeof c.allure === 'object') {                                                                  // the sheet's data
+        const a = c.allure; if (!a.helm) return { adds: hold(a.outfit), helm: false };
+        const r = AL.ranks && c.armour && AL.ranks[c.armour.armour], head = r ? r.head : -1;
+        return { adds: hold((Number(a.pieces) || 0) - head + (Number(a.shield) || 0) + (Number(a.material) || 0)), helm: true };
+      }
+      if (EN && EN.allureOf && !(c.armour && typeof c.armour === 'object') && (c.armour || c.shield)) {               // the character of the creator
+        const b = Object.assign(EN.blank(), { level: level, armour: c.armour || 'None', shield: c.shield || null }), a = EN.allureOf(b);
+        return { adds: hold((a.helm ? EN.allureOf(b, true) : a).outfit), helm: !!a.helm };
+      }
+    } catch (e) {}
+    return { adds: 0, helm: false };
   }
   // which character the page starts with: the one chosen on the play page, else the one the table keeps in the browser, else the plain default.
   // pageText and tableText are what the browser keeps under the two keys (text, or nothing). Bad text counts as nothing.
@@ -368,9 +401,97 @@ function make(dep) {
     if (r.attack.die === 1) gfirst(st, 'nat1', v);
     if (r.attack.die === 20 || r.answer.die === 20) gfirst(st, 'nat20', v);
   }
+  // ---------- Allure: how a place takes the character on sight, before a word; once for each zone
+  function door(st) {                             // every number of that roll, built in one place: for the roll and for the Guide
+    const c = camp(st), z = zone(st), b = beastOf(z), ch = st.char, cap = ceilingOf(ch), top = ceiling(z.level), sharp = b ? Math.min(AL.tenant, Math.max(0, num(b.Sense) || 0)) : 0;
+    const era = DATA.peoples && DATA.peoples[c.era] && DATA.peoples[c.era].peoples, d = { cap: top, sharp: sharp, place: top + sharp, nerve: b ? num(b.Nerve) || 0 : 0, outfit: ch.outfit || 0 };
+    d.home = !!(ch.people && c.people && c.people.people === ch.people);
+    d.wonder = !!(ch.people && !d.home && era && era.length < MOST && !era.some(p => p.people === ch.people));   // where every people lives, nobody is a wonder
+    for (const s of FIRST) d[s] = Math.min(ch.scores[s] || 0, cap);
+    return d;
+  }
+  function judge(d, score, mine, its) {           // one pair of dice: the totals, and how the place takes it ('wary': a wonder that lost, before the nerve test)
+    const a = Math.min(TOTAL, mine + d[score] + d.outfit), p = Math.min(AL.top, its + d.place), by = a - p, win = mine === 20 || by > 0;
+    return { a: a, p: p, by: by, win: win, kind: win ? (d.wonder || mine === 20 || by >= OPEN ? 'admired' : 'welcome') : d.wonder ? 'wary' : by <= -OPEN ? 'affront' : 'stranger' };
+  }
+  const nerveOf = (d, mine, its) => { const a = Math.min(TOTAL, mine + d.Charisma), p = Math.min(TOTAL, its + d.nerve); return { a: a, p: p, win: a > p }; };
+  function allureOdds(st, score) {                // every pair of dice: exact counts. For a wonder each lost pair meets every pair of the nerve test
+    const d = door(st), n = { welcome: 0, admired: 0, stranger: 0, affront: 0, wary: 0 }; let of = 0, bad = 0;
+    for (let k = 1; k <= 20; k++) for (let j = 1; j <= 20; j++) { const w = weight(k, d.home ? 1 : 0); of += w; n[judge(d, score, k, j).kind] += w; if (!nerveOf(d, k, j).win) bad++; }
+    if (d.wonder) { for (const x of Object.keys(n)) n[x] *= 400; n.affront = n.wary / 400 * bad; of *= 400; }
+    return { win: n.welcome + n.admired, admired: n.admired, affront: n.affront, of: of, wonder: d.wonder, home: d.home };
+  }
+  function doorWays(st) {                         // the two big buttons and the quiet one
+    const d = door(st), dice = d.home ? ', two dice, the higher kept' : '';
+    return FIRST.map(s => {
+      const n = d[s] + d.outfit, o = st.guide ? allureOdds(st, s) : null;
+      return { id: 'allure-' + s.toLowerCase(), go: { c: 'allure', s: s }, name: 'With ' + s, score: s, bonus: n, act: 'With ' + s + ' ' + plus(n), label: (s === 'Charisma' ? 'Let them like you' : 'Let them believe you') + dice, warn: '',
+        detail: 'd20 ' + plus(d[s]) + ', outfit ' + plus(d.outfit) + ', against d20 ' + plus(d.place) + ' for the place, never above ' + AL.top + '.',
+        guide: o && 'Guide: ' + (d.wonder ? pct(o.admired, o.of) + ' to be welcome, and then you are admired' : pct(o.win, o.of) + ' to be welcome or better, ' + pct(o.admired, o.of) + ' to be admired') + '; ' + pct(o.affront, o.of) + ' to give an affront.' };
+    }).concat([{ id: 'allure-none', go: { c: 'allure', s: '' }, name: 'Slip in unseen', score: '', bonus: 0, quiet: true, act: 'Slip in unseen', label: 'No roll, and nothing comes of it', warn: '', detail: 'The place does not make up its mind about you.', guide: null }]);
+  }
+  function doorAdvice(st) {                       // the better chance to be welcome, then the smaller chance of an affront; or the back way
+    const a = allureOdds(st, FIRST[0]), b = allureOdds(st, FIRST[1]), v = vars(st), i = b.win > a.win || (b.win === a.win && b.affront < a.affront) ? 1 : 0, o = i ? b : a;
+    v.score = FIRST[i]; v.pct = pct(o.win, o.of); v.bad = pct(o.affront, o.of);
+    return gsay(st, o.affront > o.win ? 'adv_door_slip' : a.win === b.win && a.affront === b.affront ? 'adv_door_tie' : 'adv_door_best', v);
+  }
+  function doorScene(st) {
+    const sn = scene(st), d = door(st), k = st.at, say = kind => fill(pickOf(st, 'allure ' + kind, T.allure[kind], k), sn), v = vars(st);
+    st.phase = 'door';
+    put(st, 'sub', T.allure.title);
+    put(st, 'text', [say('scene'), d.home ? say('home') : d.wonder ? say('strange') : '', st.char.helm ? say('helm') : ''].filter(Boolean).join(' '), { part: 'door' });
+    put(st, 'ask', say('ask'));
+    put(st, 'num', 'The place rolls d20 ' + plus(d.place) + ', never above ' + AL.top + ': ceiling ' + plus(d.cap) + ', Sense of the ' + sn.beast + ' ' + plus(d.sharp) + '. You add ' + FIRST.map(s => s + ' ' + plus(d[s])).join(' or ') + ', and ' + plus(d.outfit) + ' for your outfit.' + (d.wonder ? ' Nerve of the ' + sn.beast + ': ' + plus(d.nerve) + '.' : ''));
+    gfirst(st, 'door', v); if (d.wonder) gfirst(st, 'wonder', v);
+  }
+  function firstLook(st, score, rng) {
+    if (st.phase !== 'door') throw new Error('no place is making up its mind about you now');
+    if (score !== '' && FIRST.indexOf(score) < 0) throw new Error('Charisma, Conviction, or nothing at all');
+    rng = rng || RNGS.get(st) || Math.random;
+    const z = zone(st), sn = scene(st), d = door(st), k = st.at, b = beastOf(z), say = kind => fill(pickOf(st, 'allure ' + kind, T.allure[kind], k), sn);
+    st.steps.push({ c: 'allure', s: score, d: [] });
+    const seen = kind => st.looks.push({ zone: zoneIx(st), s: score, kind: kind, wonder: d.wonder });
+    if (!score) { put(st, 'you', 'Slip in unseen.'); put(st, 'text', say('slip'), { part: 'allure', look: 'unseen' }); seen('unseen'); return meet(st); }
+    put(st, 'you', 'Let them see you, with ' + score + '.');
+    const mine = d.home ? [die(st, rng, 20), die(st, rng, 20)] : [die(st, rng, 20)], m = Math.max.apply(null, mine), its = die(st, rng, 20), r = judge(d, score, m, its);
+    const cut = (sum, total) => (sum > total ? ', never above ' + total : ''), who = { stranger: 'a stranger', affront: 'an affront', welcome: 'welcome', admired: 'admired', wary: 'no welcome' };
+    showRoll(st, { name: 'You', what: score + (d.outfit ? ' and outfit' : '') + cut(m + d[score] + d.outfit, r.a), dice: mine, die: m, num: d[score], step: d.outfit, adv: d.home ? 1 : 0, total: r.a },
+      { name: 'The place', what: 'level ' + z.level + (d.sharp ? ' and Sense' : '') + cut(its + d.place, r.p), dice: [its], die: its, num: d.cap, step: d.sharp, adv: 0, total: r.p }, r.win,
+      (m === 20 && r.by < OPEN ? 'a natural 20' : r.by === 0 ? 'a tie goes to the place' : r.win ? r.a + ' beats ' + r.p : r.p + ' beats ' + r.a) + ': ' + who[r.kind]);
+    whyLook(st, k2 => judge(d, score, k2, its).win, m, 'door');
+    let kind = r.kind;
+    if (kind === 'wary') {                        // a wonder: the nerve test comes before the affront
+      put(st, 'text', say('nerve'), { part: 'nerve' });
+      const m2 = die(st, rng, 20), i2 = die(st, rng, 20), n = nerveOf(d, m2, i2);
+      showRoll(st, { name: 'You', what: 'Charisma' + cut(m2 + d.Charisma, n.a), dice: [m2], die: m2, num: d.Charisma, step: 0, adv: 0, total: n.a },
+        { name: 'The ' + sn.beast, what: 'Nerve' + cut(i2 + d.nerve, n.p), dice: [i2], die: i2, num: d.nerve, step: 0, adv: 0, total: n.p }, n.win, n.win ? n.a + ' beats ' + n.p : n.a === n.p ? 'a tie goes to the ' + sn.beast : n.p + ' beats ' + n.a);
+      whyLook(st, k2 => nerveOf(d, k2, i2).win, m2, 'nerve');
+      kind = n.win ? 'cowed' : 'affront';
+    }
+    const line = say(d.wonder && kind !== 'cowed' ? 'wonder_' + kind : kind), x = { part: 'allure', look: kind };
+    if (d.wonder) x.wonder = true;
+    if (kind === 'admired') { st.edge = true; st.helper = true; put(st, 'text', line + ' ' + say('helper'), x); }
+    else if (kind === 'stranger') put(st, 'text', line + ' ' + say('talk'), x);
+    else if (kind === 'cowed') put(st, 'text', line + ' ' + say('calm'), x);
+    else if (kind === 'affront') { put(st, 'text', line + ' ' + fill(pickOf(st, 'allure rude ' + sn.beast, T.allure.rude[sn.beast] || T.allure.rude_other, k), sn), x); tick(st, 'affront'); }
+    else put(st, 'text', line, x);
+    if (r.win) {                                  // one true thing: the rumour of the zone is wrong
+      if (st.rumourZone === zoneIx(st) && st.rumourShown === false) rumourCheck(st);
+      else if (sn.rumour && st.rumourZone !== zoneIx(st)) put(st, 'text', say('rumour') + ' ' + fill(pickOf(st, 'rumour wrong', T.rumour.wrong, k), sn), { part: 'truth' });
+    }
+    seen(kind);
+    return meet(st);
+  }
+  function showRoll(st, a, b, win, why) { put(st, 'roll', sideText(a) + '. ' + sideText(b) + '. ' + upperFirst(why) + '.', { a: a, b: b, win: win ? 'a' : 'b', why: why }); }
+  function whyLook(st, wins, rolled, what) {      // what you needed on the die
+    if (!st.guide) return;
+    let need = null; for (let k = 1; k <= 20 && need == null; k++) if (wins(k)) need = k;
+    gput(st, 'why_' + what + (need == null ? '_none' : need === 1 ? '_any' : ''), Object.assign(vars(st), { need: need, die: rolled }), { need: need, you: 'act' });
+  }
   const better = (a, b) => a.win * b.of - b.win * a.of;        // above 0: a is the better chance
   function advice(st) {                           // one line, by the stated rules of the Guide
     if (!st.guide || st.phase === 'end' || st.at >= camp(st).chain.length) return '';
+    if (st.phase === 'door') return doorAdvice(st);
     const z = zone(st), b = beastOf(z), v = vars(st), full = clockFull(st);
     if (st.phase === 'fight') {
       if (!st.fight || !st.beast || !b) return '';
@@ -422,7 +543,7 @@ function make(dep) {
   function look(st) {
     if (st.phase !== 'choose' || st.looked) return null;
     const z = zone(st), v = st.char.scores.Awareness || 0, full = clockFull(st), o = st.guide ? odds(groundSpec(st, v, 1, full, false)) : null;
-    return { id: 'look', act: 'Look around first.', bonus: Math.min(v, ceilingOf(st.char)), label: 'Awareness ' + plus(Math.min(v, ceilingOf(st.char))) + diceWords(full, false) + '. Win: your next roll here keeps the higher of two dice. Lose: one tick.',
+    return { id: 'look', act: 'Look around first.', bonus: Math.min(v, ceilingOf(st.char)), label: 'Awareness ' + plus(Math.min(v, ceilingOf(st.char))) + diceWords(full, false) + (st.edge ? '. Win: one true thing; your helper already gives you the die. Lose: one tick.' : '. Win: your next roll here keeps the higher of two dice. Lose: one tick.'),
       detail: 'Against d20 ' + plus(ceiling(z.level)) + '. Once an encounter, not a try.', guide: o ? 'Guide: ' + pct(o.win, o.of) + ' to win.' : null };
   }
   const diceWords = (dis, adv) => dis && adv ? ', one die (the better and the worse cancel)' : dis ? ', two dice, the lower kept' : adv ? ', two dice, the higher kept' : '';
@@ -501,6 +622,12 @@ function make(dep) {
     if (st.at === w.rumourAt && sc.rumour && st.rumourZone == null) { who.push(fill(pickOf(st, 'rumour told', T.rumour.told, k), sc)); st.rumourZone = zi; st.rumourShown = false; }
     if (st.hp < st.hpMax) { who.push(fill(pickOf(st, 'safe hurt', T.safe.hurt, k), sc)); st.safeTold = true; }
     put(st, 'text', who.join(' '), { part: 'who' });
+    if (st.allure) { st.helper = false; if (!st.looks.some(l => l.zone === zi)) return doorScene(st); }      // the first time here, in a game that plays Allure
+    meet(st);
+  }
+  function meet(st) {                             // the task, the three ways, the saying and the numbers of the zone
+    const z = zone(st), zi = zoneIx(st), b = beastOf(z), sc = scene(st), k = st.at;
+    st.phase = 'choose';
     put(st, 'text', sc.want + ' ' + sc.block, { part: 'want' });
     put(st, 'ask', pickOf(st, 'ways', T.ways, k) + ' By force: ' + lowerFirst(sc.acts.force) + '. By wits: ' + lowerFirst(sc.acts.wits) + '. By words: ' + lowerFirst(sc.acts.words) + '. ' + pickOf(st, 'ways own', T.ways_own, k), { part: 'ways' });
     if (sc.saying) put(st, 'saying', sc.saying, { of: sc.sayingOf });
@@ -508,6 +635,7 @@ function make(dep) {
     put(st, 'num', 'Zone card: level ' + z.level + ', clock ' + st.clocks[zi] + ' of ' + ticksMax(z) + ', second tenant: ' + lowerFirst(z.second_tenant) + '. The ground rolls d20 ' + plus(ceiling(z.level)) + '.' +
       (clockFull(st) ? ' The clock is full here: your rolls use a disadvantage die.' : ''));
     gfirst(st, 'ways', vars(st));
+    return st;
   }
   function advance(st) {
     st.at++; st.fight = null; st.beast = null;
@@ -534,8 +662,9 @@ function make(dep) {
   }
   const roundLine = st => fill(T.fight.round[0], { round: st.fight.round, rounds: ROUNDS }) + ' You can strike, guard or run, or make your own move.';
 
-  // ---------- the three ways, each named as an act in the scene
+  // ---------- the three ways, each named as an act in the scene (and, when a place first sees you, the two scores and the back way)
   function ways(st) {
+    if (st.phase === 'door') return doorWays(st);
     if (st.phase === 'choose') {
       const z = zone(st), b = beastOf(z), full = clockFull(st), sn = scene(st);
       return WAYS.map(w => {
@@ -545,7 +674,7 @@ function make(dep) {
         else bits.push('against the ground: d20 ' + plus(ceiling(z.level)) + (w === 'force' ? ', one tick for the noise' : ''));
         if (rep.step) bits.push('used before here: ' + plus(rep.step) + (rep.dis ? ' and a disadvantage die' : ''));
         if (full) bits.push('the clock is full: a disadvantage die');
-        if (st.edge) bits.push('you looked around: an advantage die on your next roll');
+        if (st.edge) bits.push((st.helper ? 'your helper' : 'you looked around') + ': an advantage die on your next roll');
         let g = null;
         if (st.guide) {
           const after = full || (w === 'force' && st.clocks[zoneIx(st)] + 1 >= ticksMax(z));      // force adds its tick before the first roll
@@ -753,11 +882,13 @@ function make(dep) {
     put(st, 'ask', roundLine(st));
     return st;
   }
-  // one step: the name of a way or of an act, 'look', or an own move as { c: 'own', t: the words, s: the score }. A saved step can be given as it is.
+  // one step: the name of a way or of an act, 'look', an own move as { c: 'own', t: the words, s: the score }, or a first look as { c: 'allure', s: the score, '' to slip in }.
+  // A saved step can be given as it is.
   function act(st, id, rng) {
     const m = id && typeof id === 'object' ? id : { c: id };
     if (m.c === 'own') return ownMove(st, m, rng);
     if (m.c === 'look') return lookAround(st, rng);
+    if (m.c === 'allure') return firstLook(st, m.s, rng);
     return st.phase === 'fight' ? fightAct(st, m.c, rng) : choose(st, m.c, rng);
   }
 
@@ -789,6 +920,9 @@ function make(dep) {
     let m1 = res.findIndex(r => r.won && r.clean); if (m1 < 0) m1 = res.findIndex(r => r.won); if (m1 < 0) m1 = 0;
     let m2 = res.length - 1; if (m2 === m1) m2 = res.findIndex((r, i) => i !== m1 && !r.won); if (m2 < 0) m2 = res.findIndex((r, i) => i !== m1);
     const moments = (res.length ? [m1].concat(m2 >= 0 && m2 !== m1 ? [m2] : []) : []).sort((x, y) => x - y).map(moment);
+    // the first look most worth telling again: the best one, or else the worst
+    const looks = st.looks || [], best = looks.find(l => l.kind === 'admired') || looks.find(l => l.kind === 'cowed') || looks.find(l => l.kind === 'affront'), firsts = !best ? [] :
+      [fill(pickOf(st, 'recall look ' + best.kind, T.allure.recall[best.kind], best.zone), { zone: c.zones[best.zone].name ? c.zones[best.zone].name.name : 'one place', beast: (beastOf(c.zones[best.zone]) || { kind: 'beast' }).kind })];
     const parts = WAYS.filter(x => by[x]).map(x => WAY_NAME[x].toLowerCase() + ' ' + by[x]);
     const list = res.map((r, i) => (i + 1) + '. ' + r.objective + ' in ' + scene(st, i).zone + ': ' + (r.won ? 'held ' + (r.own ? 'by your own move with ' + r.own.s + ' (counted ' + WAY_NAME[r.way].toLowerCase() + ')' : WAY_NAME[r.way].toLowerCase()) + (r.clean ? ', clean' : '') : r.fell ? 'you fell' : 'lost') + (r.fled ? ' (fled ' + times(r.fled) + ')' : '') + '.');
     const filled = c.zones.filter((z, i) => st.came[i]).map(z => z.name ? z.name.name : 'a zone');
@@ -797,7 +931,7 @@ function make(dep) {
       (filled.length ? ' A clock filled in ' + filled.join(' and ') + '.' : '');
     st.end = { kind: kind, rule: rule, why: ENDING_RULES[rule - 1] };
     put(st, 'head', 'The ending: ' + kind);
-    put(st, 'end', [fill(pickOf(st, 'end ' + kind, T.end[kind], 0), v)].concat(moments.map(m => m.text), [fill(pickOf(st, 'tally', T.tally, 0), v)]).join(' '), Object.assign({ kind: kind, moments: moments.map(m => m.zone) }, moments.some(m => m.own) ? { own: moments.filter(m => m.own).map(m => m.own) } : {}));
+    put(st, 'end', [fill(pickOf(st, 'end ' + kind, T.end[kind], 0), v)].concat(moments.map(m => m.text), firsts, [fill(pickOf(st, 'tally', T.tally, 0), v)]).join(' '), Object.assign({ kind: kind, moments: moments.map(m => m.zone) }, moments.some(m => m.own) ? { own: moments.filter(m => m.own).map(m => m.own) } : {}));
     put(st, 'num', sum);
     put(st, 'num', 'Why this ending (rule ' + rule + ' of ' + ENDING_RULES.length + '): ' + ENDING_RULES[rule - 1]);
     return st;
@@ -810,6 +944,7 @@ function make(dep) {
     const st = { v: SAVE_V, seed: seed, char: ch, hpMax: hpMaxOf(ch), hp: hpMaxOf(ch), at: 0, phase: 'choose', tries: 0, used: { force: 0, wits: 0, words: 0 },
       clocks: [], came: [], beast: null, fight: null, fledHere: 0, results: [], fled: 0, streak: { way: null, n: 0 }, twist: false, told: {}, log: [], steps: [], end: null,
       guide: !!(opt && opt.guide), seen: {}, hpIn: null, safeTold: false, lastWay: null, usedBy: {}, edge: false, looked: false, lastOwn: null, fightOwn: null, twistDue: false, rumourZone: null, rumourShown: false };
+    if (opt && opt.allure) { st.allure = true; st.looks = []; st.helper = false; }      // the mark of a game that plays Allure; a game begun without it never asks
     const c = camp(st);
     if (!c.zones || !c.zones.length || !c.chain || !c.chain.length) throw new Error('the campaign of this seed has no zones or no chain');
     st.clocks = c.zones.map(() => 0); st.came = c.zones.map(() => false);
@@ -837,16 +972,17 @@ function make(dep) {
     st.guide = st.guide === true; if (!st.seen || typeof st.seen !== 'object') st.seen = {};     // a game saved before the Guide existed
     if (!st.usedBy || typeof st.usedBy !== 'object') { st.usedBy = {}; for (const w of WAYS) if (st.used && st.used[w]) st.usedBy[scoreFor(st.char, w).name] = st.used[w]; }   // saved before own moves existed
     st.edge = st.edge === true; st.looked = st.looked === true; if (!st.lastOwn) st.lastOwn = null; if (!st.fightOwn) st.fightOwn = null;
+    if (st.allure === true) { if (!Array.isArray(st.looks)) st.looks = []; st.helper = st.helper === true; }
     if (rng) RNGS.set(st, rng);
     return st;
   }
   // export and import: the seed, the character, the choices and the dice play the same game again
-  const exportGame = st => JSON.stringify({ game: '3MC play solo', v: SAVE_V, seed: st.seed, character: st.char, steps: st.steps, guide: !!st.guide });
+  const exportGame = st => JSON.stringify(Object.assign({ game: '3MC play solo', v: SAVE_V, seed: st.seed, character: st.char, steps: st.steps, guide: !!st.guide }, st.allure ? { allure: true } : {}));
   function replay(saved) {
     const g = typeof saved === 'string' ? JSON.parse(saved) : saved;
     if (!g || !Array.isArray(g.steps) || g.seed == null) throw new Error('this is not an exported game');
     const none = () => { throw new Error('the saved dice run out'); };
-    const st = newGame(g.seed, g.character, none, { guide: g.guide === true });
+    const st = newGame(g.seed, g.character, none, { guide: g.guide === true, allure: g.allure === true });
     for (const s of g.steps) {
       if (st.phase === 'end') throw new Error('the export goes on after the ending');
       FEED = (s.d || []).slice().reverse();          // read from the end: the first die rolled comes first
@@ -855,9 +991,9 @@ function make(dep) {
     RNGS.delete(st);
     return st;
   }
-  return { newGame: newGame, ways: ways, own: own, look: look, ownMove: ownMove, lookAround: lookAround, ownText: ownText, ownList: ownList, aspectsFor: aspectsFor, choose: choose, fightAct: fightAct, act: act, done: done, ending: ending, tell: tell, status: status, save: save, load: load,
+  return { newGame: newGame, ways: ways, own: own, look: look, ownMove: ownMove, lookAround: lookAround, firstLook: firstLook, allureOdds: allureOdds, door: door, ownText: ownText, ownList: ownList, aspectsFor: aspectsFor, choose: choose, fightAct: fightAct, act: act, done: done, ending: ending, tell: tell, status: status, save: save, load: load,
     exportGame: exportGame, replay: replay, scene: scene, world: world, setGuide: setGuide, advice: advice, odds: odds, pct: pct, character: character, pickCharacter: pickCharacter, sheetLine: sheetLine, hpMaxOf: hpMaxOf, campaignOf: camp, weaponDice: weaponDice,
-    WAYS: WAYS, ACTS: ACTS, ENDINGS: ENDINGS, SIMPLIFIES: SIMPLIFIES, ENDING_RULES: ENDING_RULES, GUIDE_RULES: GUIDE_RULES, TRIES: TRIES, ROUNDS: ROUNDS, OPEN: OPEN, SCORES: SCORES, ASPECTS: ASPECTS, OWN_MAX: OWN_MAX, EMPTY: EMPTY, VERSION: 'play solo v3, with your own moves (DRAFT)' };
+    WAYS: WAYS, ACTS: ACTS, ENDINGS: ENDINGS, SIMPLIFIES: SIMPLIFIES, ENDING_RULES: ENDING_RULES, GUIDE_RULES: GUIDE_RULES, TRIES: TRIES, ROUNDS: ROUNDS, OPEN: OPEN, SCORES: SCORES, ASPECTS: ASPECTS, OWN_MAX: OWN_MAX, EMPTY: EMPTY, VERSION: 'play solo v4, with Allure (DRAFT)' };
 }
 const api = { make: make, SIMPLIFIES: SIMPLIFIES, ENDING_RULES: ENDING_RULES, GUIDE_RULES: GUIDE_RULES, ENDINGS: ENDINGS };
 // in a page, with every part loaded: one ready game master

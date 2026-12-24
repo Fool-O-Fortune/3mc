@@ -280,6 +280,7 @@
       tick: ["{zone} grows more restless.", "Your failure stirs {zone} further.", "The place is more awake than before."],
       warn: ["Now all of {zone} knows you are here. Be careful.", "{zone} is fully awake to you now. One more mistake will cost you.", "You feel it: the whole place has turned its attention to you.", "The warning is plain: {zone} will not stay quiet much longer."],
       hazard: ["{zone} turns on you. From now on you roll two dice here and keep the lower.", "The danger of {zone} breaks loose. Here, you now roll twice and keep the worse.", "{zone} has had enough of you. Each roll here is now the lower of two dice."],
+      affront: ["Word of it runs through {zone}.", "The insult stirs the whole place.", "All of {zone} is a little more awake for it."],
       calm: ["Your clean work calms {zone} a little.", "{zone} settles: you were too neat to notice.", "The place grows quieter after that."]
     },
     // ---- a fight
@@ -300,6 +301,42 @@
       own_loss: ["The {beast} is not fooled, and it comes on.", "It does not work, and the {beast} comes at you.", "The {beast} shrugs it off and moves in.", "It fails, and now the {beast} has its chance.", "You lose the moment {at}. The {beast} does not.", "It was worth a try. The {beast} attacks anyway."],
       own_open: ["Your next blow takes the higher of two dice.", "You have an opening: your next blow rolls two dice, and the higher counts.", "It leaves itself open. Roll two dice for your next blow and keep the higher."],
       round: ["Round {round} of {rounds}."]
+    },
+    // ---- Allure: how a place takes you on sight, before a word. The beast of the zone stays for the encounter, whatever comes of it
+    allure: {
+      title: "How the place sees you",
+      scene: ["Nobody has spoken yet. {zone} will judge you by the look of you.", "In a moment the locals will see you, and so will the {beast}.", "You stop just outside {zone}. Nobody has seen you yet.", "Before a word is said, {zone} makes up its mind about people."],
+      home: ["Your own people live here: you roll two dice and keep the higher.", "The faces here are like yours. Roll two dice and keep the higher.", "These are your people, and it shows: two dice, the higher kept."],
+      strange: ["No one here has a word for what you are. They will love you or fear you.", "This place has never seen your kind. There will be no middle ground.", "They have never seen anyone like you here, not even in stories."],
+      helm: ["Your closed helm comes off first: they want to see a face.", "You take off your closed helm and carry it under your arm."],
+      ask: ["Do you meet them with Charisma, with Conviction, or not at all?", "What do they see first: your charm, your certainty, or nothing?", "Will you please them, convince them, or slip past them?"],
+      slip: ["You go around the back. {zone} never knows you came in.", "You keep to the shadows, and nobody in {zone} looks up.", "You come in behind a loaded cart, and no head turns.", "Nobody sees you enter, so nobody makes up their mind about you.", "You wait until every back is turned {at}, and walk in."],
+      admired: ["{zone} is glad of you at first sight, and even the {beast} gives you room.", "Heads turn {at}, and every face is smiling. The {beast} keeps its distance.", "A door opens before you knock. The {beast} looks away first.", "The locals cheer as if you had already won. The {beast} dislikes the noise.", "Someone runs ahead to tell all of {zone} that you are here.", "They make way for you {at}, and the {beast} watches without a sound.", "An old woman takes both your hands. In {zone} she decides who is good."],
+      helper: ["A helper joins you: your next roll here takes the higher of two dice.", "Someone who knows {noun} goes with you. Roll two dice next time and keep the higher.", "A young local will show you the way. On your next roll, keep the higher of two dice."],
+      welcome: ["{zone} takes you as you are. Someone nods, and the {beast} only looks up.", "The locals greet you {at} as they would a neighbour.", "You look like someone who pays and leaves in peace. {zone} is content with that.", "A local makes room for you and points out the {beast}.", "Nobody reaches for a stick when you come. In {zone} that is a welcome.", "They return your greeting, and the {beast} takes no notice.", "Someone offers you water {at}. The {beast} has seen worse than you."],
+      stranger: ["{zone} does not know what to make of you. Eyes follow you from every side.", "The talk stops when you come. The {beast} keeps one eye on you.", "They watch your hands {at}, and nobody turns their back on you.", "Nobody returns your greeting. The locals wait for you to move on.", "You are a stranger {at}, and everyone makes sure you know it.", "Every price in {zone} goes up when you arrive. The {beast} counts your steps."],
+      talk: ["A wrong story about you goes round, and they believe it.", "They have heard something about you. It is false, and it sticks.", "Someone swears you were here before, and up to no good. You never were."],
+      affront: ["{zone} takes offence before you open your mouth.", "Something about you insults them. A stone flies, and the {beast} hears it land.", "The locals spit when they see you, and the {beast} raises its head.", "You could not have made a worse entrance {at}.", "One look at you, and every door in {zone} is shut.", "They take you for an insult, and the {beast} takes you for worse."],
+      rude: {
+        Charger: ["The Charger runs straight at the spot where you stood a moment ago.", "The Charger lowers its head and chases you off the path.", "The Charger stamps, and its whole herd turns to stare at you."],
+        Prowler: ["The Prowler starts to follow you, always one step out of sight.", "The Prowler leaves something dead on your path. It is a message.", "The Prowler circles you once, close enough for you to hear it breathe."],
+        Juggernaut: ["The Juggernaut hits the wall, and dust falls on your head.", "The Juggernaut pushes a great stone across the way you came.", "The Juggernaut roars until your ears ring."],
+        Herbivore: ["The herd turns its back on you and stamps the path to mud.", "The herd crowds you off the path, one slow shoulder at a time.", "The herd bolts, and everyone here knows whose fault it is."],
+        Ambusher: ["The Ambusher snaps at your heel and is gone again.", "The Ambusher moves its hiding place closer to your path.", "The Ambusher learns your step, and settles down to wait for it."],
+        Scavenger: ["The Scavengers go through your pack while you watch.", "The Scavengers gather around you, as if you were already dead.", "The Scavengers take your supper and eat it in front of you."]
+      },
+      rude_other: ["The {beast} shows you all of its teeth."],
+      wonder_admired: ["They have no word for you, so they make one up, and it is kind.", "All of {zone} comes out to see you. Somebody asks if you are real.", "Children walk behind you {at}. The {beast} backs away from what it cannot name.", "All work stops {at}. They look at you the way people look at a first snow.", "They bring you the best chair in {zone}, and stand around it."],
+      nerve: ["They fear what they cannot name. Now it is your nerve against that of the {beast}.", "A cry goes up, and the {beast} comes to look. Hold its eyes.", "Hands reach for stones. The {beast} is the first to come close."],
+      cowed: ["The {beast} meets your eyes, drops its head and kneels.", "The {beast} takes one more step, thinks better of it, and runs.", "The {beast} gets out of your sight and hides. The stones are put down.", "The {beast} bows low {at}. The people see it and lower their hands.", "The {beast} turns and is gone. Nobody {at} wants to be braver than that."],
+      calm: ["It will be back, but {zone} stays quiet for now.", "Its courage will return soon enough. The place has not stirred.", "It will not stay so meek, but nothing else in {zone} has moved."],
+      wonder_affront: ["They have no word for you, so they use the one for monsters.", "Someone screams, and all of {zone} is against you at once.", "You are the worst thing anyone has seen {at}, and the {beast} does not blink.", "They take you for a bad dream, and throw whatever is at hand."],
+      rumour: ["You are told what travellers say of {zone}: \u201c{rumour}\u201d", "A local laughs at the talk: \u201c{rumour}\u201d", "Someone warns you of a false tale: \u201c{rumour}\u201d"],
+      recall: {
+        admired: ["{zone} took to you at first sight.", "In {zone} they were glad of you before you spoke.", "They still talk in {zone} of the day you walked in."],
+        cowed: ["In {zone} the {beast} gave way at the sight of you.", "The {beast} of {zone} will not forget your face."],
+        affront: ["{zone} took you for an insult at first sight.", "In {zone} they shut their doors before you spoke.", "In {zone} they still scare children with your face."]
+      }
     },
     // ---- the rumour (told once in a game, then shown false after the first roll in that place) and the safe corner (when you are hurt, or the place warns)
     rumour: {

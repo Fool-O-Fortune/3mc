@@ -54,7 +54,42 @@
       "A look around is a small bet: one tick if it fails, the higher of two dice on your next roll here if it works. It is not one of your tries.",
       "You look with Awareness, once an encounter. Won, your next roll here keeps the better of two dice. Lost, the clock moves by one."
     ],
+    first_door: [
+      "This is Allure: how a place takes you on sight. It rolls once, never above 25, and you must beat it with Charisma or Conviction and your outfit. It costs no try.",
+      "A place judges you before you speak, once for each zone. Beat its total and you are welcome; by {open} or more you are admired. Lose by {open} or more and the clock gains a tick.",
+      "Pick what you show: Charisma or Conviction. A welcome tells you one true thing, admiration adds a helper for your next roll, an affront costs a tick. Slipping in unseen does nothing at all."
+    ],
+    first_wonder: [
+      "You are a wonder here: no middle result. Beat the place and you are admired. Lose, and your Charisma is tested against the Nerve of the {beast} before the affront.",
+      "A place that has never seen your kind either admires you or takes fright. Win the nerve test after a loss and the clock gains no tick.",
+      "For a wonder there is only admired or affront, with one last chance between them: your Charisma against the Nerve of the {beast}."
+    ],
     // ---- why a roll of yours went the way it did
+    why_door: [
+      "To be welcome you needed {need} or more on the die, and rolled {die}.",
+      "The place would have taken you in at {need} or better. The die showed {die}.",
+      "Against that roll of the place you had to show {need} or more. You showed {die}."
+    ],
+    why_door_any: [
+      "Any die of yours would have pleased this place. You rolled {die}.",
+      "The place rolled so low that you could not lose. Your die: {die}.",
+      "Your look was enough here, whatever the die. It showed {die}."
+    ],
+    why_nerve: [
+      "To hold its eyes you needed {need} or more on the die, and rolled {die}.",
+      "The nerve test asked for {need} or better. You rolled {die}.",
+      "It would have given way at {need} or more. The die showed {die}."
+    ],
+    why_nerve_any: [
+      "The {beast} had no nerve at all: any die would have done. You rolled {die}.",
+      "Its roll was so low that nothing could go wrong. Your die: {die}.",
+      "No die of yours could have lost that nerve test. You rolled {die}."
+    ],
+    why_nerve_none: [
+      "No die of yours could have stared that down. You rolled {die}.",
+      "The nerve of the {beast} was out of reach this time. Your die: {die}.",
+      "Its total was higher than you can go. You rolled {die}."
+    ],
     why_need: [
       "You needed {need} or more on the die, and rolled {die}.",
       "The die had to show {need} or better. It showed {die}.",
@@ -106,6 +141,21 @@
       "For a move of your own, {score} is your best number here: {pct}.",
       "If you do it your own way, do it with {score}: {pct}.",
       "Your own move is safest with {score}, at {pct}."
+    ],
+    adv_door_best: [
+      "Meet them with {score}: {pct} to be welcome or better.",
+      "{score} suits this place better: {pct} to be welcome at the least.",
+      "Of the two, show {score}. It is welcome {pct} of the time."
+    ],
+    adv_door_tie: [
+      "Charisma and Conviction stand equal here, at {pct} to be welcome. Take the one you like telling.",
+      "The same chance either way, {pct} to be welcome. Choose the face that suits you.",
+      "No difference between the two here: {pct} to be welcome with either."
+    ],
+    adv_door_slip: [
+      "Slip in unseen. Your best is {pct} to be welcome, against {bad} to give an affront.",
+      "The back way is wiser: an affront ({bad}) is likelier here than a welcome ({pct}).",
+      "Better not to be seen: {score} is your best, and still {bad} for an affront against {pct} for a welcome."
     ],
     adv_tie: [
       "By wits and by words stand equal here, at {pct}. Take your pick.",

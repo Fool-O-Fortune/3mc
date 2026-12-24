@@ -49,6 +49,10 @@
  .nonum .num{display:none!important}
  .saying{margin:1em 0;padding-left:1.2em;color:#d9c98f}
  .way .lab{font-size:.82em;opacity:.9}
+ .way.look{min-height:72px}
+ .way.look .act{font-size:1.1em}
+ .way.quiet{min-height:52px;padding:8px 14px}
+ #tale h3{margin:1.2em 0 .2em}
  .way .warn{font-size:.82em;font-weight:bold}
  #look{width:100%;margin:14px 0 0;min-height:48px;padding:8px 14px;font-size:1em}
  #own{margin:14px 0}
@@ -231,6 +235,7 @@
   function entry(e) {
     var el;
     if (e.k === 'title' || e.k === 'head') { el = document.createElement('h2'); el.textContent = e.t; return el; }
+    if (e.k === 'sub') { el = document.createElement('h3'); el.textContent = e.t; return el; }
     if (e.k === 'roll') {
       el = document.createElement('div');
       el.innerHTML = '<div class="roll">' + side(e.a, e.win === 'a') + side(e.b, e.win === 'b') + '</div><p class="small">' + esc(e.why.charAt(0).toUpperCase() + e.why.slice(1)) + '.</p>';
@@ -252,10 +257,10 @@
   function buttons() {
     var box = $('ways'); box.innerHTML = '';
     P.ways(st).forEach(function (x) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'way'; b.setAttribute('data-id', x.id);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'way' + (x.go ? x.quiet ? ' quiet ghost' : ' look' : ''); b.setAttribute('data-id', x.id);
       b.innerHTML = (x.act ? '<span class="act">' + esc(x.act) + '</span><span class="lab">' + esc(x.label) + '</span>' : '<b>' + esc(x.label) + '</b>') + (x.warn ? '<span class="warn">' + esc(x.warn) + '</span>' : '') +
         '<span class="num">' + esc(x.detail) + '</span>' + (x.guide ? '<span class="g">' + esc(x.guide) + '</span>' : '');
-      b.onclick = function () { go(x.id); };
+      b.onclick = function () { go(x.go || x.id); };
       box.appendChild(b);
     });
     lookButton(); ownBox();
@@ -313,7 +318,7 @@
   function view(game) { $('start').hidden = game; $('game').hidden = !game; }
   function begin(seed) {
     note('');
-    try { st = P.newGame(seed, charIn, null, { guide: guideOn }); } catch (e) { note('The game could not start (' + e.message + ').'); return; }
+    try { st = P.newGame(seed, charIn, null, { guide: guideOn, allure: true }); } catch (e) { note('The game could not start (' + e.message + ').'); return; }
     keep(); view(true); render(true);
     try { window.scrollTo(0, 0); history.replaceState(null, '', '?seed=' + encodeURIComponent(st.seed)); } catch (e) {}
   }

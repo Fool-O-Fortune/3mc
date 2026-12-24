@@ -177,6 +177,19 @@ function make(R) {
     return { armour: a.class, shield: s ? s.name : null, material: mat, absorb: z, agility: agi, noisy: !!pr.noisy_legs, evade: s ? (s.gives.Evade || 0) : 0,
       stealthDisadvantage: a.class === 'Medium' || a.class === 'Heavy', ceiling: ceilingOf(c) };
   }
+  // Allure: how a place takes the character on sight (rulebook 1.1.1 and 2.3.2). Never kept as a number: worked out from what is worn now.
+  // the ranks of the pieces and of the shields; better material counts once for the outfit; the outfit adds 5 at most, after the ceiling
+  const ALLURE = { outfit: 5, tenant: 5, top: 25,
+    ranks: { None: { head: 0, arms: 0, torso: 0, legs: 0 }, Light: { head: 1, arms: 0, torso: 1, legs: 0 }, Medium: { head: 0, arms: 0, torso: 1, legs: 0 }, Heavy: { head: -1, arms: 0, torso: 2, legs: 0 } },
+    shields: { Small: 0, Large: 1, Tower: -1 } };
+  function allureOf(c, helmOff) {
+    const r = ALLURE.ranks[c.armour || 'None'] || ALLURE.ranks.None, sh = c.shield ? ALLURE.shields[c.shield] || 0 : 0, mat = (c.armour || 'None') === 'None' ? 0 : material(c.level);
+    const pieces = (helmOff ? 0 : r.head) + r.arms + r.torso + r.legs, outfit = Math.min(ALLURE.outfit, pieces + sh + mat), top = ceilingOf(c);
+    const num = s => Math.min(top, (c.scores[s] || 0) + (c.main === ASPECT_OF[s] ? c.aspects[ASPECT_OF[s]] || 0 : 0));   // the score, with its Aspect when it is the main one
+    return { pieces: pieces, shield: sh, material: mat, outfit: outfit, helm: r.head < 0, Charisma: num('Charisma'), Conviction: num('Conviction') };
+  }
+  // the roll of the place: the ceiling of its level + up to 5 for the Insight or the Sense of its tenant
+  const allurePlace = (top, sharp) => top + Math.min(ALLURE.tenant, Math.max(0, Number(sharp) || 0));
   const yes = w => ({ ok: true, why: w || '' }), no = w => ({ ok: false, why: w });
 
   // ---- the whole character against every rule (used on import, presets and tests)
@@ -216,7 +229,7 @@ function make(R) {
     return { name: c.name, player: c.player, people: c.people, classLabel: n.label, level: c.level, curse: curseRank(c.curse), pointsSpent: n.apSpent,
       main: c.main, aspects: c.aspects, scores: c.scores, buildTypes: bt, hpNow: n.hp,
       abilities: c.classAbilities.map(x => ({ name: x.name, what: x.cls + ' · ' + x.kind })).concat(c.perks.map(p => ({ name: p, step: PERK[p].step, what: PERK[p].effect }))),
-      weapon: c.weapon, classes: c.classes, tier: n.tier, armour: armourInfo(c), title: titleOf(c) };
+      weapon: c.weapon, classes: c.classes, tier: n.tier, armour: armourInfo(c), allure: allureOf(c), title: titleOf(c) };
   }
 
   // ---- presets: one tap fills a whole character for a class at its step of the tree. Stays editable.
@@ -291,7 +304,7 @@ function make(R) {
     for (let lv = start; lv <= 30; lv++) { const c = fillAt(name, lv, base); if (c) return c; }
     return null;
   }
-  return { R, ASPECTS, SCORES, BY_ASPECT, ASPECT_OF, BT, BT_LIST, LINES, PERK, CLASS, WEAPONS, budgets, ceiling, ceilingOf, tier, blank, left, apSpent, apBudget, CURSE_AP, curseRank,
+  return { R, ASPECTS, SCORES, BY_ASPECT, ASPECT_OF, BT, BT_LIST, LINES, PERK, CLASS, WEAPONS, budgets, ceiling, ceilingOf, ALLURE, allureOf, allurePlace, tier, blank, left, apSpent, apBudget, CURSE_AP, curseRank,
     scoreCap, canAspect, canScore, canBT, canPerk, canClass, canClassAbility, canWeapon, canGear, armourInfo, ARMOURS, SHIELDS, labelEarned, treeOf, validate, numbers, toSheet, preset, presetOrder, needsText,
     titleOf, unmet, negInfo, presetScores, classEntryAP, abilityGate, LABEL_AT, STEP_AP, CAP, BT_MAX };
 }

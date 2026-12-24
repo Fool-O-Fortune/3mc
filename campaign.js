@@ -12,6 +12,14 @@
     return { kind, level, Attack: '+' + at, damage: K.dice + (at ? '+' + at : ''), Absorb: String(v(K.Absorb)), Evade: String(v(K.Evade)),
       Stealth: String(v(K.Stealth)), Sense: String(v(K.Sense)), Nerve: String(v(K.Nerve)), HP: String((10 + st) * level), move: K.move };
   }
+  // the size of a beast (one of the five of the rulebook) changes its numbers: steps on the ladder of damage dice, and how often its HP are counted
+  function sized(b, size, data) {
+    const L = data.tables.beasts.die_ladder, die = b.damage.split('+')[0], at = b.damage.slice(die.length);
+    const i = L.findIndex(r => r.options.includes(die)), o = Object.assign({}, b, { size: size.size, size_effect: size.effect });
+    if (size.dice_steps && i >= 0) o.damage = L[Math.min(L.length - 1, i + size.dice_steps)].options[0] + at;
+    if (size.hp_times !== 1) o.HP = String(Number(b.HP) * size.hp_times);
+    return o;
+  }
   function kindsIn(text, data) { return data.tables.beasts.kinds.map(k => k.kind).filter(k => text.toLowerCase().includes(k.toLowerCase())); }
   function campaign(seed, data) {
     const eras = data.eras;
@@ -46,7 +54,8 @@
         const z = { level: lv, tone: S.pick(seed, k + ' tone', t.themes.tone), ground: rows[a].ground, tenant: rows[a].tenant, signs: rows[a].signs,
           second_tenant: rest[b].tenant, clock: '0 of 4 ticks', safe_square: 'one, never the obvious one',
           rumour_that_is_wrong: 'They say ' + c.tenant.charAt(0).toLowerCase() + c.tenant.slice(1) + (/^An? /.test(c.tenant) ? ' holds' : ' hold') + ' this place.' };
-        if (t.beasts && data.ceiling) z.beasts = kindsIn(z.tenant, data).map((kd, j) => Object.assign(beast(kd, lv, data), { trick: S.pick(seed, k + ' beast ' + (j + 1) + ' trick', t.beasts.tricks).trick }));
+        if (t.beasts && data.ceiling) z.beasts = kindsIn(z.tenant, data).map((kd, j) => { const b = Object.assign(beast(kd, lv, data), { trick: S.pick(seed, k + ' beast ' + (j + 1) + ' trick', t.beasts.tricks).trick });
+          return t.beasts.sizes ? sized(b, S.pick(seed, k + ' beast ' + (j + 1) + ' size', t.beasts.sizes), data) : b; });
         if (data.names) { let nm = k + ' name', g = 0; z.name = NM.placeName(seed, nm, data.names);       // names never repeat inside one campaign
           while (used.includes(z.name.name) && g < 20) { g++; z.name = NM.placeName(seed, nm + ' again ' + g, data.names); } used.push(z.name.name); }
         out.zones.push(z);
@@ -55,6 +64,6 @@
     if (data.names) out.start_name = NM.placeName(seed, 'start area name', data.names);   // b5
     return out;
   }
-  const api = { campaign, beast, VERSION: 'campaign layer 1, slice 3 (era, tone, start area, plot hook, chain, catalyst)' };
+  const api = { campaign, beast, sized, VERSION: 'campaign layer 1, slice 3 (era, tone, start area, plot hook, chain, catalyst)' };
   if (typeof module !== 'undefined') module.exports = api; else root.CAMPAIGN3MC = api;
 })(typeof window !== 'undefined' ? window : globalThis);

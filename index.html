@@ -106,6 +106,7 @@ function draw(){
   if(c.classes){const tb=lab(p2,"Base · from level 1");if(tb){const boxes=[...tb.parentElement.parentElement.children].filter(x=>x.tagName==='DIV');["base","advanced","apex"].forEach((st,i)=>{if(c.classes[st]&&boxes[i])put(boxes[i].children[1],c.classes[st],"15px");});}
    const tr=lab(p2,c.tier+" ",null)||spans(p2).find(e=>e.textContent.startsWith(c.tier+" "));if(tr){const d=tr.previousElementSibling;if(d){d.style.background="#1B1815";d.setAttribute('data-dot','1');}}}
   if(c.title&&c.title.line){const tt=lab(p2,"Class tree: three labels on five tiers");if(tt){const v=document.createElement('span');v.className='v vtitle';v.textContent=c.title.line;if(c.title.hint){const f=document.createElement('i');f.textContent=' \u00B7 '+c.title.hint.toLowerCase();v.appendChild(f);}tt.appendChild(v);}}
+  if(c.allureLine){const az=lab(p2,"Armour by zone");if(az){const v=document.createElement('span');v.className='v vtitle';v.textContent=c.allureLine;az.appendChild(v);}}
   if(c.notes){const nt=lab(p2,"Notes");if(nt&&nt.nextElementSibling){const v=document.createElement('span');v.className='v vline';v.textContent=c.notes;nt.nextElementSibling.appendChild(v);}}
   if(c.weapon){const wh=lab(p1,"Weapon");if(wh){const row=wh.parentElement.nextElementSibling;if(row)put(row.children[0],c.weapon+" weapon","15px");const pd=row&&row.children[3]&&row.children[3].firstElementChild;if(pd){pd.style.background="#1B1815";pd.setAttribute('data-dot','1');}}}
   let absNote="";
