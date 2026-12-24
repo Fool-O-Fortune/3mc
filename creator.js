@@ -127,7 +127,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     if (f.parents) return { type: 'parents', labels: ['First parent', 'Second parent'], people: f.row, options: raceOptions(era) };
     if (f.race) { const races = raceOptions(era);
       if (f.variation) return { type: 'variation', label: 'Variation', empty: 'Choose a variation', people: f.row, races: races.length > 1 ? races : null, options: variationsOf(era, c && c.race).map(v => ({ v: v.name, t: v.name + (v.size ? '' : ' \u00B7 draft'), people: f.row })) };
-      return { type: 'size', label: 'Size', empty: 'Choose a size', people: f.row, races: races.length > 1 ? races : null, mutations: MUTS.map(m => ({ v: m.name, t: m.name + ' \u00B7 draft' })), options: sizesOf(rowOf(era, f.row)).map(v => ({ v, t: v, people: f.row })) }; }
+      return { type: 'size', label: 'Size', empty: 'Choose a size', people: f.row, races: races.length > 1 ? races : null, mutations: MUTS.map(m => ({ v: m.name, t: m.name })), options: sizesOf(rowOf(era, f.row)).map(v => ({ v, t: v, people: f.row })) }; }
     return null;
   }
   // what the second list shows as chosen
@@ -153,10 +153,9 @@ function makeLogic(E, R, DATA, CAMP, F) {
     (c.parents || []).forEach((r, i) => add(i ? 'Second parent' : 'First parent', r));
     return out;
   }
-  const isDraft = c => { const p = presetOf(c); return !!(p && !p.size) || draftRows(c); };
+  const isDraft = c => { const p = presetOf(c); return !!(p && !p.size && VARS.includes(p)); };   // the four variations that the rulebook does not hold yet
   // what a size changes, in the rulebook's words, unless the variation already says it
   const sizeChange = c => { const s = (DATA.SIZE_CHANGE || {})[c.size], p = presetOf(c); return s && !(p && p.size) ? 'Helps: ' + s[0] + '. Costs: ' + s[1] : ''; };
-  const draftRows = c => [c.people].concat([c.race].concat(c.parents || []).map(r => String(r || '').split('|')[0])).some(n => EXTRA.some(p => p.people === n));
   const familyNotes = c => [famOf(c.people, c.kind)].concat([c.race].concat(c.parents || []).filter(Boolean).map(r => famOf(r.split('|')[0], r.split('|')[1]))).map(f => (f && f.note) || '').filter((x, i, a) => x && a.indexOf(x) === i);
   const alsoOf = era => (CAMP.peoples && CAMP.peoples[era] && CAMP.peoples[era].also) || [];
   const background = name => (DATA.BACKGROUNDS || []).find(b => b.name === name) || null;
@@ -647,7 +646,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
   // one plain line on what is worn without training. The rulebook names no price for it, so none is told
   function untrainedLine(c) {
     const u = E.untrained(c); if (!u.length) return '';
-    return 'You wear something you are not trained in. Missing: ' + u.map(x => x.name + ' (' + (x.lacks.length ? plain(x.lacks.join(', ')) : E.left(c).ap < 1 ? '1 Ability Point, and none is free' : '1 Ability Point, and one is free') + ')').join(' and ') + '. You keep it on. The rulebook does not say what that costs: ask your World Master.';
+    return 'You ' + (u.some(x => x.slot === 'armour') ? 'wear armour' : 'carry a shield') + ' you are not trained in. Missing: ' + u.map(x => x.name + ' (' + (x.lacks.length ? plain(x.lacks.join(', ')) : E.left(c).ap < 1 ? '1 Ability Point, and none is free' : '1 Ability Point, and one is free') + ')').join(' and ') + '. ' + (u.some(x => x.slot === 'armour') ? 'The armour still protects you, but you take \u22125 on attacks, Evade and stealth.' : 'You keep it. The rulebook does not say what that costs: ask your World Master.');
   }
   function pickWeapon(c0) { const w = weaponFor(c0, c0.classes.base || (c0.aim && (chainsFor(c0.aim)[0] || [])[0]) || null); if (!w) return no('No weapon class fits your scores yet: most ask a point of Agility or Strength.'); const r = rearm(c0, w); return yes(r.c, 'Picked for you: a ' + w + ' weapon.' + (r.note ? ' ' + r.note : '')); }
   // the choice an ability holds: the pool is what its own text says
@@ -1072,7 +1071,7 @@ function pageArmour() {
   let h = '';
   if (E.ABIL) {
     const of = k => E.ARMS_LIST.filter(e => e.grp === k), Q = E.ABIL.rules;
-    h += head('Armour: what you are trained in', 'The Proficiency of an armour or a shield, 1 Ability Point each. It is what lets you wear that armour now, or when you find it in play. In these lines AP is Armor Potential, your Absorb, and EP is Evasion Potential, your Evade.') + what(Q.armour) + rowsOf('arms', of('Armour')) +
+    h += head('Armour: what you are trained in', 'The Proficiency of an armour or a shield, 1 Ability Point each. It is what lets you wear that armour now, or when you find it in play. Armour worn without it still protects, but you take \u22125 on attacks, Evade and stealth. In these lines AP is Armor Potential, your Absorb, and EP is Evasion Potential, your Evade.') + what(Q.armour) + rowsOf('arms', of('Armour')) +
       '<div class="cr-sub">Shields</div>' + what(Q.shield) + rowsOf('arms', of('Shields')) +
       fold('wself', 'arms', 'Armour of the self', of('Armour of the self'), what(Q.self) + '<ul class="cr-small cr-rules">' + Q.self_rules.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' + rowsOf('arms', of('Armour of the self')));
   }

@@ -197,20 +197,20 @@ var PEOPLE_FAMILIES = [
     ['Lykwarians', 'Lykwarians (1 Greater Ability)'], ['Frezian', 'Frezian (8)'], ['Levrosians', 'Levrosians'], ['Idics', 'Idics'], ['Orosians', 'Orosians (1 Greater Ability)'], ['Intactavians', 'Intactavians'], ['Vyrohk', 'Vyrohk'], ['Unkovians', 'Unkovians']] },
   { line: 'Hybrids', one: 'Hybrid', row: 'Hybrids', parents: true }
 ];
-// DRAFT peoples: not in the rulebook. They show in the creator with the word "draft", and nowhere else.
+// The undead and the machines of the rulebook (1.2.1): peoples of the Age of Arcanus and of the Cyberverse.
 var EXTRA_ERAS = ['Age of Arcanus', 'Cyberverse'];
 var EXTRA_PEOPLES = [
-  { people: 'Skeleton', size: 'Medium', draft: true, gift: 'Agility +2, Resilience +1, Charisma \u22122, Strength \u22121. They do not need to eat, drink, breathe or sleep. Wards and Rebuke count them among the undead' },
-  { people: 'Ghoul', size: 'Medium', draft: true, gift: 'Strength +2, Awareness +1, Charisma \u22123. They do not need to breathe or sleep. Wards and Rebuke count them among the undead' },
-  { people: 'Revenant', size: 'Medium', draft: true, gift: 'Conviction +3, Agility \u22122, Charisma \u22121. One task left undone brought them back. They do not need to eat, drink, breathe or sleep. Wards and Rebuke count them among the undead' },
-  { people: 'Stitched', size: 'Large', draft: true, gift: 'Sewn from several bodies and woken. Strength +2, Stamina +2, Agility \u22122, Insight \u22122. They do not need to sleep. Wards and Rebuke count them among the undead' },
-  { people: 'Robot', size: 'Medium', draft: true, gift: 'Insight +2, Stamina +1, Charisma \u22122, Agility \u22122. They do not need to eat, drink, breathe or sleep' },
-  { people: 'Scrapborn', size: 'Large', draft: true, gift: 'Put together from the parts of dead machines, and awake. Strength +2, Resilience +2, Charisma \u22122, Agility \u22122, Insight \u22121. They do not need to eat, drink, breathe or sleep' },
-  { people: 'Cyborg', size: 'Medium', draft: true, gift: 'Living flesh, machine limbs. Strength +2, Accuracy 1, Conviction \u22122, Resilience \u22121' }
+  { people: 'Skeleton', size: 'Medium', gift: 'Agility +2, Resilience +1, Charisma \u22122, Strength \u22121. They do not need to eat, drink, breathe or sleep. Wards and Rebuke count them among the undead' },
+  { people: 'Ghoul', size: 'Medium', gift: 'Strength +2, Awareness +1, Charisma \u22123. They do not need to breathe or sleep. Wards and Rebuke count them among the undead' },
+  { people: 'Revenant', size: 'Medium', gift: 'Conviction +3, Agility \u22122, Charisma \u22121. One task left undone brought them back. They do not need to eat, drink, breathe or sleep. Wards and Rebuke count them among the undead' },
+  { people: 'Stitched', size: 'Large', gift: 'Sewn from several bodies and woken. Strength +2, Stamina +2, Agility \u22122, Insight \u22122. They do not need to sleep. Wards and Rebuke count them among the undead' },
+  { people: 'Robot', size: 'Medium', gift: 'Insight +2, Stamina +1, Charisma \u22122, Agility \u22122. They do not need to eat, drink, breathe or sleep' },
+  { people: 'Scrapborn', size: 'Large', gift: 'Put together from the parts of dead machines, and awake. Strength +2, Resilience +2, Charisma \u22122, Agility \u22122, Insight \u22121. They do not need to eat, drink, breathe or sleep' },
+  { people: 'Cyborg', size: 'Medium', gift: 'Living flesh, machine limbs. Strength +2, Accuracy 1, Conviction \u22122, Resilience \u22121' }
 ];
 
 // THE PRESETS of a Mutant and of a Variant. One structure for all: what it is, the one case it helps, the one lesser thing it costs.
-// The changes of the three sizes are the rulebook's own (1.1.2). The rest is DRAFT.
+// The changes of the three sizes and the eighteen mutations are the rulebook's own (1.1.2, 1.2.1). The four other variations are a draft.
 var SIZE_CHANGE = { Small: ['Agility +1', 'weapon dice one Die Power step smaller'], Large: ['Absorb +2, weapon dice one Die Power step bigger', 'Agility \u22121'] };
 var MUTATIONS = [
   { name: 'Two Hearts', what: 'Two hearts beat in your chest', helps: 'an advantage die on rolls to last: a long march, a long swim, a night without sleep', costs: '\u22122 when you Sneak: the beat carries' },
@@ -222,7 +222,15 @@ var MUTATIONS = [
   { name: 'Tail', what: 'It moves before you do', helps: 'an advantage die on rolls to keep your balance', costs: '\u22122 when you Lie: it gives you away' },
   { name: 'Stone Skin', what: 'Grey, hard, and cold to the touch', helps: 'an advantage die on rolls against heat and cold', costs: '\u22122 on fine work with the hands' },
   { name: 'Glowing Skin', what: 'You are your own lantern, wanted or not', helps: 'an advantage die when you Intimidate in the dark', costs: '\u22122 when you Hide in the dark' },
-  { name: 'No Pain', what: 'You feel nothing: someone has to tell you that you bleed', helps: 'an advantage die on rolls against torture', costs: '\u22122 on Sense to notice a wound, a poison or a sickness of your own' }
+  { name: 'No Pain', what: 'You feel nothing: someone has to tell you that you bleed', helps: 'an advantage die on rolls against torture', costs: '\u22122 on Sense to notice a wound, a poison or a sickness of your own' },
+  { name: 'Backward Knees', what: 'Your knees bend the other way, and stairs have never forgiven you', helps: 'an advantage die on rolls to jump', costs: '\u22122 on rolls to ride' },
+  { name: 'Second Shadow', what: 'You have two shadows, and one of them is always late', helps: 'an advantage die on rolls to draw eyes away from something', costs: '\u22122 when you Hide in the light' },
+  { name: 'Forgettable Face', what: 'Nobody remembers your face, your mother included', helps: 'an advantage die on rolls to pass for someone else', costs: '\u22122 when you Persuade someone you have met before: they have not met you' },
+  { name: 'Ink Skin', what: 'What you learn shows on your skin, in small neat letters', helps: 'an advantage die when you Recall', costs: '\u22122 on rolls to keep a secret from anyone who can read' },
+  { name: 'Slow Blood', what: 'Your heart beats four times a minute, and takes its holidays', helps: 'an advantage die on rolls against poison', costs: '\u22122 on the roll for who begins a fight' },
+  { name: 'Magnet Palms', what: 'Small iron follows you home', helps: 'an advantage die on rolls to keep hold of a weapon', costs: '\u22122 on fine work with small metal: locks, coins, needles' },
+  { name: 'Ears in the Palms', what: 'You hear with your hands, so applause is terrible', helps: 'an advantage die on Sense through a wall or a door you touch', costs: '\u22122 on Sense by sound while your hands are full' },
+  { name: 'Second Stomach', what: 'One for food, one for everything else', helps: 'an advantage die on rolls against bad food and hunger', costs: '\u22122 when you Hide near someone: it talks' }
 ];
 var VARIATIONS = [
   { name: 'Small', size: 'Small', what: 'Born small for your people', helps: SIZE_CHANGE.Small[0], costs: SIZE_CHANGE.Small[1] },

@@ -1,4 +1,4 @@
-/* 3MC: the sixty-four curses (draft). n = number of the hexagram, d = the two d8 that draw it (the lower three lines, then the upper three),
+/* 3MC: the sixty-four curses. n = number of the hexagram, d = the two d8 that draw it (the lower three lines, then the upper three),
    hex = its name, gloss = what it says, title, rank, boon, bane, ends = the deed that ends it.
    RANKS = what a boon and a bane of each rank are worth in Ability Points, and when a curse of that rank can be broken.
    lines(d) gives the six lines from the bottom up: 1 is whole, 0 is broken. */
