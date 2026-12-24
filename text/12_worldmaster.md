@@ -213,11 +213,13 @@ A Variant may be born with an unusual build in place of an unusual size:
 
 #### Age of Arcanus
 
-**The tree of the peoples.** Every people grows from one of six trunks.
+**The tree of the peoples.** Every people grows from one of eight trunks.
 
 | Trunk | What it is | Its peoples |
 | --- | --- | --- |
-| Ækur | Matter that woke up | Humans, Mutants, Variants, Far Travelers, Hybrids, the Engineered, the machines |
+| Homelanders | As far as they know, the only ones awake | Humans, Mutants, Variants |
+| Far Travelers | Born under other stars | Greys, Paralaxians, Ghariz, Khazarians and the others, and the Hybrids of any two peoples |
+| Ækur | Not born but made: matter that woke up | The Engineered, Robots, Scrapborn, Cyborgs |
 | Ælfs | Of the Æther, and lawful. They were perfect enough to roam it beyond time, and they fight the hunger that comes with it | High Elves, Wood Elves, Star Elves, Dwarves |
 | Fæ | Of the Æther, and chaotic: fateful and eerie | Gnomes, Tall gnomes, Leprechauns, Fairies, all Beastfolk |
 | Dark Ælfs | Ælfs who gave in to the hunger. Evil by nature | Goblins, Kobolds, Orcs, Hobgoblins, Trolls, Ogres, Bugbears, Trows |
@@ -267,18 +269,18 @@ The goblinkin are the Dark Ælfs. The Trows are of their stock too: Medium, Char
 | Eyes | On something far behind you | On what you are carrying |
 | Body | At rest | Grown toward its sin |
 
-**The seven sins.** An Ælf has a temptation. A Dark Ælf has a master. Each kind has its usual sin, and the old tales give it a second: choose one.
+**The seven sins.** An Ælf has a temptation. A Dark Ælf has a master. Each kind has its usual sin, and the old tales give it others: choose one.
 
 | Kind | Its sin | Or | How it shows |
 | --- | --- | --- | --- |
-| Goblin | Greed | Envy | Long fingers. It counts your coins while you talk |
-| Kobold | Envy | Wrath | It lives in other people’s houses, and thinks of them as its own |
-| Orc | Wrath | Gluttony | All shoulders. Doors are a suggestion |
-| Hobgoblin | Pride | Sloth | A very straight back, even when it runs |
-| Troll | Gluttony | Greed | All jaw. It has never met a stranger, only a meal |
-| Ogre | Gluttony | Pride | It sets a fine table, and you are on it |
+| Goblin | Greed | Envy, gluttony | Long fingers. It counts your coins while you talk |
+| Kobold | Envy | Wrath, pride | It lives in other people’s houses, and thinks of them as its own |
+| Orc | Wrath | Gluttony, greed | All shoulders. Doors are a suggestion |
+| Hobgoblin | Pride | Sloth, lust | A very straight back, even when it runs |
+| Troll | Gluttony | Greed, lust, wrath | All jaw. It has never met a stranger, only a meal |
+| Ogre | Gluttony | Pride, greed | It sets a fine table, and you are on it |
 | Bugbear | Sloth | Gluttony | It does not hunt. It waits until you are close enough |
-| Trow | Lust | Envy | The fairest of them all. You see exactly what it wants, and you go anyway |
+| Trow | Lust | Envy, sloth | The fairest of them all. You see exactly what it wants, and you go anyway |
 
 When the sin has eaten all the rest, what is left is called a demon. Some demons serve a chief. Others follow no one. A great demon and a devil stand on the same step, and came to it by different roads: the demon climbed, the devil fell.
 
