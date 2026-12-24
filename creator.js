@@ -2,7 +2,8 @@
    Part 1 is the logic, with no screen: what a class asks, the lowest level at which its label can be held, "choose for me",
    and every change the page can make to a character. The tests run it in node.
    Part 2 is the screen. It mounts into #creator and needs RULES3MC, Engine3MC, CREATOR_DATA3MC and Flavour3MC;
-   CAMPAIGN_DATA gives the eras and their peoples.
+   CAMPAIGN_DATA gives the eras and their peoples; CREATOR_DATA3MC.PEOPLE_FAMILIES sorts them in families (the first list of step 1) and kinds (the second).
+   NAMES3MC (names.js, with seed.js) makes the random name.
    Kept in this browser only: "3mc.character.v1" (the character being made, the same text as the download) and
    "3mc.characters.v1" (My characters). Nothing is sent anywhere. */
 (function (root) {
@@ -16,7 +17,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
   const FACTOR = (R.core.main_aspect_factor && R.core.main_aspect_factor.value) || 2;
   const LEVELS = Object.keys(R.core.budgets.table).map(Number).sort((a, b) => a - b), TOP = LEVELS[LEVELS.length - 1];
   const STEPS = ['base', 'advanced', 'apex'];
-  const TEXT = ['name', 'player', 'era', 'people', 'size', 'gift', 'giftPick', 'background'];
+  const TEXT = ['name', 'player', 'era', 'people', 'kind', 'race', 'size', 'gift', 'giftPick', 'background'];
   const TECH = (R.core.stealth_techniques && R.core.stealth_techniques.list) || [];
   const TECH_BT = (() => { const by = R.core.build_types.by_score; for (const s in by) for (const t in (by[s].extra || {})) if (/stealth technique/i.test(by[s].extra[t])) return t; return null; })();
   const sum = o => { let n = 0; for (const k in o) n += o[k]; return n; };
@@ -28,7 +29,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
   const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
   // ---------------------------------------------------------------- the character and its text
-  function fresh() { return Object.assign(E.blank(), { era: '', size: '', gift: '', giftPick: '', techniques: [], choices: {}, aim: null }); }
+  function fresh() { return Object.assign(E.blank(), { era: '', kind: '', race: '', parents: [], size: '', gift: '', giftPick: '', techniques: [], choices: {}, aim: null }); }
   function adopt(x) {
     if (!x || typeof x !== 'object' || !x.aspects || !x.scores) throw new Error('not a character');
     const c = Object.assign(fresh(), x), num = (v, d) => typeof v === 'number' && isFinite(v) ? Math.trunc(v) : d;
@@ -42,6 +43,9 @@ function makeLogic(E, R, DATA, CAMP, F) {
     c.classAbilities = Array.isArray(c.classAbilities) ? c.classAbilities.filter(q => q && typeof q.cls === 'string' && typeof q.name === 'string').map(q => ({ cls: q.cls, name: q.name, kind: q.kind == null ? '' : String(q.kind) })) : [];
     const cl = c.classes || {}; c.classes = { base: typeof cl.base === 'string' ? cl.base : null, advanced: typeof cl.advanced === 'string' ? cl.advanced : null, apex: typeof cl.apex === 'string' ? cl.apex : null };
     for (const f of TEXT) c[f] = c[f] == null ? '' : String(c[f]);
+    { const k = onlyKind(c.people); if (k) c.kind = k; }                       // a row that is one kind of its line says its kind by itself
+    c.parents = Array.isArray(c.parents) ? c.parents.slice(0, 2).map(p => p == null ? '' : String(p)) : [];
+    if (!c.parents.some(Boolean)) c.parents = []; else while (c.parents.length < 2) c.parents.push('');
     c.main = ASPECTS.includes(c.main) ? c.main : null; c.curse = !!c.curse; c.apexDoor = !!c.apexDoor;
     c.weapon = typeof c.weapon === 'string' ? c.weapon : null; c.armour = typeof c.armour === 'string' ? c.armour : 'None'; c.shield = typeof c.shield === 'string' ? c.shield : null;
     c.techniques = Array.isArray(c.techniques) ? c.techniques.map(t => t == null ? '' : String(t)) : [];
@@ -54,8 +58,82 @@ function makeLogic(E, R, DATA, CAMP, F) {
   function fromText(t) { const d = JSON.parse(String(t)); return adopt(d && (d.character || d)); }
   const BLANK = toText(fresh()), isBlank = c => toText(c) === BLANK;
 
-  // ---------------------------------------------------------------- era, people, background
-  const peoplesOf = era => (CAMP.peoples && CAMP.peoples[era] && CAMP.peoples[era].peoples) || [];
+  // ---------------------------------------------------------------- era, people and its kind, background
+  const FAMS = DATA.PEOPLE_FAMILIES || [], EXTRA = DATA.EXTRA_PEOPLES || [];
+  const peoplesOf = era => { const p = (CAMP.peoples && CAMP.peoples[era] && CAMP.peoples[era].peoples) || []; return EXTRA.length && (DATA.EXTRA_ERAS || []).includes(era) ? p.concat(EXTRA) : p; };
+  const rowOf = (era, people) => peoplesOf(era).find(p => p.people === people) || null;
+  // a data name may end with a bare tag in brackets, "(5)", the price of its gift: the lists show the name without it, the gift says the price
+  const bare = name => String(name == null ? '' : name).replace(/\s*\(\d[^)]*\)\s*$/, '');
+  const priceOf = name => { const m = /\((\d[^)]*)\)\s*$/.exec(String(name || '')); return m ? m[1] : ''; };
+  const sizesOf = p => String((p && p.size) || '').split(',').map(x => x.trim()).filter(Boolean);
+  const sized = t => { t = String(t || '').replace(/^\u2014,?\s*/, ''); return t && !/^By the /.test(t) ? ' \u00B7 ' + t : ''; };
+  const entries = f => (f.kinds || []).concat(f.other ? [f.other] : []);
+  // the one kind a row stands for, when it stands for one only
+  function onlyKind(people) { const l = []; for (const f of FAMS) for (const e of entries(f)) if (e[1] === people) l.push(e[0]); return l.length === 1 ? l[0] : ''; }
+  // the family of a people and its kind
+  function famOf(people, kind) {
+    const has = FAMS.filter(f => f.row === people || entries(f).some(e => e[1] === people));
+    return has.find(f => entries(f).some(e => e[1] === people && e[0] === kind)) || has.find(f => f.other && f.other[1] === people && kind) || has[0] || null;
+  }
+  // the first list: one line for each family the era has, then any people no family names
+  function peopleLines(era) {
+    const rows = peoplesOf(era), out = [], named = {};
+    for (const f of FAMS) {
+      const l = (f.row ? [f.row] : entries(f).map(e => e[1])).filter((r, i, a) => a.indexOf(r) === i && rows.some(p => p.people === r)); l.forEach(r => { named[r] = 1; });
+      if (l.length) out.push(f.row ? { id: f.row, text: f.line + (f.race || f.parents ? '' : sized(rowOf(era, f.row).size)), group: false, rows: l } : { id: 'group:' + f.line, text: f.line, group: true, rows: l });
+    }
+    for (const p of rows) if (!named[p.people]) out.push({ id: p.people, text: bare(p.people) + sized(p.size), group: false, rows: [p.people] });
+    return out;
+  }
+  const lineOf = (era, people, kind) => { const f = famOf(people, kind), id = f ? (f.row || 'group:' + f.line) : people; return peopleLines(era).some(l => l.id === id && l.rows.includes(people)) ? id : ''; };
+  const kindText = (era, e) => { const p = rowOf(era, e[1]); return e[0] + sized(p.size) + (p.draft ? ' \u00B7 draft' : ''); };
+  // every race a Mutant, a Variant or a parent can be of, family by family. v = the row and the kind
+  function raceOptions(era) {
+    const out = [], rows = peoplesOf(era);
+    for (const l of peopleLines(era)) {
+      const f = FAMS.find(x => (x.row || 'group:' + x.line) === l.id);
+      if (f && (f.race || f.parents)) continue;
+      if (l.group) for (const e of f.kinds) { if (rows.some(p => p.people === e[1])) out.push({ v: e[1] + '|' + e[0], t: kindText(era, e), g: f.line }); }
+      else out.push({ v: l.id + '|', t: l.text });
+    }
+    return out;
+  }
+  const refRow = (era, ref) => ref ? rowOf(era, String(ref).split('|')[0]) : null;
+  const refWords = ref => { const a = String(ref || '').split('|'); return a[0] ? peopleWords({ people: a[0], kind: a[1] || '' }) : ''; };
+  // the second list of a line: its kinds; the race and the size of a Mutant or a Variant; two parents. null when the line has none
+  function kindsOf(era, id) {
+    const l = peopleLines(era).find(x => x.id === id), f = l && FAMS.find(x => (x.row || 'group:' + x.line) === id); if (!f) return null;
+    if (l.group) return { type: 'kind', label: 'Kind', empty: 'Choose a kind', group: true, other: f.other && l.rows.includes(f.other[1]) ? f.other[0] : '',
+      options: entries(f).filter(e => l.rows.includes(e[1])).map(e => ({ v: e[0], t: f.other === e ? e[0] : kindText(era, e), people: e[1], other: f.other === e })) };
+    if (f.parents) return { type: 'parents', labels: ['First parent', 'Second parent'], people: f.row, options: raceOptions(era) };
+    if (f.race) { const races = raceOptions(era);
+      return { type: 'size', label: 'Size', empty: 'Choose a size', people: f.row, races: races.length > 1 ? races : null, options: sizesOf(rowOf(era, f.row)).map(v => ({ v, t: v, people: f.row })) }; }
+    return null;
+  }
+  // what the second list shows as chosen
+  function kindShown(c, k) {
+    if (!k || k.type === 'parents') return '';
+    if (k.options.some(o => o.v === c.kind && o.people === c.people)) return c.kind;
+    return c.kind && k.other && k.options.some(o => o.other && o.people === c.people) ? k.other : '';
+  }
+  // the people in plain words, the same on the sheet and in every line: "Ironfoot Dwarf", "Wood Elf", "Mutant Wood Elf, Large"
+  function peopleWords(c) {
+    if (!c || !c.people) return '';
+    const f = famOf(c.people, c.kind); if (!f) return bare(c.people);
+    if (f.parents) { const p = (c.parents || []).map(refWords).filter(Boolean); return f.one + (p.length ? ' (' + p.join(' and ') + ')' : ''); }
+    if (f.race) return f.one + (c.race ? ' ' + refWords(c.race) : '') + (c.kind ? ', ' + c.kind : '');
+    return !f.kinds ? f.one || f.line : !c.kind ? f.line : (f.form || '{}').replace('{}', c.kind);
+  }
+  // every gift a character is born with: its own, its race's, its parents'
+  function birthGifts(c) {
+    const out = []; if (c.gift) out.push({ name: 'Gift of birth', what: c.gift, price: priceOf(c.people) });
+    const add = (label, ref) => { const p = refRow(c.era, ref); if (p && p.gift) out.push({ name: label + ' (' + refWords(ref) + ')', what: p.gift, price: priceOf(p.people) }); };
+    if (c.race) add('Gift of its race', c.race);
+    (c.parents || []).forEach((r, i) => add(i ? 'Second parent' : 'First parent', r));
+    return out;
+  }
+  const isDraft = c => [c.people].concat([c.race].concat(c.parents || []).map(r => String(r || '').split('|')[0])).some(n => EXTRA.some(p => p.people === n));
+  const familyNotes = c => [famOf(c.people, c.kind)].concat([c.race].concat(c.parents || []).filter(Boolean).map(r => famOf(r.split('|')[0], r.split('|')[1]))).map(f => (f && f.note) || '').filter((x, i, a) => x && a.indexOf(x) === i);
   const alsoOf = era => (CAMP.peoples && CAMP.peoples[era] && CAMP.peoples[era].also) || [];
   const background = name => (DATA.BACKGROUNDS || []).find(b => b.name === name) || null;
   const splitList = s => String(s).split(/,\s*|\s+or\s+/).map(x => x.trim()).filter(Boolean);
@@ -71,19 +149,96 @@ function makeLogic(E, R, DATA, CAMP, F) {
   function setEra(c0, era) {
     if (era !== '' && !(CAMP.eras || []).includes(era)) return no('That era is not in the list.');
     const c = clone(c0); c.era = era;
-    const p = peoplesOf(era).find(x => x.people === c.people);
-    if (p) { c.size = p.size || ''; c.gift = p.gift || ''; } else { c.people = ''; c.size = ''; c.gift = ''; c.giftPick = ''; }
+    const p = rowOf(era, c.people), f = p && famOf(p.people, c.kind);
+    if (p) {
+      if (f && f.race) { if (!sizesOf(p).includes(c.kind)) c.kind = ''; c.size = c.kind || p.size || ''; } else c.size = p.size || '';
+      c.gift = p.gift || '';
+      const ok = raceOptions(era).map(o => o.v); if (!ok.includes(c.race)) c.race = '';
+      const ps = (c.parents || []).map(x => ok.includes(x) ? x : ''); c.parents = ps.some(Boolean) ? ps : [];
+    } else { c.people = ''; c.size = ''; c.gift = ''; c.giftPick = ''; c.kind = ''; c.race = ''; c.parents = []; }
     return yes(c, era ? '' : '');
   }
+  // name = the exact people string of a data row
   function setPeople(c0, name) {
-    const c = clone(c0); c.giftPick = '';
+    const c = clone(c0); c.giftPick = ''; c.kind = ''; c.race = ''; c.parents = [];
     if (name === '') { c.people = ''; c.size = ''; c.gift = ''; return yes(c); }
     const p = peoplesOf(c.era).find(x => x.people === name); if (!p) return no('That people is not in the list of this era. Choose the era first.');
-    c.people = p.people; c.size = p.size || ''; c.gift = p.gift || ''; return yes(c);
+    c.people = p.people; c.size = p.size || ''; c.gift = p.gift || ''; c.kind = onlyKind(p.people); return yes(c);
   }
-  function setGiftPick(c0, v) { const g = giftChoice(c0.gift); if (v !== '' && !(g && g.options.includes(v))) return no('That is not one of the choices of this gift.'); const c = clone(c0); c.giftPick = v; return yes(c); }
+  // a line of the first list. A grouped line holds no row yet: its kind chooses the row
+  function setLine(c0, id) {
+    if (id === '') return setPeople(c0, '');
+    const l = peopleLines(c0.era).find(x => x.id === id); if (!l) return no('That people is not in the list of this era. Choose the era first.');
+    if (c0.people && lineOf(c0.era, c0.people, c0.kind) === id) return yes(clone(c0));
+    return setPeople(c0, l.group ? '' : l.rows[0]);
+  }
+  // a choice of the second list: a kind, or a size
+  function setKind(c0, id, v) {
+    const k = kindsOf(c0.era, id); if (!k || k.type === 'parents') return no('This people has no kind to choose.');
+    v = v == null ? '' : String(v);
+    if (k.group) { if (v === '') return setPeople(c0, ''); const o = k.options.find(x => x.v === v); if (!o) return no('That is not one of its kinds.'); const r = setPeople(c0, o.people); if (r.ok) r.c.kind = v; return r; }
+    if (v !== '' && !k.options.some(o => o.v === v)) return no(k.type === 'size' ? 'That is not one of its sizes.' : 'That is not one of its kinds.');
+    let c = clone(c0); if (c.people !== k.people) { const r = setPeople(c, k.people); if (!r.ok) return r; c = r.c; }
+    c.kind = v;
+    if (k.type === 'size') { const p = peoplesOf(c.era).find(x => x.people === k.people); c.size = v || (p && p.size) || ''; }
+    return yes(c);
+  }
+  // the short text of the last choice ("another"): what the player names stands in its place
+  function nameKind(c0, text) {
+    const f = famOf(c0.people, c0.kind); if (!f || !f.other || f.other[1] !== c0.people) return no('This people has no kind to name.');
+    const c = clone(c0); c.kind = String(text == null ? '' : text).replace(/\s+/g, ' ').trim().slice(0, 30) || f.other[0]; return yes(c);
+  }
+  const inRaces = (era, v) => raceOptions(era).some(o => o.v === v);
+  // the race a Mutant or a Variant is of
+  function setRace(c0, v) {
+    const f = famOf(c0.people, c0.kind); if (!f || !f.race) return no('Only a Mutant or a Variant has a race to choose.');
+    v = v == null ? '' : String(v); if (v !== '' && !inRaces(c0.era, v)) return no('That race is not in the list of this era.');
+    const c = clone(c0); c.race = v; c.giftPick = ''; return yes(c);
+  }
+  function setParent(c0, i, v) {
+    const f = famOf(c0.people, c0.kind); if (!f || !f.parents) return no('Only a people of two parents has parents to choose.');
+    if (i !== 0 && i !== 1) return no('A parent is the first or the second.');
+    v = v == null ? '' : String(v); if (v !== '' && !inRaces(c0.era, v)) return no('That people is not in the list of this era.');
+    const c = clone(c0), ps = [(c.parents || [])[0] || '', (c.parents || [])[1] || '']; ps[i] = v; c.parents = ps.some(Boolean) ? ps : []; return yes(c);
+  }
+  // the choice inside a gift: its own, or the one of its race
+  const giftPool = c => { const r = refRow(c.era, c.race); return giftChoice(c.gift) || (r && giftChoice(r.gift)) || null; };
+  function setGiftPick(c0, v) { const g = giftPool(c0); if (v !== '' && !(g && g.options.includes(v))) return no('That is not one of the choices of this gift.'); const c = clone(c0); c.giftPick = v; return yes(c); }
   function setBackground(c0, name) { if (name !== '' && !background(name)) return no('That background is not in the table.'); const c = clone(c0); c.background = name; return yes(c); }
   function rollBackground(c0, d) { const b = (DATA.BACKGROUNDS || []).find(x => x.d20 === d); if (!b) return no('The die shows ' + d + ': the table has no such line.'); const c = clone(c0); c.background = b.name; return yes(c, 'The d20 shows ' + d + ': ' + b.name + '. Roll again or pick another if you like.'); }
+
+  // ---------------------------------------------------------------- chance: Math.random through one function, so a test can hand in its own
+  let chance = null;
+  function setRandom(f) { chance = typeof f === 'function' ? f : null; }
+  const rnd = () => { const x = Number(chance ? chance() : Math.random()); return x >= 0 && x < 1 ? x : 0; };
+  const die = n => Math.floor(rnd() * n);
+  // a name from the old-language roots of the site's own name maker, with its meaning and its language. Never one of its blocked names.
+  function randomName(not) {
+    const NM = namesApi(), data = CAMP.names;
+    if (!NM || !NM.placeName || !data || !(data.languages || []).length) return no('The name maker is not on this page.');
+    const blocked = data.blocked || [];
+    for (let i = 0; i < 60; i++) {
+      const n = NM.placeName('name ' + die(4294967296), 'character name', data);
+      if (n && n.name && n.meaning && n.language && !blocked.includes(n.name) && n.name !== not) return { ok: true, name: n.name, meaning: n.meaning, language: n.language, roots: n.roots };
+    }
+    return no('No new name came this time. Tap again.');
+  }
+  // "Surprise me": an era (unless it is kept), a people, its kind, a background, each drawn with equal odds from its own list
+  function surprise(c0, keepEra) {
+    let c = clone(c0); const eras = CAMP.eras || [], bgs = DATA.BACKGROUNDS || []; keepEra = !!(keepEra && c.era);
+    if (!keepEra) { if (!eras.length) return no('There is no era to draw from.'); c = setEra(c, eras[die(eras.length)]).c; }
+    const lines = peopleLines(c.era); if (!lines.length) return no('This era has no people to draw from.');
+    const l = lines[die(lines.length)], k = kindsOf(c.era, l.id);
+    let r = setLine(c, l.id); if (!r.ok) return r; c = r.c;
+    if (k && k.races) { r = setRace(c, k.races[die(k.races.length)].v); if (!r.ok) return r; c = r.c; }
+    if (k && k.type !== 'parents') { const o = k.options.filter(x => !x.other); r = setKind(c, l.id, o[die(o.length)].v); if (!r.ok) return r; c = r.c; }
+    if (k && k.type === 'parents' && k.options.length) {
+      const n = k.options.length, a = die(n), b = n > 1 ? (a + 1 + die(n - 1)) % n : a;       // two parents, not twice the same when the era has two
+      c.parents = [k.options[a].v, k.options[b].v];
+    }
+    if (bgs.length) c.background = bgs[die(bgs.length)].name;
+    return yes(c, 'Drawn' + (keepEra ? ' for the ' + c.era : '') + ': ' + [keepEra ? '' : c.era, peopleWords(c), c.background].filter(Boolean).join(' \u00B7 ') + '. Tap again for another draw, or change any of them by hand.');
+  }
 
   // ---------------------------------------------------------------- the rules, as one check of the whole character
   const plain = m => String(m || '').replace(/\bthe WM ticks it\b/g, 'the World Master judges it').replace(/\bWM\b/g, 'World Master')
@@ -428,17 +583,18 @@ function makeLogic(E, R, DATA, CAMP, F) {
   function who(c) {
     const b = background(c.background), out = [];
     if (c.era) out.push('Era: ' + c.era);
-    if (c.people) out.push('People: ' + c.people + (c.size && c.size !== '\u2014' ? ' (size: ' + c.size + ')' : '') + (c.gift ? '. Gift of birth: ' + c.gift + (c.giftPick ? '. Taken: ' + c.giftPick : '') : ''));
+    if (c.people) out.push('People: ' + peopleWords(c) + (c.size && c.size !== '\u2014' && c.size !== c.kind ? ' (size: ' + c.size + ')' : '') + birthGifts(c).map(g => '. ' + g.name + ': ' + g.what).join('') + (c.giftPick ? '. Taken: ' + c.giftPick : ''));
     if (c.background) out.push('Background: ' + c.background + (b ? '. Trade: ' + b.trade + '. An aim to start from: ' + b.aim : ''));
     return out;
   }
   function sheet(c) {
     const s = E.toSheet(c); if (F && F.decorateSheet) F.decorateSheet(s, c);
     const b = background(c.background), tech = (c.techniques || []).filter(Boolean);
+    s.people = peopleWords(c) || c.people || '';
     s.era = c.era || ''; s.size = c.size || ''; s.gift = c.gift || ''; s.giftPick = c.giftPick || '';
     s.background = c.background || ''; s.trade = b ? b.trade : ''; s.aim = b ? b.aim : '';
     if (tech.length) s.abilities = s.abilities.concat(tech.map(t => ({ name: t, what: 'Stealth technique \u00B7 ' + TECH_BT })));
-    if (c.gift) s.abilities.push({ name: 'Gift of birth', what: (c.giftPick ? c.giftPick + ' \u00B7 ' : '') + c.gift });
+    birthGifts(c).forEach((g, i) => s.abilities.push({ name: g.name, what: (!i && c.giftPick ? c.giftPick + ' \u00B7 ' : '') + g.what }));
     s.notes = [c.era, c.background ? c.background + (b ? ' (trade: ' + b.trade + '; aim: ' + b.aim + ')' : '') : ''].filter(Boolean).join(' \u00B7 ');
     s.who = who(c).join(' \u2022 ');
     return s;
@@ -449,9 +605,12 @@ function makeLogic(E, R, DATA, CAMP, F) {
     const asks = n.length ? n.map(x => x.text + (x.ok ? ' \u2713' : ' (you have ' + x.have + ')')).join(' \u00B7 ') : 'no score of its own';
     return 'You are looking at the ' + c.aim + '. It asks: ' + asks + (k.step === 'base' ? '.' : ', and what every ' + k.step + ' class asks: ' + (R.class_steps && R.class_steps[k.step] ? R.class_steps[k.step] : '') + '.');
   }
-  function hint(c, step) {
-    const l = E.left(c);
-    if (step === 0) return !c.era ? 'Start here: choose an era.' : !c.people ? 'Now choose a people.' : !c.background ? 'Now choose a background, or roll a d20.' : 'This step is done. Press Next for your level and your class.';
+  function hint(c, step, lineOpen) {
+    const l = E.left(c), k = step === 0 && c.people ? kindsOf(c.era, lineOf(c.era, c.people, c.kind)) : null;
+    if (k && k.races && !c.race) return 'Now choose its race.';
+    if (k && k.type === 'parents' && (c.parents || []).filter(Boolean).length < 2) return 'Now choose its two parents.';
+    if (k && k.type !== 'parents' && !c.kind) return k.type === 'size' ? 'Now choose its size.' : 'Now choose its kind.';
+    if (step === 0) return !c.era ? 'Start here: choose an era.' : !c.people ? (lineOpen ? 'Now choose its kind in the second list.' : 'Now choose a people.') : !c.background ? 'Now choose a background, or roll a d20.' : 'This step is done. Press Next for your level and your class.';
     if (step === 1) return !c.aim && !c.classes.base ? 'Set your level, then tap a class to hear it. Not sure? Tap one and press Choose for me.' : 'Press Next to place your points, or tap another class to compare.';
     if (step === 2) return !c.main ? 'Mark one main Aspect first.' : l.aspects > 0 ? pl(l.aspects, 'Aspect point') + ' left to place.' : l.scores > 0 ? pl(l.scores, 'score point') + ' left to place.' : 'Your points are placed. Press Next for your abilities.';
     if (step === 3) return l.ap > 0 ? pl(l.ap, 'Ability Point') + ' left: a build type, a perk or a class ability. Points may also be kept for later.' : 'Every Ability Point is spent. Press Next for your weapon.';
@@ -468,11 +627,14 @@ function makeLogic(E, R, DATA, CAMP, F) {
   }
 
   return { fresh, adopt, toText, fromText, isBlank, peoplesOf, alsoOf, background, giftChoice, setEra, setPeople, setGiftPick, setBackground, rollBackground,
+    peopleLines, lineOf, kindsOf, kindShown, peopleWords, bare, priceOf, raceOptions, refWords, birthGifts, giftPool, isDraft, familyNotes, setLine, setKind, nameKind, setRace, setParent, setRandom, randomName, surprise,
     audit, tidy, attempt, repair, orderProblem, chainsFor, needOptions, plan, plansFor, fits, construct, build, minInfo, minLevel, shortfall, apWords,
     doorOf, classState, ability, abilityState, leave, setDoor, setLevel, setCurse, setMain, aspect, score, buildType, perk, weapon, armour, shield, pickWeapon,
     choiceSpec, pick, technique, chooseForMe, voice, btLine, who, sheet, aimLine, hint, allChoices, plain,
     STEPS, TOP, LEVELS, TECH, TECH_BT, CURSE_AP, LABEL_WORDS, can: r => ({ ok: r.ok, why: r.ok ? '' : r.why }) };
 }
+// the site's own name maker (names.js): on the page it is NAMES3MC, in node it is required
+function namesApi() { try { return root.NAMES3MC || (typeof module !== 'undefined' && module.exports && typeof require === 'function' ? require('./names.js') : null); } catch (e) { return null; } }
 const API = { makeLogic };
 root.CreatorLogic3MC = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
@@ -506,22 +668,31 @@ try { const q = new URLSearchParams(root.location.search), seed = q.get('seed'),
 const soloLine = () => (solo.seed ? 'The campaign of the seed \u201C' + solo.seed + '\u201D is in the ' : 'This campaign is in the ') + solo.era + ': your character is made for it, so the era is set.';
 
 let c = L.fresh(), step = 0, lastStep = 0, undo = [], note = '', open = { a: null, b: null }, groups = {}, asking = null, loadOpen = false, loadMsg = '', pasteDraft = '';
+let lineSel = '', named = null;      // a grouped line open before its kind is chosen; the last random name with its meaning
 let handlers = {}, hid = 0;
 const on = f => { const id = 'h' + (hid++); handlers[id] = f; return id; };
-const snap = () => { undo.push(L.toText(c)); if (undo.length > 50) undo.shift(); };
+const snap = () => { undo.push(L.toText(c)); if (undo.length > 50) undo.shift(); lineSel = ''; };
 function forEra(x) { if (solo && solo.era && x.era !== solo.era) { const r = L.setEra(x, solo.era); if (r.ok) return r.c; } return x; }
 function apply(r, msg) {
   if (!r || !r.ok) { say((r && r.why) || 'That cannot be done.'); return false; }
   snap(); c = r.c; note = r.note || msg || ''; draw(); return true;
 }
 function say(why) { note = why || ''; draw(); }
+// a grouped line holds no people until its kind is chosen: the first list keeps showing it
+function applyLine(r, id) { if (apply(r) && !c.people && id) { lineSel = id; draw(); } }
+function randomName() { const r = L.randomName(c.name); if (!r.ok) { say(r.why); return; } snap(); c.name = r.name; named = r; note = ''; draw(); }
 function btn(label, r, f, cls, attrs) {
   return '<button type="button" class="cr-b ' + (cls || '') + '" data-h="' + on(f) + '"' + (r && !r.ok ? ' aria-disabled="true" data-why="' + esc(r.why || '') + '"' : '') + (attrs || '') + '>' + label + '</button>';
 }
 const head = (t, what) => '<h3>' + esc(t) + '</h3>' + (what ? '<p class="cr-what">' + esc(what) + '</p>' : '');
 function sel(list, cur, f, empty, id) {
-  return '<select class="cr-sel"' + (id ? ' id="' + id + '"' : '') + ' aria-label="' + esc(empty) + '" data-c="' + on(f) + '"><option value="">' + esc(empty) + '</option>' + list.map(o => {
-    const v = typeof o === 'string' ? o : o.v, t = typeof o === 'string' ? o : o.t; return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>';
+  let g = '', h = '<select class="cr-sel"' + (id ? ' id="' + id + '"' : '') + ' aria-label="' + esc(empty) + '" data-c="' + on(f) + '"><option value="">' + esc(empty) + '</option>';
+  for (const o of list) {
+    const v = typeof o === 'string' ? o : o.v, t = typeof o === 'string' ? o : o.t, og = (typeof o === 'object' && o.g) || '';     // og = the family the choice stands under
+    if (og !== g) { h += (g ? '</optgroup>' : '') + (og ? '<optgroup label="' + esc(og) + '">' : ''); g = og; }
+    h += '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(t) + '</option>';
+  }
+  return h + (g ? '</optgroup>' : '') + '</select>';
 }
 const field = (label, key, hint) => '<label class="cr-field"><span>' + label + (hint ? ' <small>' + hint + '</small>' : '') + '</span><input class="cr-in" data-k="' + key + '" id="cr-' + key + '" value="' + esc(c[key]) + '" autocomplete="off" maxlength="60"></label>';
 function stepper(label, val, rMinus, rPlus, onMinus, onPlus, sub, id, line) {
@@ -533,17 +704,29 @@ function stepper(label, val, rMinus, rPlus, onMinus, onPlus, sub, id, line) {
 
 // ---------------------------------------------------------------- step 1: who you are
 function pageWho() {
-  let h = head('Era', 'When your character lives. The peoples you can choose come from it.');
+  const fixed = !!(solo && solo.era);
+  let h = '<div class="cr-chips">' + btn('Surprise me', OK, () => apply(L.surprise(c, fixed)), '', ' id="cr-surprise"') + '</div><p class="cr-small">Draws ' + (fixed ? 'a people' : 'an era, a people') + ', its kind and a background by chance. Whatever it draws can be changed after.</p>';
+  h += head('Era', 'When your character lives. The peoples you can choose come from it.');
   if (solo && solo.era) h += '<p class="cr-fixed" id="cr-era-fixed">' + esc(soloLine()) + '</p>';
   else h += sel(CAMP.eras || [], c.era, v => apply(L.setEra(c, v)), 'Choose an era', 'cr-era');
   h += head('People', 'What you were born as. Each people has a size and a gift of birth.');
   if (!c.era) h += '<p class="cr-wait">Choose an era first: its peoples appear here.</p>';
   else {
-    h += sel(L.peoplesOf(c.era).map(p => ({ v: p.people, t: p.people + (p.size && p.size !== '\u2014' ? ' \u00B7 ' + p.size : '') })), c.people, v => apply(L.setPeople(c, v)), 'Choose a people', 'cr-people');
-    for (const a of L.alsoOf(c.era)) h += '<p class="cr-small">' + esc(a) + '</p>';
+    const lines = L.peopleLines(c.era), cur = c.people ? L.lineOf(c.era, c.people, c.kind) : (lines.some(l => l.id === lineSel) ? lineSel : '');
+    h += sel(lines.map(l => ({ v: l.id, t: l.text })), cur, v => applyLine(L.setLine(c, v), v), 'Choose a people', 'cr-people');
+    const k = cur ? L.kindsOf(c.era, cur) : null;
+    if (k && k.type === 'parents') k.labels.forEach((t, i) => { h += '<label class="cr-field"><span>' + t + '</span>' + sel(k.options, (c.parents || [])[i] || '', v => apply(L.setParent(c, i, v)), 'Choose the ' + t.toLowerCase(), 'cr-parent' + (i + 1)) + '</label>'; });
+    else if (k) {
+      if (k.races) h += '<label class="cr-field"><span>Race</span>' + sel(k.races, c.race, v => apply(L.setRace(c, v)), 'Choose a race', 'cr-race') + '</label>';
+      const shown = L.kindShown(c, k);
+      h += '<label class="cr-field"><span>' + k.label + '</span>' + sel(k.options, shown, v => applyLine(L.setKind(c, cur, v), cur), k.empty, 'cr-kind') + '</label>';
+      if (k.other && shown === k.other) h += '<label class="cr-field"><span>Which one <small>a word or two</small></span><input class="cr-in" id="cr-kind-other" maxlength="30" autocomplete="off" value="' + esc(c.kind === k.other ? '' : c.kind) + '" data-c="' + on(v => apply(L.nameKind(c, v))) + '"></label>';
+    }
     if (c.people) {
-      h += '<p class="cr-card" id="cr-gift"><b>Size:</b> ' + esc(c.size || '\u2014') + '<br><b>Gift of birth:</b> ' + esc(c.gift) + '</p><p class="cr-small">The gift goes on your sheet in these words. The creator does not add it to your numbers: place it with your World Master.</p>';
-      const g = L.giftChoice(c.gift);
+      h += '<p class="cr-card" id="cr-gift"><b>Size:</b> ' + esc(String(c.size || '\u2014').replace(/^\u2014,\s*/, '')) + L.birthGifts(c).map(g => '<br><b>' + esc(g.name) + ':</b> ' + esc(g.what) + (g.price ? ' <i>(price of this gift: ' + esc(g.price) + ')</i>' : '')).join('') + '</p>' +
+        L.familyNotes(c).map(n => '<p class="cr-small"><b>' + esc(n) + '</b></p>').join('') + (L.isDraft(c) ? '<p class="cr-small"><b>A draft people:</b> not in the rulebook yet. It may change.</p>' : '') +
+        '<p class="cr-small">A gift goes on your sheet in these words. The creator does not add it to your numbers: place it with your World Master.</p>';
+      const g = L.giftPool(c);
       if (g) h += '<label class="cr-field"><span>Your gift lets you take ' + esc(g.label) + '</span>' + sel(g.options, c.giftPick, v => apply(L.setGiftPick(c, v)), 'Choose one', 'cr-giftpick') + '</label>';
     }
   }
@@ -552,7 +735,10 @@ function pageWho() {
     btn('Roll a d20', OK, () => apply(L.rollBackground(c, 1 + Math.floor(Math.random() * 20))), '', ' id="cr-bg-roll"') + '</div>';
   const b = L.background(c.background);
   if (b) h += '<p class="cr-card" id="cr-bg-card"><b>Trade:</b> ' + esc(b.trade) + '<br><b>An aim to start from:</b> ' + esc(b.aim) + '</p>';
-  h += head('Name', 'Yours to make up. Both may wait.') + field('Character', 'name') + field('Player', 'player');
+  h += head('Name', 'Yours to make up. Both may wait.') + '<div class="cr-field"><span><label for="cr-name">Character</label></span><div class="cr-pair">' +
+    '<input class="cr-in" data-k="name" id="cr-name" value="' + esc(c.name) + '" autocomplete="off" maxlength="60" style="flex:1;min-width:0">' +
+    (root.NAMES3MC && CAMP.names ? btn('Random name', OK, randomName, '', ' id="cr-name-roll" style="white-space:nowrap"') : '') + '</div>' +
+    (named && named.name === c.name ? '<small id="cr-name-means">means ' + esc(named.meaning) + ', from ' + esc(named.language) + '</small>' : '') + '</div>' + field('Player', 'player');
   return h;
 }
 
@@ -691,7 +877,7 @@ function myList(where) {
   const a = readList();
   if (!a.length) return '<p class="cr-wait" data-mylist="' + where + '">No character saved yet. ' + (where === 'pg' ? 'Use \u201CSave as a new character\u201D above.' : '\u201CSave as a new character\u201D is on the last step of Create.') + '</p>';
   return '<ul class="cr-list" data-mylist="' + where + '">' + a.map(x => {
-    let d = ''; try { const y = L.fromText(x.text), n = E.numbers(y); d = 'level ' + y.level + (n.label ? ' \u00B7 ' + n.label : '') + (y.people ? ' \u00B7 ' + y.people : ''); } catch (e) { d = 'cannot be read'; }
+    let d = ''; try { const y = L.fromText(x.text), n = E.numbers(y); d = 'level ' + y.level + (n.label ? ' \u00B7 ' + n.label : '') + (y.people ? ' \u00B7 ' + L.peopleWords(y) : ''); } catch (e) { d = 'cannot be read'; }
     const row = '<span class="cr-who"><b>' + esc(x.name || 'Unnamed') + '</b><small>' + esc(d) + '</small></span>';
     if (asking === where + x.id) return '<li>' + row + '<span class="cr-ask">Delete it for good?</span>' + btn('Yes, delete', OK, () => { const b = readList().filter(y => y.id !== x.id); asking = null; const ok = store.set(KEYS, JSON.stringify(b)); tell(where, ok ? 'Deleted \u201C' + (x.name || 'Unnamed') + '\u201D from My characters.' : 'This browser would not change the list.'); }, 'cr-on', ' data-yes="' + esc(x.id) + '"') +
       btn('No, keep it', OK, () => { asking = null; draw(); }, '', ' data-no="' + esc(x.id) + '"') + '</li>';
@@ -753,14 +939,15 @@ function topBar() {
 }
 function navBar() {
   return '<div class="cr-nav">' + btn('Back', step > 0 ? OK : { ok: false, why: 'This is the first step.' }, () => go(step - 1), '', ' id="cr-back"') +
-    btn('Undo', undo.length ? OK : { ok: false, why: 'Nothing to undo yet.' }, () => { try { c = L.fromText(undo.pop()); note = 'Undone.'; } catch (e) { note = 'Nothing to undo.'; } draw(); }, '', ' id="cr-undo"') +
+    btn('Undo', undo.length ? OK : { ok: false, why: 'Nothing to undo yet.' }, () => { try { c = L.fromText(undo.pop()); note = 'Undone.'; } catch (e) { note = 'Nothing to undo.'; } lineSel = ''; draw(); }, '', ' id="cr-undo"') +
     btn('New', OK, () => { snap(); c = forEra(L.fresh()); open = { a: null, b: null }; step = 0; note = 'A new, empty character. Undo brings the last one back.'; draw(); }, '', ' id="cr-new"') +
     btn('Next', step < STEPS.length - 1 ? OK : { ok: false, why: 'This is the last step: keep your character here.' }, () => go(step + 1), 'cr-on', ' id="cr-next"') + '</div>';
 }
 function wire(el) {
   el.querySelectorAll('[data-h]').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') { say(b.getAttribute('data-why') || 'Not possible right now.'); return; } const f = handlers[b.dataset.h]; if (f) f(); }; });
   el.querySelectorAll('select[data-c],input[data-c]').forEach(x => { x.onchange = () => { const f = handlers[x.dataset.c]; if (f) f(x.value); }; });
-  el.querySelectorAll('input[data-k]').forEach(i => { i.oninput = () => { c[i.dataset.k] = i.value; keep(); mirror(); }; });
+  el.querySelectorAll('input[data-k]').forEach(i => { i.oninput = () => { c[i.dataset.k] = i.value; keep(); mirror();
+    if (i.dataset.k === 'name') { const m = document.getElementById('cr-name-means'); if (m) m.remove(); } }; });
   el.querySelectorAll('[data-step]').forEach(b => { b.onclick = () => go(+b.dataset.step); });
   el.querySelectorAll('details[data-g]').forEach(d => { d.addEventListener('toggle', () => { groups[d.dataset.g] = d.open; }); });
   el.querySelectorAll('input[type=file]').forEach(f => { f.onchange = e => { if (e.target.files && e.target.files[0]) readFile(e.target.files[0]); e.target.value = ''; }; });
@@ -786,7 +973,7 @@ function draw() {
   if (step !== lastStep) { lastStep = step; try { root.scrollTo(0, 0); } catch (e) { /* no window to scroll */ } }
   const s = STEPS[step];
   host.innerHTML = topBar() + '<h2 id="cr-title">' + (step + 1) + '. ' + esc(s.t) + '</h2><p class="cr-what">' + esc(s.what) + '</p>' + pages[step]() +
-    '<p class="cr-next" id="cr-hint"><b>Next:</b> ' + esc(L.hint(c, step)) + '</p>' + navBar();
+    '<p class="cr-next" id="cr-hint"><b>Next:</b> ' + esc(L.hint(c, step, step === 0 && !!lineSel)) + '</p>' + navBar();
   wire(host); keep(); mirror(); drawLoad();
 }
 // the kept character comes back by itself
@@ -797,5 +984,5 @@ function draw() {
   const tb = document.getElementById('tLoad'); if (tb) tb.onclick = () => { loadOpen = !loadOpen; loadMsg = ''; asking = null; drawLoad(); if (loadOpen) { try { root.scrollTo(0, 0); } catch (e) { /* nothing */ } } };
   draw();
 })();
-root.Creator3MC = { get: () => c, set: x => { c = L.adopt(x); draw(); }, engine: E, logic: L, step: () => step, go: go, loadText: loadText };
+root.Creator3MC = { get: () => c, set: x => { c = L.adopt(x); lineSel = ''; draw(); }, engine: E, logic: L, step: () => step, go: go, loadText: loadText };
 })(typeof window !== 'undefined' ? window : globalThis);

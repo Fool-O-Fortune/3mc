@@ -3,6 +3,7 @@
    2. One plain line for each build type, from the rulebook (1.1.1 and 2.1): what it does in play. No new mechanics.
    3. One short line for each Ability Score, the same words as the character sheet.
    4. One sentence for each class, spoken by the class in the first person, drawn from its abilities and requirements. DRAFT.
+   5. The kinds of each people: what the second list of step 1 offers. Names and groupings only, no number.
    Loaded before creator.js. In node: require('./creator_data.js'). */
 (function (root) {
 'use strict';
@@ -161,8 +162,42 @@ var VOICES = {
   'Fool of Fortune': 'I owe three debts to luck at any time, and my worst roll, read the other way round, is my best.'
 };
 
+// The peoples of step 1, sorted in families: the first list shows the families, the second list the kinds of the one chosen.
+// "row" is the exact people string of the data (campaign_data.js) or of EXTRA_PEOPLES below: its gift and its size are read there, never written here.
+// "form" is how a kind reads on the sheet; without it the kind stands alone. A people no family names still shows, on a line of its own.
+var DW = 'Dwarves (Stonehammer, Ironfoot, Crystalson)', BE = 'Beastfolk, Half-Beasts (Satyrs, Centaurs, Minotaurs and so on)', EL = 'Elementals (solid, liquid, gas, plasma)',
+  SP = 'Spectre (undying accursed), Legendary Soul', EN = 'Engineered (droids, clones)';
+var PEOPLE_FAMILIES = [
+  { line: 'Humans', one: 'Human', row: 'Humans' },
+  { line: 'Mutants', one: 'Mutant', row: 'Mutants', race: true },          // of any race, and a size
+  { line: 'Variants', one: 'Variant', row: 'Variants', race: true },
+  { line: 'Dwarves', form: '{} Dwarf', kinds: [['Stonehammer', DW], ['Ironfoot', DW], ['Crystalson', DW]] },
+  { line: 'Elves', kinds: [['High Elf', 'High Elf'], ['Wood Elf', 'Wood Elf'], ['Star Elf', 'Star Elf']] },
+  { line: 'Goblinkin', kinds: [['Goblin', 'Goblins, Kobolds'], ['Kobold', 'Goblins, Kobolds'], ['Orc', 'Orcs, Hobgoblins'], ['Hobgoblin', 'Orcs, Hobgoblins'], ['Troll', 'Trolls, Bugbears'], ['Bugbear', 'Trolls, Bugbears']] },
+  { line: 'Fae', kinds: [['Gnome', 'Gnomes'], ['Tall gnome', 'Tall gnomes'], ['Leprechaun', 'Leprechauns'], ['Fairy', 'Fairies']] },
+  { line: 'Beastfolk', form: 'Beastfolk ({})', kinds: [['Satyr', BE], ['Centaur', BE], ['Minotaur', BE], ['Turtle-folk', 'Turtle-folk, naturally armoured'], ['Winged folk (the Flying Fucks)', 'Winged folk (the Flying Fucks)']], other: ['Another beast', BE] },
+  { line: 'Elementals', form: '{} Elemental', kinds: [['Solid', EL], ['Liquid', EL], ['Gas', EL], ['Plasma', EL]] },
+  { line: 'Spirits', kinds: [['Greater Avatar', 'Greater Avatar, Spirit'], ['Spirit', 'Greater Avatar, Spirit'], ['Legendary Soul', SP]] },
+  { line: 'Undead', kinds: [['Spectre', SP], ['Skeleton', 'Skeleton'], ['Ghoul', 'Ghoul'], ['Revenant', 'Revenant'], ['Stitched', 'Stitched']] },
+  { line: 'Engineered', kinds: [['Droid', EN], ['Clone', EN], ['Robot', 'Robot'], ['Scrapborn', 'Scrapborn'], ['Cyborg', 'Cyborg']] },
+  { line: 'Far Travelers', note: 'Far Travelers begin their journey at level 6, as Intermediates.', kinds: [['Greys', 'Greys (5)'], ['Paralaxians', 'Paralaxians (6)'], ['Ghariz', 'Ghariz (11)'], ['Khazarians', 'Khazarians (7)'],
+    ['Lykwarians', 'Lykwarians (1 Greater Ability)'], ['Frezian', 'Frezian (8)'], ['Levrosians', 'Levrosians'], ['Idics', 'Idics'], ['Orosians', 'Orosians (1 Greater Ability)'], ['Intactavians', 'Intactavians'], ['Vyrohk', 'Vyrohk'], ['Unkovians', 'Unkovians']] },
+  { line: 'Hybrids', one: 'Hybrid', row: 'Hybrids', parents: true }
+];
+// DRAFT peoples: not in the rulebook. They show in the creator with the word "draft", and nowhere else.
+var EXTRA_ERAS = ['Age of Arcanus', 'Cyberverse'];
+var EXTRA_PEOPLES = [
+  { people: 'Skeleton', size: 'Medium', draft: true, gift: 'Agility +2, Resilience +1, Charisma \u22122, Strength \u22121. They do not need to eat, drink, breathe or sleep. Wards and Rebuke count them among the undead' },
+  { people: 'Ghoul', size: 'Medium', draft: true, gift: 'Strength +2, Awareness +1, Charisma \u22123. They do not need to breathe or sleep. Wards and Rebuke count them among the undead' },
+  { people: 'Revenant', size: 'Medium', draft: true, gift: 'Conviction +3, Agility \u22122, Charisma \u22121. One task left undone brought them back. They do not need to eat, drink, breathe or sleep. Wards and Rebuke count them among the undead' },
+  { people: 'Stitched', size: 'Large', draft: true, gift: 'Sewn from several bodies and woken. Strength +2, Stamina +2, Agility \u22122, Insight \u22122. They do not need to sleep. Wards and Rebuke count them among the undead' },
+  { people: 'Robot', size: 'Medium', draft: true, gift: 'Insight +2, Stamina +1, Charisma \u22122, Agility \u22122. They do not need to eat, drink, breathe or sleep' },
+  { people: 'Scrapborn', size: 'Large', draft: true, gift: 'Put together from the parts of dead machines, and awake. Strength +2, Resilience +2, Charisma \u22122, Agility \u22122, Insight \u22121. They do not need to eat, drink, breathe or sleep' },
+  { people: 'Cyborg', size: 'Medium', draft: true, gift: 'Living flesh, machine limbs. Strength +2, Accuracy 1, Conviction \u22122, Resilience \u22121' }
+];
+
 var API = { BACKGROUND_RULE: BACKGROUND_RULE, BACKGROUND_HEAD: BACKGROUND_HEAD, BACKGROUNDS: BACKGROUNDS, BUILD_TYPE_LINES: BUILD_TYPE_LINES,
-  SCORE_LINES: SCORE_LINES, VOICES: VOICES, VOICE_STATUS: VOICE_STATUS };
+  SCORE_LINES: SCORE_LINES, VOICES: VOICES, VOICE_STATUS: VOICE_STATUS, PEOPLE_FAMILIES: PEOPLE_FAMILIES, EXTRA_PEOPLES: EXTRA_PEOPLES, EXTRA_ERAS: EXTRA_ERAS };
 root.CREATOR_DATA3MC = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
