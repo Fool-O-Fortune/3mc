@@ -256,6 +256,8 @@ var TRUNKS = {
   'Demi-Fæ': { text: 'Demi-Fæ, evil by nature', evil: true },
   'Æsars': { text: 'Æsars, the greater spirits' }
 };
+// each kind of Dark Ælf serves one sin
+var SINS = { Goblin: 'greed', Kobold: 'envy', Orc: 'wrath', Hobgoblin: 'pride', Troll: 'gluttony', Ogre: 'gluttony', Bugbear: 'sloth', Trow: 'lust' };
 var EVIL_LABEL = 'Born hungry, never got better. You may play one against its nature. Tell your World Master before your party finds out.';
 var PEOPLE_FAMILIES = [
   { trunk: 'Ækur', line: 'Humans', one: 'Human', row: 'Humans' },
@@ -269,7 +271,7 @@ var PEOPLE_FAMILIES = [
   { trunk: 'Ælfs', line: 'Dwarves', form: '{} Dwarf', kinds: [['Stonehammer', DW], ['Ironfoot', DW], ['Crystalson', DW]] },
   { trunk: 'Fæ', line: 'Fae', kinds: [['Gnome', 'Gnomes'], ['Tall gnome', 'Tall gnomes'], ['Leprechaun', 'Leprechauns'], ['Fairy', 'Fairies']] },
   { trunk: 'Fæ', line: 'Beastfolk', form: 'Beastfolk ({})', kinds: [['Satyr', BE], ['Centaur', BE], ['Minotaur', BE], ['Turtle-folk', 'Turtle-folk, naturally armoured'], ['Winged folk', 'Winged folk']], other: ['Another beast', BE] },
-  { trunk: 'Dark Ælfs', line: 'Goblinkin', kinds: [['Goblin', 'Goblins, Kobolds'], ['Kobold', 'Goblins, Kobolds'], ['Orc', 'Orcs, Hobgoblins'], ['Hobgoblin', 'Orcs, Hobgoblins'], ['Troll', 'Trolls, Bugbears'], ['Bugbear', 'Trolls, Bugbears']] },
+  { trunk: 'Dark Ælfs', line: 'Goblinkin', kinds: [['Goblin', 'Goblins, Kobolds'], ['Kobold', 'Goblins, Kobolds'], ['Orc', 'Orcs, Hobgoblins'], ['Hobgoblin', 'Orcs, Hobgoblins'], ['Troll', 'Trolls, Bugbears'], ['Ogre', 'Trolls, Bugbears'], ['Bugbear', 'Trolls, Bugbears'], ['Trow', 'Trow']] },
   { trunk: 'Demi-Fæ', line: 'Undead', kinds: [['Spectre', SP], ['Skeleton', 'Skeleton'], ['Ghoul', 'Ghoul'], ['Revenant', 'Revenant'], ['Stitched', 'Stitched']] },
   { trunk: 'Æsars', line: 'Spirits', kinds: [['Greater Avatar', 'Greater Avatar, Spirit'], ['Spirit', 'Greater Avatar, Spirit'], ['Legendary Soul', SP]] },
   { trunk: 'Æsars', line: 'Elementals', form: '{} Elemental', kinds: [['Solid', EL], ['Liquid', EL], ['Gas', EL], ['Plasma', EL]] }
@@ -277,6 +279,7 @@ var PEOPLE_FAMILIES = [
 // The undead and the machines of the rulebook (1.2.1): peoples of the Age of Arcanus and of the Cyberverse.
 var EXTRA_ERAS = ['Age of Arcanus', 'Cyberverse'];
 var EXTRA_PEOPLES = [
+  { people: 'Trow', size: 'Medium', gift: 'Charisma +2, Agility +2, Conviction \u22122, Resilience \u22122. One tier of rage' },
   { people: 'Skeleton', size: 'Medium', gift: 'Agility +2, Resilience +1, Charisma \u22122, Strength \u22121. They do not need to eat, drink, breathe or sleep. Wards and Rebuke count them among the undead' },
   { people: 'Ghoul', size: 'Medium', gift: 'Strength +2, Awareness +1, Charisma \u22123. They do not need to breathe or sleep. Wards and Rebuke count them among the undead' },
   { people: 'Revenant', size: 'Medium', gift: 'Conviction +3, Agility \u22122, Charisma \u22121. One task left undone brought them back. They do not need to eat, drink, breathe or sleep. Wards and Rebuke count them among the undead' },
@@ -322,7 +325,7 @@ var VARIATIONS = [
 var CURSE_RANKS = [null, { takes: 1, ceiling: 1, broken: 'from level 1' }, { takes: 2, ceiling: 2, broken: 'from level 9' }, { takes: 3, ceiling: 3, broken: 'only after level 20' }];
 
 var API = { SIZE_CHANGE: SIZE_CHANGE, MUTATIONS: MUTATIONS, VARIATIONS: VARIATIONS, CURSE_RANKS: CURSE_RANKS, BACKGROUND_RULE: BACKGROUND_RULE, BACKGROUND_HEAD: BACKGROUND_HEAD, BACKGROUNDS: BACKGROUNDS, BUILD_TYPE_LINES: BUILD_TYPE_LINES,
-  SCORE_LINES: SCORE_LINES, VOICES: VOICES, VOICE_STATUS: VOICE_STATUS, PEOPLE_FAMILIES: PEOPLE_FAMILIES, TRUNKS: TRUNKS, EVIL_LABEL: EVIL_LABEL, EXTRA_PEOPLES: EXTRA_PEOPLES, EXTRA_ERAS: EXTRA_ERAS };
+  SCORE_LINES: SCORE_LINES, VOICES: VOICES, VOICE_STATUS: VOICE_STATUS, PEOPLE_FAMILIES: PEOPLE_FAMILIES, TRUNKS: TRUNKS, EVIL_LABEL: EVIL_LABEL, SINS: SINS, EXTRA_PEOPLES: EXTRA_PEOPLES, EXTRA_ERAS: EXTRA_ERAS };
 root.CREATOR_DATA3MC = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

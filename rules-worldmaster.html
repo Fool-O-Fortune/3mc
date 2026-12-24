@@ -9,10 +9,10 @@
 <link rel="preload" href="fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cinzel-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="rulebook.css?v=b50378c9">
+<link rel="stylesheet" href="rulebook.css?v=5c620add">
 <link rel="prev" href="rules-character.html">
 <link rel="next" href="rules-rolls.html">
-<script src="rulebook.js?v=b50378c9" defer></script>
+<script src="rulebook.js?v=5c620add" defer></script>
 <link rel="stylesheet" href="stone.css">
 <script src="stone.js" defer></script>
 </head>
@@ -250,8 +250,8 @@
 <tr id="aekur" role="row"><th scope="row" role="rowheader" class="key">Ækur</th><td role="cell" data-l="What it is">Matter that woke up</td><td role="cell" data-l="Its peoples">Humans, Mutants, Variants, Far Travelers, Hybrids, the Engineered, the machines</td></tr>
 <tr id="aelfs" role="row"><th scope="row" role="rowheader" class="key">Ælfs</th><td role="cell" data-l="What it is">Of the Æther, and lawful. They were perfect enough to roam it beyond time, and they fight the hunger that comes with it</td><td role="cell" data-l="Its peoples">High Elves, Wood Elves, Star Elves, Dwarves</td></tr>
 <tr role="row"><th scope="row" role="rowheader" class="key">Fæ</th><td role="cell" data-l="What it is">Of the Æther, and chaotic: fateful and eerie</td><td role="cell" data-l="Its peoples">Gnomes, Tall gnomes, Leprechauns, Fairies, all Beastfolk</td></tr>
-<tr id="dark-aelfs" role="row"><th scope="row" role="rowheader">Dark Ælfs</th><td role="cell" data-l="What it is">Ælfs who gave in to the hunger. Evil by nature</td><td role="cell" data-l="Its peoples">Goblins, Kobolds, Orcs, Hobgoblins, Trolls, Bugbears</td></tr>
-<tr id="demi-fae" role="row"><th scope="row" role="rowheader" class="key">Demi-Fæ</th><td role="cell" data-l="What it is">The hunger, with the rest worn away. Evil by nature</td><td role="cell" data-l="Its peoples">Spectres, Skeletons, Ghouls, Revenants, the Stitched</td></tr>
+<tr id="dark-aelfs" role="row"><th scope="row" role="rowheader">Dark Ælfs</th><td role="cell" data-l="What it is">Ælfs who gave in to the hunger. Evil by nature</td><td role="cell" data-l="Its peoples">Goblins, Kobolds, Orcs, Hobgoblins, Trolls, Ogres, Bugbears, Trows</td></tr>
+<tr id="demi-fae" role="row"><th scope="row" role="rowheader" class="key">Demi-Fæ</th><td role="cell" data-l="What it is">The hunger that outlived its body. Evil by nature</td><td role="cell" data-l="Its peoples">Spectres, Skeletons, Ghouls, Revenants, the Stitched</td></tr>
 <tr id="aesars" role="row"><th scope="row" role="rowheader" class="key">Æsars</th><td role="cell" data-l="What it is">The greater spirits, and what they make of the world</td><td role="cell" data-l="Its peoples">Greater Avatars, Spirits, Legendary Souls, Elementals</td></tr>
 </tbody>
 </table>
@@ -268,7 +268,7 @@
 <tr id="star-elf" role="row"><th scope="row" role="rowheader">Star Elf</th><td role="cell" data-l="Size" class="num">—</td><td role="cell" data-l="Gift">+3 and −3, placed at Session 0</td></tr>
 <tr id="goblins-kobolds" role="row"><th scope="row" role="rowheader">Goblins, Kobolds</th><td role="cell" data-l="Size">Small</td><td role="cell" data-l="Gift">Awareness +2, Insight +2, Agility −2, Strength −2. One tier of rage</td></tr>
 <tr id="orcs-hobgoblins" role="row"><th scope="row" role="rowheader">Orcs, Hobgoblins</th><td role="cell" data-l="Size">Medium</td><td role="cell" data-l="Gift">Strength +2, Agility +2, Awareness −2, Insight −1, Resilience −1. One tier of rage</td></tr>
-<tr id="trolls-bugbears" role="row"><th scope="row" role="rowheader">Trolls, Bugbears</th><td role="cell" data-l="Size">Large</td><td role="cell" data-l="Gift">Strength +4, Resilience −2, Insight −2. One tier of rage</td></tr>
+<tr id="trolls-ogres-bugbears" role="row"><th scope="row" role="rowheader">Trolls, Ogres, Bugbears</th><td role="cell" data-l="Size">Large</td><td role="cell" data-l="Gift">Strength +4, Resilience −2, Insight −2. One tier of rage</td></tr>
 <tr id="gnomes" role="row"><th scope="row" role="rowheader" class="key">Gnomes</th><td role="cell" data-l="Size" class="num">—</td><td role="cell" data-l="Gift">Destiny 1, Resilience +2, Powerlift −3</td></tr>
 <tr id="tall-gnomes" role="row"><th scope="row" role="rowheader">Tall gnomes</th><td role="cell" data-l="Size" class="num">—</td><td role="cell" data-l="Gift">+3 and −3, placed at Session 0</td></tr>
 <tr id="leprechauns" role="row"><th scope="row" role="rowheader">Leprechauns</th><td role="cell" data-l="Size" class="num">—</td><td role="cell" data-l="Gift">Luck 3, Powerlift −2, Stamina −1</td></tr>
@@ -285,21 +285,37 @@
 <p id="elves"><strong>Elves.</strong> Oldest of the civilized societies of Fantasia, the Aelfs yearn to return to their former greatness, that of a lifeform free to roam the Aether. Now fallen and scattered, most organized elvish groups seek the means to return to their conception of ancient traditions. They have been known to prove to be made of a magical physiology that allows them to run across snow, and other unusual abilities. They have a history of disliking ill-mannered folk such as dwarves and goblins. However, their dislike of hateful and destructive beings is far greater, hence their hate for the goblinkin. They have also proven to be quite gifted in the arts of music and magic on occasion.</p>
 <p id="goblinkin"><strong>Goblinkin.</strong> Chaotic and quick to anger, goblinkin are renowned to be selfish and ill-mannered, not to mention slow-witted, although their strength and speed usually make up for it. Some Wizards have stated that they were once elves, twisted beyond recognition by some evil force or other. But who’s to say what kind of corruption manifests which kind of evil, really? Regardless, goblinkind is known to be deceptive and destructive, and they cannot hide their malicious intentions from their faces: a goblinkin rolls Lie and Persuade with a disadvantage die. Intimidate is untouched.</p>
 <p>Every goblinkin rages from birth. That is one tier of rage (<a href="rules-rolls.html#rage" title="Rage · 1.3">1.3</a>), and it stacks with the tiers a class gives: an orc Barbarian rages one tier above a human Barbarian or an orc Rogue.</p>
-<p>A great orc is called a demon, and a great demon a devil.</p>
+<p>The goblinkin are the Dark Ælfs. The Trows are of their stock too: Medium, Charisma +2, Agility +2, Conviction −2, Resilience −2, one tier of rage.</p>
 <p id="aelf-or-dark-aelf"><strong>Ælf or Dark Ælf?</strong> They are one stock, and this is how to tell them apart:</p>
-<div class="tb tb-stack">
-<table role="table">
-<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">What you see</th><th scope="col" role="columnheader">Ælf</th><th scope="col" role="columnheader">Dark Ælf</th></tr></thead>
-<tbody role="rowgroup">
-<tr id="skin" role="row"><th scope="row" role="rowheader" class="key">Skin</th><td role="cell" data-l="Ælf">Light green to pale purple</td><td role="cell" data-l="Dark Ælf">Dark green, red, deep purple</td></tr>
-<tr id="hands" role="row"><th scope="row" role="rowheader" class="key">Hands</th><td role="cell" data-l="Ælf">Three fingers</td><td role="cell" data-l="Dark Ælf">Three fingers</td></tr>
-<tr id="nature" role="row"><th scope="row" role="rowheader" class="key">Nature</th><td role="cell" data-l="Ælf">Lawful, reasonable, alluring</td><td role="cell" data-l="Dark Ælf">Self-serving, insatiable, hollow</td></tr>
-<tr id="face" role="row"><th scope="row" role="rowheader" class="key">Face</th><td role="cell" data-l="Ælf">Gives nothing away</td><td role="cell" data-l="Dark Ælf">Hides nothing</td></tr>
-<tr id="eyes" role="row"><th scope="row" role="rowheader" class="key">Eyes</th><td role="cell" data-l="Ælf">On something far behind you</td><td role="cell" data-l="Dark Ælf">On what you are carrying</td></tr>
-<tr id="body" role="row"><th scope="row" role="rowheader" class="key">Body</th><td role="cell" data-l="Ælf">At rest</td><td role="cell" data-l="Dark Ælf">Grown toward what it craves: a goblin’s fingers want to have, a troll’s jaw wants to eat, an orc’s shoulders want to break something</td></tr>
+<div class="tb tb-plain">
+<table>
+<thead><tr><th scope="col">What you see</th><th scope="col">Ælf</th><th scope="col">Dark Ælf</th></tr></thead>
+<tbody>
+<tr id="skin"><th scope="row" class="key">Skin</th><td>Light green to pale purple</td><td>Dark green, red, deep purple</td></tr>
+<tr id="hands"><th scope="row" class="key">Hands</th><td>Three fingers</td><td>Three fingers</td></tr>
+<tr id="nature"><th scope="row" class="key">Nature</th><td>Lawful, reasonable, alluring</td><td>Self-serving, insatiable, hollow</td></tr>
+<tr id="face"><th scope="row" class="key">Face</th><td>Gives nothing away</td><td>Hides nothing</td></tr>
+<tr id="eyes"><th scope="row" class="key">Eyes</th><td>On something far behind you</td><td>On what you are carrying</td></tr>
+<tr id="body"><th scope="row" class="key">Body</th><td>At rest</td><td>Grown toward its sin</td></tr>
 </tbody>
 </table>
 </div>
+<p id="seven-kinds-seven-sins"><strong>Seven kinds, seven sins.</strong> An Ælf has a temptation. A Dark Ælf has a master.</p>
+<div class="tb tb-plain">
+<table>
+<thead><tr><th scope="col">Kind</th><th scope="col">Its sin</th><th scope="col">How it shows</th></tr></thead>
+<tbody>
+<tr id="goblin"><th scope="row" class="key">Goblin</th><td>Greed</td><td>Long fingers. It counts your coins while you talk</td></tr>
+<tr id="kobold"><th scope="row" class="key">Kobold</th><td>Envy</td><td>It lives in other people’s houses, and thinks of them as its own</td></tr>
+<tr id="orc"><th scope="row" class="key">Orc</th><td>Wrath</td><td>All shoulders. Doors are a suggestion</td></tr>
+<tr id="hobgoblin"><th scope="row">Hobgoblin</th><td>Pride</td><td>A very straight back, even when it runs</td></tr>
+<tr id="troll-ogre"><th scope="row">Troll, ogre</th><td>Gluttony</td><td>All jaw. It has never met a stranger, only a meal</td></tr>
+<tr id="bugbear"><th scope="row" class="key">Bugbear</th><td>Sloth</td><td>It does not hunt. It waits until you are close enough</td></tr>
+<tr id="trow"><th scope="row" class="key">Trow</th><td>Lust</td><td>The fairest of the seven. You see exactly what it wants, and you go anyway</td></tr>
+</tbody>
+</table>
+</div>
+<p>When the sin has eaten all the rest, what is left is called a demon: there is one for every sin. The devils stand above them, and they did not climb there. They fell.</p>
 <p id="warning-evil-by-nature"><strong>Warning: evil by nature.</strong> This goes for every goblinkin and for the undead. Born hungry, never got better. You may play one against its nature. Tell your World Master before your party finds out.</p>
 <p id="fae"><strong>Fae</strong> <span class="req">(Gnomes, Tall gnomes, Leprechauns, Fairies, and all Beastfolk)</span>. Enigmatic and unpredictable.</p>
 <p id="fairies"><strong>Fairies.</strong> Manifestations of the Aetherial Realm brought to self-awareness. They may take any humanoid-ish form their creator intended, within the rules of balancing according to the intended start level.</p>
