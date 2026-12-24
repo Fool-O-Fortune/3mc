@@ -255,7 +255,7 @@ var PEOPLE_FAMILIES = [
   { line: 'Elves', kinds: [['High Elf', 'High Elf'], ['Wood Elf', 'Wood Elf'], ['Star Elf', 'Star Elf']] },
   { line: 'Goblinkin', kinds: [['Goblin', 'Goblins, Kobolds'], ['Kobold', 'Goblins, Kobolds'], ['Orc', 'Orcs, Hobgoblins'], ['Hobgoblin', 'Orcs, Hobgoblins'], ['Troll', 'Trolls, Bugbears'], ['Bugbear', 'Trolls, Bugbears']] },
   { line: 'Fae', kinds: [['Gnome', 'Gnomes'], ['Tall gnome', 'Tall gnomes'], ['Leprechaun', 'Leprechauns'], ['Fairy', 'Fairies']] },
-  { line: 'Beastfolk', form: 'Beastfolk ({})', kinds: [['Satyr', BE], ['Centaur', BE], ['Minotaur', BE], ['Turtle-folk', 'Turtle-folk, naturally armoured'], ['Winged folk (the Flying Fucks)', 'Winged folk (the Flying Fucks)']], other: ['Another beast', BE] },
+  { line: 'Beastfolk', form: 'Beastfolk ({})', kinds: [['Satyr', BE], ['Centaur', BE], ['Minotaur', BE], ['Turtle-folk', 'Turtle-folk, naturally armoured'], ['Winged folk', 'Winged folk']], other: ['Another beast', BE] },
   { line: 'Elementals', form: '{} Elemental', kinds: [['Solid', EL], ['Liquid', EL], ['Gas', EL], ['Plasma', EL]] },
   { line: 'Spirits', kinds: [['Greater Avatar', 'Greater Avatar, Spirit'], ['Spirit', 'Greater Avatar, Spirit'], ['Legendary Soul', SP]] },
   { line: 'Undead', kinds: [['Spectre', SP], ['Skeleton', 'Skeleton'], ['Ghoul', 'Ghoul'], ['Revenant', 'Revenant'], ['Stitched', 'Stitched']] },

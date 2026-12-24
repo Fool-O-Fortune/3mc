@@ -51,6 +51,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     for (const f of ['magic', 'arms']) c[f] = Array.isArray(c[f]) ? c[f].filter(n => typeof n === 'string') : [];    // an older character has neither: both start empty
     const cl = c.classes || {}; c.classes = { base: typeof cl.base === 'string' ? cl.base : null, advanced: typeof cl.advanced === 'string' ? cl.advanced : null, apex: typeof cl.apex === 'string' ? cl.apex : null };
     for (const f of TEXT) c[f] = c[f] == null ? '' : String(c[f]);
+    for (const f of ['people', 'kind', 'race']) if (typeof c[f] === 'string') c[f] = c[f].replace(/^Winged folk \(.*\)$/, 'Winged folk');   // an older hero may carry an older name
     { const k = onlyKind(c.people); if (k) c.kind = k; }                       // a row that is one kind of its line says its kind by itself
     c.parents = Array.isArray(c.parents) ? c.parents.slice(0, 2).map(p => p == null ? '' : String(p)) : [];
     if (!c.parents.some(Boolean)) c.parents = []; else while (c.parents.length < 2) c.parents.push('');
@@ -1227,7 +1228,7 @@ const HOMES = {}; (DATA.BACKGROUNDS || []).forEach(b => { HOMES[b.name] = b.home
 // the backgrounds whose place is drawn already; the others show the land of the people until theirs is drawn
 const DRAWN = ["Farmhand", "Soldier", "Acolyte", "Street child", "Scholar", "Sailor", "Hunter", "Smith", "Healer", "Merchant", "Noble's ward", "Outlaw", "Performer", "Miner", "Herder", "Servant", "Scribe", "Exile", "Pilgrim", "Orphan of war", "Gravedigger", "Gambler", "Innkeeper", "Mason", "Cook", "Messenger", "Tinkerer", "Beast tamer", "Mapmaker", "Wild child", "Swindler", "Executioner", "Nobody"];
 const seen = b => DRAWN.includes(b) ? b : "";
-const MANY = { Human: 'Humans', Mutant: 'Mutants', Variant: 'Variants', Hybrid: 'Hybrids', Stonehammer: 'Stonehammer dwarves', Ironfoot: 'Ironfoot dwarves', Crystalson: 'Crystalson dwarves', 'High Elf': 'High Elves', 'Wood Elf': 'Wood Elves', 'Star Elf': 'Star Elves', Fairy: 'Fairies', 'Turtle-folk': 'Turtle-folk', 'Winged folk (the Flying Fucks)': 'Winged folk', Solid: 'Solid Elementals', Liquid: 'Liquid Elementals', Gas: 'Gas Elementals', Plasma: 'Plasma Elementals', Stitched: 'Stitched', Scrapborn: 'Scrapborn', Frezian: 'Frezians', Ghariz: 'Ghariz', Vyrohk: 'Vyrohk' };
+const MANY = { Human: 'Humans', Mutant: 'Mutants', Variant: 'Variants', Hybrid: 'Hybrids', Stonehammer: 'Stonehammer dwarves', Ironfoot: 'Ironfoot dwarves', Crystalson: 'Crystalson dwarves', 'High Elf': 'High Elves', 'Wood Elf': 'Wood Elves', 'Star Elf': 'Star Elves', Fairy: 'Fairies', 'Turtle-folk': 'Turtle-folk', 'Winged folk': 'Winged folk', Solid: 'Solid Elementals', Liquid: 'Liquid Elementals', Gas: 'Gas Elementals', Plasma: 'Plasma Elementals', Stitched: 'Stitched', Scrapborn: 'Scrapborn', Frezian: 'Frezians', Ghariz: 'Ghariz', Vyrohk: 'Vyrohk' };
 function homeWords(c) {
   const f = DATA.PEOPLE_FAMILIES || [], known = [].concat(...f.map(x => (x.kinds || []).map(k => k[0]))), one = known.includes(c.kind) ? c.kind : (f.find(x => x.one && x.row === c.people) || {}).one || '';
   const many = one ? MANY[one] || (/s$/.test(one) ? one : one + 's') : '', land = c.people ? (many ? 'the land of the ' + many : 'the land of your people') : '', place = seen(c.background) ? HOMES[c.background] || '' : '';
