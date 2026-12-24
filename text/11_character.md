@@ -42,7 +42,7 @@ A turn is three actions. A physical action costs 1, a spell costs 2, and a free 
 *Social Actions*
 
 - **Communicate** (free): no roll. The character divulges information in a language they know.
-- **Lie**, **Persuade**, **Intimidate** (1 action in a fight, free outside one): d20 + Charisma, against the listener’s d20 + Insight or Resilience. Persuasive and Intimidating points add to their own roll.
+- **Lie**, **Persuade**, **Intimidate** (1 action in a fight, free outside one): d20 + Charisma. A lie and a bargain are answered by d20 + Insight, a threat by d20 + Resilience, and whatever asks somebody to betray a person or a belief by d20 + Conviction. Persuasive and Intimidating points add to their own roll.
 
 **Overt Actions…** Actions that a character cannot perform subtly without an Ability that proclaims otherwise.
 
@@ -73,6 +73,8 @@ A turn is three actions. A physical action costs 1, a spell costs 2, and a free 
 - **Sneak a spell** (3 actions): cast without being noticed. d20 + Charisma for a spoken spell, d20 + Agility for a gestured one, against Sense.
 - **Call a miracle** (2 actions; a Minor miracle, 1 action).
 - **Fortune touch:** free on your own die. On someone else’s die it costs 1 action, or a reaction.
+
+What these actions do to somebody who stands in front of you is in 1.3, *Meetings*, with eighty-three things to try.
 
 ### Ability & Aspect Scores
 

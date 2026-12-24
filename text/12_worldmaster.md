@@ -118,7 +118,7 @@ First we must establish a Tone and Theme. It is important to always consider the
 | The character loses | A stranger: they are watched, prices go up, and the wrong rumour is believed about them |
 | The character loses by 10 | An affront: the tenant does what it does to the rude, and the hazard clock gains a tick |
 
-Allure sets how the character is first seen, never what anyone chooses to do next. Against a beast, it only decides whether the beast tests its nerve or comes closer.
+Allure sets how the character is first seen, never what anyone chooses to do next. Against a beast, it only decides whether the beast tests its nerve or comes closer. In a meeting (1.3) that is its first notch: one notch calmer for a win, one notch hotter for an affront.
 
 **A wonder.** The first time a place sees a being it has no word for, such as a minotaur walking into a mead hall of the First Era, nobody shrugs. There is no die for home or out of place, and no middle result: a win is admired, and a loss is an affront. Before the tenant acts on that affront, the World Master calls the nerve test for free (1.2.1.2). If the tenant loses, it flees, hides or kneels, and the clock gains no tick. If it holds, it does what it does to the rude. A place wonders only once: on the next visit, the character rolls like anyone else.
 
@@ -378,10 +378,11 @@ At the 2nd Degree, we emulate the awareness of insects and beasts alike. Emotion
 | Scavenger | 7 | +3 | d6+3 | 1 | 5 | 5 | 5 | 1 | 77 |
 | Scavenger | 15 | +6 | d6+6 | 4 | 8 | 8 | 8 | 4 | 210 |
 
-**The nerve test.** Every foe has a nerve. A character who frightens it rolls Intimidate, d20 + Charisma, against its d20 + Nerve. The World Master calls the test for free at first blood, at half HP, and at the moment each kind names below. If the beast loses, it is Frightened. If it loses by 10, it is Panicked and flees. Young to defend, or no way out, gives the character a disadvantage die. A beast is easy to scare, and that is the point: most of these fights should end early.
+**The nerve test.** Every foe has a nerve, and every shock tests it (1.3, Meetings): first blood, half its Hit Points, the fall of the one it follows, and the moment its kind names below. The test is the free voice of that shock. The party says who speaks, and how. When nobody chooses, it is fear, and the one who caused the shock rolls: d20 + Charisma against its d20 + Nerve. One blow is one shock, even when it draws first blood and takes half its Hit Points. If the beast loses, it is Frightened, and two notches calmer. If it loses by 10, it is Panicked, and Gone. Young to defend gives the character a disadvantage die. A beast is easy to scare, and that is the point: most of these fights should end early.
 
 **Chargers**
 
+- *It begins* Guarding, at Warning: where you stand is its ground. It stops short once before it means it. For who starts, it rolls its Attack number.
 - *Its turn:* a straight Move, an Attack, then a Move past the target. It does not stay to trade blows.
 - *Its answer:* Absorb. It has no patience for Evade.
 - *Its nerve breaks* when a charge hits a wall, a ditch or nothing at all.
@@ -389,6 +390,7 @@ At the 2nd Degree, we emulate the awareness of insects and beasts alike. Emotion
 
 **Prowlers**
 
+- *It begins* Hungry, at Wary, and nobody has seen it yet. For who starts, it rolls its Stealth number. Once seen, it goes last, or it goes home.
 - *Its turn:* Sneak, and one surprise attack, always on the character furthest from the others. Next turn: Attack, Move, Hide.
 - *Its answer:* Evade. Two or three blows in one round tire it.
 - *Its nerve breaks* when it is seen before it strikes. It leaves, and comes back at night.
@@ -396,6 +398,7 @@ At the 2nd Degree, we emulate the awareness of insects and beasts alike. Emotion
 
 **Juggernauts**
 
+- *It begins* Guarding, at Easy, because nothing has ever worried it. It never rolls for who starts: it goes last.
 - *Its turn:* a Move, an Attack, and a second Attack at −5. Through walls, not around them.
 - *Its answer:* Absorb, which never tires.
 - *Its nerve breaks* at almost nothing. No test at first blood. It tests at half HP, and when a leg is hit for the first time.
@@ -403,6 +406,7 @@ At the 2nd Degree, we emulate the awareness of insects and beasts alike. Emotion
 
 **Herbivores**
 
+- *It begins* Unaware, then Curious, then elsewhere. For who starts, it rolls its Evade number, and uses the turn to leave.
 - *Its turn:* Move, Move, Move. It fights only when cornered or when its young are near: one kick, then it runs.
 - *Its answer:* Evade first, then Absorb.
 - *Its nerve breaks* at any loud thing. It needs no test to run. The test is to make it stay.
@@ -410,6 +414,7 @@ At the 2nd Degree, we emulate the awareness of insects and beasts alike. Emotion
 
 **Ambushers**
 
+- *It begins* Hungry, with all day to wait. For who starts, it rolls its Stealth number, once you are within 10 ft. Found, it goes last.
 - *Its turn:* none until you are close. Then a surprise attack, a Grapple, and a Move that drags the prey home.
 - *Its answer:* Absorb. Holding someone, it does not Evade.
 - *Its nerve breaks* when its first strike misses. It hides again, or it leaves.
@@ -417,6 +422,7 @@ At the 2nd Degree, we emulate the awareness of insects and beasts alike. Emotion
 
 **Scavengers**
 
+- *It begins* Curious, at Wary, a long way behind you. It never rolls for who starts. When somebody falls, it goes next.
 - *Its turn:* Sense, a Move to the weakest, one bite. It prefers a character at 0 HP, a mount, or the food.
 - *Its answer:* Evade, and always with a way out.
 - *Its nerve breaks* when any prey stands up again.
@@ -437,6 +443,8 @@ At the 2nd Degree, we emulate the awareness of insects and beasts alike. Emotion
 5. **One weakness,** shown to the players once before it matters: a zone with no hide, a sense that can be flooded, a food it cannot refuse (the bait takes its whole next turn), a habit it always repeats, ground it will not cross. Used well, it gives the characters one advantage die, or the nerve test.
 
 *An example, in two minutes.* Large, Ambusher, level 7, husk, will not cross running water. Attack +5, damage d6 + d8 + 5, Absorb 5, Evade 1, Stealth 5, Sense 3, HP 77, Move 25 ft. It takes the last character in line and drags them to dry ground. Win one blow by 10 and its Absorb falls from 5 to 1. Reach the stream, and it stops.
+
+**A creature in one line.** Before play, write six things on one line: its kind and level, its want, its notch, its way out, what it guards, and who will hear. *Charger 3 · Guarding · Warning · uphill · two cubs · the dogs of the farm.*
 
 **Where they live.** The ground picks the kind.
 
@@ -469,7 +477,16 @@ At the 3rd Degree, we emulate the awareness of emotionally complex entities.
 
 **Three depths of person.** A passer-by has the simple three lines and rolls a bare d20. A person with a trade rolls the ceiling of their level on their occupation, and a bare d20 on the rest. Only someone the characters meet three times deserves the complex list and a sheet.
 
-**The reaction.** A character who speaks to sway rolls Lie, Persuade or Intimidate against the person’s Insight or Resilience. The agenda sets the step.
+**The four lines.** For anyone who may draw a weapon, write four short lines before the meeting.
+
+1. *Wish:* what he wants out of the next five minutes.
+2. *Fear:* what would make him stop.
+3. *Price:* what he would take to go home.
+4. *Face:* whose eyes are on him.
+
+*An example with no name.* A toll keeper. Wish: a quiet day. Fear: his captain. Price: four coins, and a kind word about his new hat. Face: the two boys behind him, who copy everything he does.
+
+**The reaction.** A character who speaks to sway rolls Lie, Persuade or Intimidate against the person’s Insight or Resilience. The agenda sets the step. A favour is asked at Easy (1.3, Meetings). At Wary the step is 5 worse, and at Warning nobody hears it.
 
 | Agenda | Step for the character |
 | --- | --- |
@@ -499,7 +516,7 @@ At the cue, the person rolls d20 + Resilience against a bare d20. If they lose, 
 
 *An example with no name.* A ferryman. Cue: someone pays in advance. Expectation: they mean to leave without him. Misreading: a glance at the far bank. Reaction: leaves first. Payoff: he casts off early, and they are stranded with him gone.
 
-**The nerve test for people.** The same roll as for beasts, with three changes. A person may yield instead of fleeing. Their bond in danger gives the character a disadvantage die. Their humanoid trait bends it: an Emotional one tests at every wound, a Free-thinking one bargains when they lose, and an Indoctrinated one tests only when their leader falls or runs.
+**A person under shock.** The nerve test is the same as for beasts, with three changes. A person may yield in place of fleeing. His bond in danger gives fear a disadvantage die. And his humanoid trait bends it: for an Emotional one every wound is a shock; a Free-thinking one who loses names his price; an Indoctrinated one knows one shock only, when his leader falls or runs.
 
 **The three dials of obedience.** For the one who obeys a bad order. Each dial the characters turn costs the master −5 on d20 + Charisma, against the follower’s d20 + Conviction.
 
