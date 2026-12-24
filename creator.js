@@ -239,11 +239,10 @@ function makeLogic(E, R, DATA, CAMP, F) {
   const giftPool = c => { const r = refRow(c.era, c.race); return giftChoice(c.gift) || (r && giftChoice(r.gift)) || null; };
   function setGiftPick(c0, v) { const g = giftPool(c0); if (v !== '' && !(g && g.options.includes(v))) return no('That is not one of the choices of this gift.'); const c = clone(c0); c.giftPick = v; return yes(c); }
   function setBackground(c0, name) { if (name !== '' && !background(name)) return no('That background is not in the table.'); const c = clone(c0); c.background = name; return yes(c); }
-  // a d100, a third of it, rounded up; on a 100 the player chooses
+  // a d100 names one line of the hundred
   function rollBackground(c0, d) {
-    if (d === 100) return yes(clone(c0), 'The d100 shows 100: you choose.');
-    const b = (DATA.BACKGROUNDS || []).find(x => x.no === Math.ceil(d / 3)); if (!b) return no('The dice show ' + d + ': the table has no such line.');
-    const c = clone(c0); c.background = b.name; return yes(c, 'The d100 shows ' + d + ', a third of it, rounded up, is ' + b.no + ': ' + b.name + '. Roll again or pick another if you like.');
+    const b = (DATA.BACKGROUNDS || []).find(x => x.no === d); if (!b) return no('The dice show ' + d + ': the table has no such line.');
+    const c = clone(c0); c.background = b.name; return yes(c, 'The d100 shows ' + d + ': ' + b.name + '. Roll again or pick another if you like.');
   }
 
   // ---------------------------------------------------------------- chance: Math.random through one function, so a test can hand in its own
@@ -863,7 +862,8 @@ function pageWho() {
     }
   }
   // the land of this people and the place of this background, drawn from the seed; empty until one of them is chosen
-  h += '<div id="cr-scene"' + (c.people || c.background ? ' style="min-height:min(60vw,560px)"' : '') + '></div>';
+  if (c.people || seen(c.background)) h += head('Where you come from', homeWords(c));
+  h += '<div id="cr-scene"' + (c.people || seen(c.background) ? ' style="min-height:min(60vw,560px)"' : '') + '></div>';
   h += head('Background', 'What you did before the story began.') + '<p class="cr-small">' + esc(DATA.BACKGROUND_RULE || '') + '</p>';
   h += '<div class="cr-pair">' + sel((DATA.BACKGROUNDS || []).map(b => ({ v: b.name, t: b.no + ' \u00B7 ' + b.name })), c.background, v => apply(L.setBackground(c, v)), 'Choose a background', 'cr-bg') +
     btn('Roll a d100', OK, () => apply(L.rollBackground(c, 1 + Math.floor(Math.random() * 100))), '', ' id="cr-bg-roll"') + '</div>';
@@ -1204,14 +1204,25 @@ function drawLoad() {
   wire(box);
   const t = box.querySelector('#ld-text'); if (t) t.oninput = () => { pasteDraft = t.value; };
 }
+// one plain sentence under the title of the picture: the place of the background, the land of the people
+const HOMES = {}; (DATA.BACKGROUNDS || []).forEach(b => { HOMES[b.name] = b.home; });
+// the backgrounds whose place is drawn already; the others show the land of the people until theirs is drawn
+const DRAWN = ["Farmhand", "Soldier", "Acolyte", "Street child", "Scholar", "Sailor", "Hunter", "Smith", "Healer", "Merchant", "Noble's ward", "Outlaw", "Performer", "Miner", "Herder", "Servant", "Scribe", "Exile", "Pilgrim", "Orphan of war", "Gravedigger", "Gambler", "Innkeeper", "Mason", "Cook", "Messenger", "Tinkerer", "Beast tamer", "Mapmaker", "Wild child", "Swindler", "Executioner", "Nobody"];
+const seen = b => DRAWN.includes(b) ? b : "";
+const MANY = { Human: 'Humans', Mutant: 'Mutants', Variant: 'Variants', Hybrid: 'Hybrids', Stonehammer: 'Stonehammer dwarves', Ironfoot: 'Ironfoot dwarves', Crystalson: 'Crystalson dwarves', 'High Elf': 'High Elves', 'Wood Elf': 'Wood Elves', 'Star Elf': 'Star Elves', Fairy: 'Fairies', 'Turtle-folk': 'Turtle-folk', 'Winged folk (the Flying Fucks)': 'Winged folk', Solid: 'Solid Elementals', Liquid: 'Liquid Elementals', Gas: 'Gas Elementals', Plasma: 'Plasma Elementals', Stitched: 'Stitched', Scrapborn: 'Scrapborn', Frezian: 'Frezians', Ghariz: 'Ghariz', Vyrohk: 'Vyrohk' };
+function homeWords(c) {
+  const f = DATA.PEOPLE_FAMILIES || [], known = [].concat(...f.map(x => (x.kinds || []).map(k => k[0]))), one = known.includes(c.kind) ? c.kind : (f.find(x => x.one && x.row === c.people) || {}).one || '';
+  const many = one ? MANY[one] || (/s$/.test(one) ? one : one + 's') : '', land = c.people ? (many ? 'the land of the ' + many : 'the land of your people') : '', place = seen(c.background) ? HOMES[c.background] || '' : '';
+  return place && land ? place + ', in ' + land + '.' : place ? place + '.' : land ? 'T' + land.slice(1) + ', where you were born.' : '';
+}
 // the picture stands in one box that outlives every new drawing of the page: it changes when the people or the background does, and never blinks
 let sceneBox = null, sceneWaits = false;
 function scene() {
   const at = document.getElementById('cr-scene'), S = root.SCENE3MC; if (!at) return;
   if (!S) { if (!sceneWaits) { sceneWaits = true; root.addEventListener('load', () => { if (root.SCENE3MC) scene(); }); } return; }
-  if (!(c.people || c.background)) { S.warm(); return; }
+  if (!(c.people || seen(c.background))) { S.warm(); return; }
   if (!sceneBox) sceneBox = document.createElement('div'); at.appendChild(sceneBox);
-  S.show(sceneBox, { people: c.people, kind: c.kind, race: c.race, mutation: c.mutation, parents: c.parents, size: c.size, background: c.background, era: c.era, seed: (solo && solo.seed) || '' }, () => { at.style.minHeight = ''; });
+  S.show(sceneBox, { people: c.people, kind: c.kind, race: c.race, mutation: c.mutation, parents: c.parents, size: c.size, background: seen(c.background), era: c.era, seed: (solo && solo.seed) || '' }, () => { at.style.minHeight = ''; });
 }
 function draw() {
   handlers = {}; hid = 0;
