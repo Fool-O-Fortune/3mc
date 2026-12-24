@@ -14,4 +14,8 @@ The rules, the text and the art of 3MC: Æviternus Edition are free to all under
 
 Copy them, change them and share them, on two conditions: credit "Æ Starlyt Manifestation", and keep what you make from them just as free. The full text of the licence is in the file LICENSE.
 
+The code of these pages (the .html, .css and .js files) is free to all under the GNU Affero General Public License, version 3 or any later version: https://www.gnu.org/licenses/agpl-3.0.html
+
+Take it, change it, run your own table with it. If others can use your version, share its code with them the same way. The full text of that licence is in the file LICENSE-CODE.
+
 Æ Starlyt Manifestation

@@ -1,4 +1,4 @@
-/* 3MC - coop by link: the game of the seed for two to four players (DRAFT). Pure logic, no page needed.
+/* 3MC - coop by link: the game of the seed for two to four players. Pure logic, no page needed.
    Needs PLAY3MC (the solo game), SEED3MC, CAMPAIGN_DATA, RULES3MC, Roll3MC, PLAYTEXT3MC and COOPTEXT3MC.
    A game = a version, an id, the seed, the number of old languages it was made with, the players, their characters and the steps (each move with the dice it rolled).
    The link holds that and nothing else. Opening it plays the steps again: the same tale on every device.
@@ -619,7 +619,7 @@ function make(dep) {
   }
   const campaign = (seed, l) => playOf(l || LANGS).campaignOf({ seed: cleanSeed(seed), char: { level: 1 } });
   return { LANGS: LANGS, start: start, join: join, free: free, full: full, key: key, pack: pack, unpack: unpack, toText: toText, toTextOwn: toTextOwn, fromText: fromText, read: read, relate: relate, merge: merge, replay: replay, act: act, move: move, ways: ways, own: own, look: look, status: status, goal: goal, since: since, tell: tell, moveLine: moveLine, campaign: campaign,
-    cut: cut, uncut: uncut, hitOf: hitOf, hurtOf: hurtOf, blowLine: blowLine, cleanName: cleanName, cleanSeed: cleanSeed, deflate: deflate, inflate: inflate, b64: b64, unb64: unb64, scene: scene, campaignOf: camp, zone: zone, SIMPLIFIES: SIMPLIFIES, ENDING_RULES: ENDING_RULES, DICE_NOTES: DICE_NOTES, BROKEN: BROKEN, OTHER: OTHER, NAME_MAX: NAME_MAX, SEED_MAX: SEED_MAX, MIN: MIN, MAX: MAX, VERSION: 'coop by link v1 (DRAFT)' };
+    cut: cut, uncut: uncut, hitOf: hitOf, hurtOf: hurtOf, blowLine: blowLine, cleanName: cleanName, cleanSeed: cleanSeed, deflate: deflate, inflate: inflate, b64: b64, unb64: unb64, scene: scene, campaignOf: camp, zone: zone, SIMPLIFIES: SIMPLIFIES, ENDING_RULES: ENDING_RULES, DICE_NOTES: DICE_NOTES, BROKEN: BROKEN, OTHER: OTHER, NAME_MAX: NAME_MAX, SEED_MAX: SEED_MAX, MIN: MIN, MAX: MAX, VERSION: 'coop by link v1' };
 }
 const api = { make: make };
 if (typeof window !== 'undefined' && window.PLAY3MC && window.PLAY3MC.newGame && window.COOPTEXT3MC) Object.assign(api, make({ play: window.PLAY3MC, engine: window.Engine3MC || null, campaign: window.CAMPAIGN3MC, seed: window.SEED3MC, data: window.CAMPAIGN_DATA, rules: window.RULES3MC, roll: window.Roll3MC, text: window.PLAYTEXT3MC, words: window.COOPTEXT3MC }));

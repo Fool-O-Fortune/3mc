@@ -95,7 +95,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     return out;
   }
   const lineOf = (era, people, kind) => { const f = famOf(people, kind), id = f ? (f.row || 'group:' + f.line) : people; return peopleLines(era).some(l => l.id === id && l.rows.includes(people)) ? id : ''; };
-  const kindText = (era, e) => { const p = rowOf(era, e[1]); return e[0] + sized(p.size) + (p.draft ? ' \u00B7 draft' : ''); };
+  const kindText = (era, e) => { const p = rowOf(era, e[1]); return e[0] + sized(p.size) + ''; };
   // every race a Mutant, a Variant or a parent can be of, family by family. v = the row and the kind
   function raceOptions(era) {
     const out = [], rows = peoplesOf(era);
@@ -126,7 +126,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
       options: entries(f).filter(e => l.rows.includes(e[1])).map(e => ({ v: e[0], t: f.other === e ? e[0] : kindText(era, e), people: e[1], other: f.other === e })) };
     if (f.parents) return { type: 'parents', labels: ['First parent', 'Second parent'], people: f.row, options: raceOptions(era) };
     if (f.race) { const races = raceOptions(era);
-      if (f.variation) return { type: 'variation', label: 'Variation', empty: 'Choose a variation', people: f.row, races: races.length > 1 ? races : null, options: variationsOf(era, c && c.race).map(v => ({ v: v.name, t: v.name + (v.size ? '' : ' \u00B7 draft'), people: f.row })) };
+      if (f.variation) return { type: 'variation', label: 'Variation', empty: 'Choose a variation', people: f.row, races: races.length > 1 ? races : null, options: variationsOf(era, c && c.race).map(v => ({ v: v.name, t: v.name + '', people: f.row })) };
       return { type: 'size', label: 'Size', empty: 'Choose a size', people: f.row, races: races.length > 1 ? races : null, mutations: MUTS.map(m => ({ v: m.name, t: m.name })), options: sizesOf(rowOf(era, f.row)).map(v => ({ v, t: v, people: f.row })) }; }
     return null;
   }
@@ -153,7 +153,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     (c.parents || []).forEach((r, i) => add(i ? 'Second parent' : 'First parent', r));
     return out;
   }
-  const isDraft = c => { const p = presetOf(c); return !!(p && !p.size && VARS.includes(p)); };   // the four variations that the rulebook does not hold yet
+  const isDraft = c => { const p = presetOf(c); return !!(p && !p.size && VARS.includes(p)); };   // the four variations of build, not of size
   // what a size changes, in the rulebook's words, unless the variation already says it
   const sizeChange = c => { const s = (DATA.SIZE_CHANGE || {})[c.size], p = presetOf(c); return s && !(p && p.size) ? 'Helps: ' + s[0] + '. Costs: ' + s[1] : ''; };
   const familyNotes = c => [famOf(c.people, c.kind)].concat([c.race].concat(c.parents || []).filter(Boolean).map(r => famOf(r.split('|')[0], r.split('|')[1]))).map(f => (f && f.note) || '').filter((x, i, a) => x && a.indexOf(x) === i);
@@ -856,7 +856,7 @@ function pageWho() {
     }
     if (c.people) {
       h += '<p class="cr-card" id="cr-gift"><b>Size:</b> ' + esc(String(c.size || '\u2014').replace(/^\u2014,\s*/, '')) + (L.sizeChange(c) ? '. ' + esc(L.sizeChange(c)) : '') + L.birthGifts(c).map(g => '<br><b>' + esc(g.name) + ':</b> ' + esc(g.what) + (g.price ? ' <i>(price of this gift: ' + esc(g.price) + ')</i>' : '')).join('') + '</p>' +
-        L.familyNotes(c).map(n => '<p class="cr-small"><b>' + esc(n) + '</b></p>').join('') + (L.isDraft(c) ? '<p class="cr-small"><b>Draft:</b> not in the rulebook yet. It may change.</p>' : '') +
+        L.familyNotes(c).map(n => '<p class="cr-small"><b>' + esc(n) + '</b></p>').join('') + '' +
         '<p class="cr-small">A gift goes on your sheet in these words. The creator does not add it to your numbers: place it with your World Master.</p>';
       const g = L.giftPool(c);
       if (g) h += '<label class="cr-field"><span>Your gift lets you take ' + esc(g.label) + '</span>' + sel(g.options, c.giftPick, v => apply(L.setGiftPick(c, v)), 'Choose one', 'cr-giftpick') + '</label>';

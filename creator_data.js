@@ -2,7 +2,7 @@
    1. The background rule and its table of thirty-three, word for word from the rulebook (1.1.2).
    2. One plain line for each build type, from the rulebook (1.1.1 and 2.1): what it does in play. No new mechanics.
    3. One short line for each Ability Score, the same words as the character sheet.
-   4. One sentence for each class, spoken by the class in the first person, drawn from its abilities and requirements. DRAFT.
+   4. One sentence for each class, spoken by the class in the first person, drawn from its abilities and requirements.
    5. The kinds of each people: what the second list of step 1 offers. Names and groupings only, no number.
    Loaded before creator.js. In node: require('./creator_data.js'). */
 (function (root) {
@@ -67,8 +67,8 @@ var SCORE_LINES = {
   Charisma: 'Sway \u00B7 lie \u00B7 scare', Conviction: 'Creed \u00B7 miracles', Fortune: 'Fortune rolls'
 };
 
-// one sentence a class, in its own voice. DRAFT: every line waits for the author.
-var VOICE_STATUS = 'DRAFT';
+// one sentence a class, in its own voice.
+var VOICE_STATUS = '';
 var VOICES = {
   // base
   'Barbarian': 'The more of my blood is on the floor, the harder I hit, and I have never once lied about it.',
@@ -210,7 +210,7 @@ var EXTRA_PEOPLES = [
 ];
 
 // THE PRESETS of a Mutant and of a Variant. One structure for all: what it is, the one case it helps, the one lesser thing it costs.
-// The changes of the three sizes and the eighteen mutations are the rulebook's own (1.1.2, 1.2.1). The four other variations are a draft.
+// The changes of the three sizes and the eighteen mutations are the rulebook's own (1.1.2, 1.2.1), and so are the four other variations.
 var SIZE_CHANGE = { Small: ['Agility +1', 'weapon dice one Die Power step smaller'], Large: ['Absorb +2, weapon dice one Die Power step bigger', 'Agility \u22121'] };
 var MUTATIONS = [
   { name: 'Two Hearts', what: 'Two hearts beat in your chest', helps: 'an advantage die on rolls to last: a long march, a long swim, a night without sleep', costs: '\u22122 when you Sneak: the beat carries' },

@@ -1,4 +1,4 @@
-/* 3MC - coop by link: the words that name a player (DRAFT). Everything about the land, the places and the endings comes from play_text.js.
+/* 3MC - coop by link: the words that name a player. Everything about the land, the places and the endings comes from play_text.js.
    In the tale "you" is always the whole party; one player is always named. Words in {braces} are filled in by coop.js.
    Three or more lines of each kind, so that nothing is told twice in a row. */
 (function (root) {

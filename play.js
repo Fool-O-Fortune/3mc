@@ -1,4 +1,4 @@
-/* 3MC - play solo: a first game master made from a seed (DRAFT). Pure game logic, no page needed.
+/* 3MC - play solo: a first game master made from a seed. Pure game logic, no page needed.
    Needs SEED3MC, CAMPAIGN3MC, CAMPAIGN_DATA, RULES3MC, Roll3MC, PLAYTEXT3MC (Engine3MC, PLAYGUIDE3MC, ABILITIES3MC, PLAYPOWERS3MC, PLAYFIGHT3MC and CURSES3MC are optional).
    Every game number is read from the rules data or from the campaign of the seed.
    What is simplified is listed in SIMPLIFIES, and shown on the page.
@@ -1619,7 +1619,7 @@ function make(dep) {
     noClass: noClass, manyDice: manyDice, buildN: (ch, b) => (ch.buildTypes || {})[b] || 0, listArms: n => LIST.arms[noClass(n)], beastOf: beastOf, OWN_MAX: OWN_MAX });
   return { fights: fights, setFights: setFights, fullFight: FF, playsFull: !!FF, question: st => (inFull(st) ? FF.question(st) : ''), autoStep: st => (inFull(st) ? FF.autoStep(st) : null), plan: st => (inFull(st) && st.phase !== 'fate' ? FF.plan(st) : null), FULL_SIMPLIFIES: FF ? dep.fight.FULL_SIMPLIFIES : [], newGame: newGame, ways: ways, own: own, look: look, ownMove: ownMove, lookAround: lookAround, firstLook: firstLook, allureOdds: allureOdds, door: door, ownText: ownText, ownList: ownList, aspectsFor: aspectsFor, choose: choose, fightAct: fightAct, act: act, done: done, ending: ending, tell: tell, status: status, save: save, load: load,
     exportGame: exportGame, replay: replay, scene: scene, world: world, setGuide: setGuide, advice: advice, powers: powers, usePower: usePower, pools: pools, poolMax: poolMax, powerCount: powerCount, held: held, restAct: restAct, luckAct: luckAct, luckSpec: luckSpec, powerRoll: powerRoll, valueOf: valueOf, tonguesOf: tonguesOf, TONGUES: TONGUES, playsPowers: !!PW, odds: odds, pct: pct, character: character, pickCharacter: pickCharacter, sheetLine: sheetLine, hpMaxOf: hpMaxOf, campaignOf: camp, weaponDice: weaponDice,
-    WAYS: WAYS, ACTS: ACTS, ENDINGS: ENDINGS, SIMPLIFIES: SIMPLIFIES, ENDING_RULES: ENDING_RULES, GUIDE_RULES: GUIDE_RULES, TRIES: TRIES, ROUNDS: ROUNDS, OPEN: OPEN, SCORES: SCORES, ASPECTS: ASPECTS, OWN_MAX: OWN_MAX, EMPTY: EMPTY, VERSION: 'play solo v6, with full fights (DRAFT)' };
+    WAYS: WAYS, ACTS: ACTS, ENDINGS: ENDINGS, SIMPLIFIES: SIMPLIFIES, ENDING_RULES: ENDING_RULES, GUIDE_RULES: GUIDE_RULES, TRIES: TRIES, ROUNDS: ROUNDS, OPEN: OPEN, SCORES: SCORES, ASPECTS: ASPECTS, OWN_MAX: OWN_MAX, EMPTY: EMPTY, VERSION: 'play solo v6, with full fights' };
 }
 const api = { make: make, SIMPLIFIES: SIMPLIFIES, ENDING_RULES: ENDING_RULES, GUIDE_RULES: GUIDE_RULES, ENDINGS: ENDINGS };
 // in a page, with every part loaded: one ready game master

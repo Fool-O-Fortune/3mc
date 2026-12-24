@@ -1,4 +1,4 @@
-/* 3MC - play solo: the words of the first game master (DRAFT), second telling.
+/* 3MC - play solo: the words of the first game master, second telling.
    The game master first builds a SCENE from the campaign of the seed (the place, who is there, what you want and why,
    what stands in the way, what the last encounter left), then tells it in that order, in plain sentences.
    The tables of the World Master are never recited: each value becomes something seen or felt.

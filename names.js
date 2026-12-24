@@ -1,5 +1,5 @@
 /* 3MC - campaign from a seed, b5 NAMES. thing + place, roots of one old language,
-   every name with its plain meaning and its roots. Data: data/campaign/name_roots.json (DRAFT). Named draws: same seed = same name. */
+   every name with its plain meaning and its roots. Data: data/campaign/name_roots.json. Named draws: same seed = same name. */
 (function (root) {
   const S = typeof require !== 'undefined' ? require('./seed.js') : root.SEED3MC;
   function placeName(seed, drawName, data, depth) {

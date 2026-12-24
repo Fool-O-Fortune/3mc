@@ -5,7 +5,7 @@
    Weather on the front door = drawn from the date as a seed (the same sky for every visitor that day); a campaign page
    passes its own land's weather instead. Pure functions + one canvas painter. */
 (function (root) {
-  const LAT = 40;                                   // fixed, neutral (DRAFT, reversible)
+  const LAT = 40;                                   // fixed, neutral
   const STATES = ['clear', 'partly', 'cloudy', 'overcast', 'fog', 'drizzle', 'rain', 'snow', 'storm'];
   const VEIL = { clear: 0, partly: 0.35, cloudy: 0.55, overcast: 0.8, fog: 0.85, drizzle: 0.7, rain: 0.8, snow: 0.8, storm: 0.9 };
   const DAY_ZEN = [70, 130, 200], DAY_HOR = [170, 205, 235];

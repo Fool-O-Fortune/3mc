@@ -1,4 +1,4 @@
-/* 3MC - play solo: what each ability does in the solo game (DRAFT). One line for each ability of the rulebook's lists:
+/* 3MC - play solo: what each ability does in the solo game. One line for each ability of the rulebook's lists:
    the magic and the weapons of abilities_data.js, the perks and the class abilities of rules.js.
    A line is: name | effect and marks | the short name for the tale (only when the name is long).
    The effects: a = a strike or a spell with its own dice; b = gives back Hit Points; c = a shield, a stance or a bonus in a fight;

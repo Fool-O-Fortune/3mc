@@ -1,4 +1,4 @@
-/* 3MC - play solo: THE FULL FIGHT (DRAFT). Turn by turn: three actions a turn, each told at once with its dice, against a beast that acts by the card of its kind.
+/* 3MC - play solo: THE FULL FIGHT. Turn by turn: three actions a turn, each told at once with its dice, against a beast that acts by the card of its kind.
    Pure game logic, no page needed. play.js makes it and hands it its own tools (the dice, the roll helper, the tale, the clock), so every die stands in the saved step that rolled it.
    A game plays it when it holds the mark fights: 'full'. Without that mark, or without this file, a fight is one choice a round, as before.
    The rules are those of the rulebook (1.1.1, 1.2, 1.3, 2.3.1 and 2.3.2). What is simplified stands in FULL_SIMPLIFIES and on the page. */

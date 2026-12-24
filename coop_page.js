@@ -1,4 +1,4 @@
-/* 3MC - coop by link: the page (DRAFT). It draws the game of coop.js, keeps the games in this browser and makes the links.
+/* 3MC - coop by link: the page. It draws the game of coop.js, keeps the games in this browser and makes the links.
    Nothing is sent from here: a link leaves only when the player shares or copies it. Everything a player typed is written as text, never as markup. */
 (function () {
   'use strict';

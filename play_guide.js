@@ -1,4 +1,4 @@
-/* 3MC - play solo: the lines of the Guide (DRAFT). The Guide can be switched on and off.
+/* 3MC - play solo: the lines of the Guide. The Guide can be switched on and off.
    It explains a rule the first time it shows, counts your exact chances and says why a roll went the way it did.
    It never changes a roll or the game. At least three ways to say each thing, chosen by a NAMED draw from the seed. */
 (function (root) {
