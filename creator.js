@@ -18,7 +18,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
   const FACTOR = (R.core.main_aspect_factor && R.core.main_aspect_factor.value) || 2;
   const LEVELS = Object.keys(R.core.budgets.table).map(Number).sort((a, b) => a - b), TOP = LEVELS[LEVELS.length - 1];
   const STEPS = ['base', 'advanced', 'apex'];
-  const TEXT = ['name', 'player', 'era', 'people', 'kind', 'race', 'mutation', 'size', 'gift', 'giftPick', 'background'];
+  const TEXT = ['name', 'player', 'era', 'people', 'kind', 'race', 'mutation', 'sin', 'size', 'gift', 'giftPick', 'background'];
   const TECH = (R.core.stealth_techniques && R.core.stealth_techniques.list) || [];
   const TECH_BT = (() => { const by = R.core.build_types.by_score; for (const s in by) for (const t in (by[s].extra || {})) if (/stealth technique/i.test(by[s].extra[t])) return t; return null; })();
   const sum = o => { let n = 0; for (const k in o) n += o[k]; return n; };
@@ -87,7 +87,8 @@ function makeLogic(E, R, DATA, CAMP, F) {
   }
   const trunkOf = f => ((DATA.TRUNKS || {})[f && f.trunk] || {}).text || '';
   // a people that is evil by nature carries a label; a Mutant or a Variant carries the one of its race
-  const sinOf = x => { const S = DATA.SINS || {}, k = String((x && x.race) || '').split('|')[1]; return (x && S[x.kind]) || S[k] || ''; };
+  const sinsOf = x => { const S = DATA.SINS || {}, k = String((x && x.race) || '').split('|')[1]; return (x && S[x.kind]) || S[k] || []; };
+  const sinOf = x => { const a = sinsOf(x); return a.includes(x && x.sin) ? x.sin : a[0] || ''; };
   const evilLine = id => { const f = FAMS.find(x => (x.row || 'group:' + x.line) === id); return !!((DATA.TRUNKS || {})[f && f.trunk] || {}).evil; };
   const evil = x => { const f = x && famOf(x.people, x.kind), r = String((x && x.race) || '').split('|'); return !!((DATA.TRUNKS || {})[f && f.trunk] || {}).evil || !!(r[0] && ((DATA.TRUNKS || {})[(famOf(r[0], r[1]) || {}).trunk] || {}).evil); };
   // the first list: one line for each family the era has, then any people no family names
@@ -186,12 +187,12 @@ function makeLogic(E, R, DATA, CAMP, F) {
       if (f && f.variation) { if (!variationsOf(era, c.race).some(v => v.name === c.kind)) c.kind = ''; c.size = c.kind || c.race ? variantSize(c) : p.size || ''; }
       else if (f && f.race) { if (!sizesOf(p).includes(c.kind)) c.kind = ''; c.size = c.kind || p.size || ''; }
       const ps = (c.parents || []).map(x => ok.includes(x) ? x : ''); c.parents = ps.some(Boolean) ? ps : [];
-    } else { c.people = ''; c.size = ''; c.gift = ''; c.giftPick = ''; c.kind = ''; c.race = ''; c.mutation = ''; c.parents = []; }
+    } else { c.people = ''; c.size = ''; c.gift = ''; c.giftPick = ''; c.kind = ''; c.race = ''; c.mutation = ''; c.sin = ''; c.parents = []; }
     return yes(c, era ? '' : '');
   }
   // name = the exact people string of a data row
   function setPeople(c0, name) {
-    const c = clone(c0); c.giftPick = ''; c.kind = ''; c.race = ''; c.mutation = ''; c.parents = [];
+    const c = clone(c0); c.giftPick = ''; c.kind = ''; c.race = ''; c.mutation = ''; c.sin = ''; c.parents = [];
     if (name === '') { c.people = ''; c.size = ''; c.gift = ''; return yes(c); }
     const p = peoplesOf(c.era).find(x => x.people === name); if (!p) return no('That people is not in the list of this era. Choose the era first.');
     c.people = p.people; c.size = p.size || ''; c.gift = p.gift || ''; c.kind = onlyKind(p.people); return yes(c);
@@ -230,6 +231,10 @@ function makeLogic(E, R, DATA, CAMP, F) {
     return yes(c);
   }
   // the mutation of a Mutant, from the presets
+  function setSin(c0, v) {
+    v = v == null ? '' : String(v); if (v !== '' && !sinsOf(c0).includes(v)) return no('That sin is not one of this kind.');
+    const c = clone(c0); c.sin = v; return yes(c);
+  }
   function setMutation(c0, v) {
     const f = famOf(c0.people, c0.kind); if (!f || !f.mutation) return no('Only a Mutant has a mutation to choose.');
     v = v == null ? '' : String(v); if (v !== '' && !MUTS.some(m => m.name === v)) return no('That mutation is not in the list.');
@@ -708,6 +713,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     const b = background(c.background), out = [];
     if (c.era) out.push('Era: ' + c.era);
     if (c.people) out.push('People: ' + peopleWords(c) + (c.size && c.size !== '\u2014' && c.size !== c.kind ? ' (size: ' + c.size + ')' : '') + birthGifts(c).map(g => '. ' + g.name + ': ' + g.what).join('') + (c.giftPick ? '. Taken: ' + c.giftPick : ''));
+    if (sinOf(c)) out.push('Its sin: ' + sinOf(c));
     if (c.background) out.push('Background: ' + c.background + (b ? '. Trade: ' + b.trade + '. An aim to start from: ' + b.aim : ''));
     return out;
   }
@@ -761,7 +767,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     return out;
   }
 
-  return { evil, evilLine, sinOf,  allureWords, allureLine, fresh, adopt, toText, fromText, isBlank, peoplesOf, alsoOf, background, giftChoice, setEra, setPeople, setGiftPick, setBackground, rollBackground,
+  return { evil, evilLine, sinOf, sinsOf, setSin,  allureWords, allureLine, fresh, adopt, toText, fromText, isBlank, peoplesOf, alsoOf, background, giftChoice, setEra, setPeople, setGiftPick, setBackground, rollBackground,
     peopleLines, lineOf, kindsOf, kindShown, peopleWords, bare, priceOf, raceOptions, refWords, birthGifts, giftPool, isDraft, familyNotes, setLine, setKind, nameKind, setRace, setMutation, variationsOf, presetOf, presetText, sizeChange, setParent, setRandom, randomName, surprise,
     audit, tidy, attempt, repair, orderProblem, chainsFor, needOptions, plan, plansFor, fits, construct, build, minInfo, minLevel, shortfall, apWords,
     doorOf, classState, ability, abilityState, leave, setDoor, setLevel, setCurse, paid, pickCurse, drawCurse, curseOf, CURSES, MIRACLE_RULE, settle, untrainedLine, setMain, aspect, score, buildType, perk, magic, arm, weapon, armour, shield, pickWeapon,
@@ -860,6 +866,7 @@ function pageWho() {
       if (k.other && shown === k.other) h += '<label class="cr-field"><span>Which one <small>a word or two</small></span><input class="cr-in" id="cr-kind-other" maxlength="30" autocomplete="off" value="' + esc(c.kind === k.other ? '' : c.kind) + '" data-c="' + on(v => apply(L.nameKind(c, v))) + '"></label>';
     }
     if (L.evil(c) || (!c.people && L.evilLine(cur))) h += '<p class="cr-evil" id="cr-evil" role="note"><b>Warning: evil by nature</b>' + (L.sinOf(c) ? 'Its sin is ' + esc(L.sinOf(c)) + '. ' : '') + esc(DATA.EVIL_LABEL || '') + '</p>';
+    if (c.people && L.sinsOf(c).length > 1) h += '<label class="cr-field"><span>Its sin</span>' + sel(L.sinsOf(c).map((s, i) => ({ v: s, t: s[0].toUpperCase() + s.slice(1) + (i ? '' : ', the usual one') })), L.sinOf(c), v => apply(L.setSin(c, v)), 'Choose its sin', 'cr-sin') + '</label>';
     if (c.people) {
       h += '<p class="cr-card" id="cr-gift"><b>Size:</b> ' + esc(String(c.size || '\u2014').replace(/^\u2014,\s*/, '')) + (L.sizeChange(c) ? '. ' + esc(L.sizeChange(c)) : '') + L.birthGifts(c).map(g => '<br><b>' + esc(g.name) + ':</b> ' + esc(g.what) + (g.price ? ' <i>(price of this gift: ' + esc(g.price) + ')</i>' : '')).join('') + '</p>' +
         L.familyNotes(c).map(n => '<p class="cr-small"><b>' + esc(n) + '</b></p>').join('') + '' +

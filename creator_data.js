@@ -256,8 +256,8 @@ var TRUNKS = {
   'Demi-Fæ': { text: 'Demi-Fæ, evil by nature', evil: true },
   'Æsars': { text: 'Æsars, the greater spirits' }
 };
-// each kind of Dark Ælf serves one sin
-var SINS = { Goblin: 'greed', Kobold: 'envy', Orc: 'wrath', Hobgoblin: 'pride', Troll: 'gluttony', Ogre: 'gluttony', Bugbear: 'sloth', Trow: 'lust' };
+// each kind of Dark Ælf serves one sin: the usual one first, then the one the old tales give it
+var SINS = { Goblin: ['greed', 'envy'], Kobold: ['envy', 'wrath'], Orc: ['wrath', 'gluttony'], Hobgoblin: ['pride', 'sloth'], Troll: ['gluttony', 'greed'], Ogre: ['gluttony', 'pride'], Bugbear: ['sloth', 'gluttony'], Trow: ['lust', 'envy'] };
 var EVIL_LABEL = 'Born hungry, never got better. You may play one against its nature. Tell your World Master before your party finds out.';
 var PEOPLE_FAMILIES = [
   { trunk: 'Ækur', line: 'Humans', one: 'Human', row: 'Humans' },
