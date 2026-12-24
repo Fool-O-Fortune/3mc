@@ -130,6 +130,9 @@
     "word.want.thing": ["{x}"],
     "word.want.goods": ["what you carry"],
     "word.want.home": ["you gone from here"],
+    "dice.short.person": ["{score}{dice1} {num1} = {mine} against {theirs}: won by {by}","{score}{dice1} {num1} = {mine} against {theirs}: a tie","{score}{dice1} {num1} = {mine} against {theirs}: lost by {by}"],
+    "dice.short.world": ["{score}{dice1} {num1} = {mine}, needed {theirs}: made it by {by}","{score}{dice1} {num1} = {mine}, needed {theirs}: just enough","{score}{dice1} {num1} = {mine}, needed {theirs}: missed by {by}"],
+    "word.mood": ["hates you","is against you","is cool to you","has no opinion of you","is well disposed to you","likes you","is devoted to you"],
     "word.act.climb": ["climb past {x}","climb {x}","climb"],
     "word.act.jump": ["jump over {x}","jump over {x}","jump"],
     "word.act.swim": ["swim past {x}","swim across {x}","swim"],
@@ -2382,7 +2385,8 @@
       "[=pay !e3] {who} {bites|bite} into one of them, {nods|nod}, and {puts|put} the rest away.",
       "[=buy] You pay, you take it, and both of you say that it was too cheap.",
       "[=buy] It changes hands, and so does the money, and that is all there is to it.",
-      "It is given, and there is no string on it."
+      "[=give] It is given, and there is no string on it.",
+      "It takes two fingers and no words."
     ],
     "done.open": [
       "[=open] It opens, as things do that are not locked.",
@@ -2399,7 +2403,8 @@
       "[=knock] You knock three times, since twice sounds like a branch and four times like trouble.",
       "[=knock] Your knock goes in and has a look round.",
       "[=knock] You knock. It is a good, solid sound.",
-      "It is open, and there is nothing more to be said about it."
+      "[=open/=unlock] It is open, and there is nothing more to be said about it.",
+      "It takes one hand, and you have two."
     ],
     "done.talk": [
       "[=talk/=tell] You say it, and {who} {listens|listen} with {her} head a little to one side.",
@@ -2460,7 +2465,7 @@
       "[=write] You leave it there in your best hand, which is not very good, and quite clear.",
       "[=bury] You dig, you put it in, and you stamp the ground flat. It never happened.",
       "[=bury] You bury {thing}, and lay a stone on top, so that you know and others do not ask.",
-      "It is where it should be, and you have both hands free."
+      "It is soon done, and nobody had to help you."
     ],
     "done.body": [
       "[=eat] You eat it to the last crumb, and then the crumb.",
@@ -2821,12 +2826,12 @@
       "{topic}: you say it, and wait.",
       "What do people know here about {topic}? You begin with {whom}.",
       "You steer the talk round to {topic}, like a cart round a hole.",
-      "You drop the word {topic} into a pause.",
+      "You wait for a pause, and drop {topic} into it, like a stone into a well.",
       "There is something you want to know about {topic}, and {who} {is|are} nearest.",
       "“Tell me about {topic},” you say.",
       "You have a question about {topic}, and you put it plainly.",
       "Has {who} ever had to do with {topic}? You ask.",
-      "You pick up the word {topic} and put it down in front of {whom}.",
+      "You put {topic} on the table in front of {whom}, so to speak.",
       "“What is it with {topic}?” you ask {whom}.",
       "You ask after {topic}, and keep your voice flat.",
       "{up:topic}, then. You wait to see whether {who} {blinks|blink}.",
@@ -3055,10 +3060,14 @@
       "Everything else can be talked about. Not this: {bond}.",
       "{who} {has|have} one soft place, and you have found it: {bond}.",
       "Ask {whom} what {she} {lives|live} for, and it is this: {bond}.",
-      "What holds {hm} here is {bond}.",
+      "What holds {hm} here: {bond}.",
       "{who} {tells|tell} you about it with {her} hands in {her} pockets: {bond}.",
       "For {bond}, {who} would walk through a wall.",
-      "You ask what {she} {loves|love}, and {who} {needs|need} no time to think: {bond}."
+      "You ask what {she} {loves|love}, and {who} {needs|need} no time to think: {bond}.",
+      "You say one word, and {whose} face softens. It is about {bond}.",
+      "{who} {has|have} never told anybody, but it is no secret: {bond}.",
+      "Take away everything else, and one thing would still be there for {hm}: {bond}.",
+      "{who} {smiles|smile}, and for a moment {she} {is|are} not here, but with {bond}."
     ],
     "told.fear": [
       "{who} {tells|tell} you what {she} {is|are} afraid of, and {looks|look} round while {she} {tells|tell} it.",
@@ -3320,7 +3329,12 @@
       "{who} {is|are} quite certain of it.",
       "There is no doubt about it, {says}, and {has|have} none.",
       "{who} would bet {her} boots on it.",
-      "{who} {looks|look} you in the eye the whole time."
+      "{who} {looks|look} you in the eye the whole time.",
+      "“As true as I stand here,” {says}, and {stands|stand} there.",
+      "{who} would sign it, if {she} had anything to write with.",
+      "{who} {says|say} it a second time, word for word.",
+      "{who} {knocks|knock} on wood, but only out of habit.",
+      "If it is not true, {says}, may {her} soup go cold for ever."
     ],
     "refuse.mood": [
       "{who} {shakes|shake} {her} head.",
@@ -3686,7 +3700,10 @@
       "You have put your hand on the sore place, without wanting to.",
       "{who} {hears|hear} it, and for a moment {she} {is|are} not here at all.",
       "{who} {stops|stop} breathing for about as long as it takes to read this.",
-      "It is as if somebody had called {whom} by another name."
+      "It is as if somebody had called {whom} by another name.",
+      "It was only a word, or a sound, and {who} {is|are} already looking at the door.",
+      "{whose} hands begin to look for something to hold.",
+      "There is the thing that {who} never {talks|talk} about. You are standing on it."
     ],
     "fear.answered": [
       "You give {whom} an answer to it, and {her} shoulders come down.",
@@ -3867,7 +3884,7 @@
       "It is {who}, and it is in the family, what you did.",
       "{who} {says|say} a name, and then {waits|wait} to see what it does to you.",
       "There were people behind the one you hurt. Here is one of them: {who}.",
-      "{who} {has|have} come about {about}. {up:about} is {tie}.",
+      "It is about {about} that {who} {has|have} come. {up:about} is {tie}.",
       "“You know {about},” {says}. “That is {tie}, whatever else you may have heard.”",
       "Between {whom} and {about} there is something, and you had not thought of that. {up:about} is {tie}."
     ],
@@ -3877,7 +3894,12 @@
       "They say that {who} did it. You are the only one here who knows better.",
       "{who} {tells|tell} you {her} trouble, and halfway through you see that it is yours.",
       "{who} {swears|swear} that it was not {hm}. You believe {hm} at once.",
-      "What you did has found a name to live under, and the name is {whose}."
+      "What you did has found a name to live under, and the name is {whose}.",
+      "{who} has not slept. {who} {is|are} accused, and it was you.",
+      "They have looked for somebody who could have done it, and {who} was standing nearest.",
+      "There is a wrong name in the story of what you did, and it belongs to {whom}.",
+      "{who} {asks|ask} you, of all people, whether you know who did it.",
+      "People no longer greet {whom}. It ought to be you whom they do not greet."
     ],
     "visitor.child": [
       "A child stands in front of you. It is {who}, and {she} {has|have} a question.",
@@ -3934,7 +3956,10 @@
       "They look at you here as people look at the first warm day.",
       "Two people fix their hair. One of them has none.",
       "You have not said a word, and they already agree with you.",
-      "A child asks who that is, and is told to stand up straight."
+      "A child asks who that is, and is told to stand up straight.",
+      "Somebody drops a basket, and does not pick it up.",
+      "You are given the good seat, and nobody had asked whether you wanted to sit.",
+      "Three people want to know where you are from, and all three want to go there."
     ],
     "allure.welcome": [
       "They look you over, and you pass.",
@@ -3942,7 +3967,10 @@
       "You seem to have the right kind of face for this place.",
       "Nobody gets up, but somebody points out the good bench.",
       "People greet you, and one of them even means you.",
-      "You are let in with a look, and it is a friendly one."
+      "You are let in with a look, and it is a friendly one.",
+      "You say good day, and four people say it back.",
+      "Somebody hands you a cup before you have sat down.",
+      "They take you for somebody's cousin, and you leave it at that."
     ],
     "allure.stranger": [
       "They look at you, and then go on with what they were saying, a little lower.",
@@ -3950,7 +3978,10 @@
       "Nobody minds you, and nobody makes room.",
       "A dog comes to see who you are, and goes back to say so.",
       "Somebody asks somebody who you are, and gets a shrug.",
-      "You are the only one here whom nobody knows, and they all know it."
+      "You are the only one here whom nobody knows, and they all know it.",
+      "You come in, and the talk stops, turns round once, and lies down again.",
+      "Somebody shuts a window, not in a hurry.",
+      "Curtains move, and you do not see a single hand."
     ],
     "allure.affront": [
       "It goes quiet when you come in, and it does not start again.",
@@ -3958,7 +3989,10 @@
       "A mother calls her children in, one after the other, without taking her eyes off you.",
       "Somebody spits. It is not at you, but it is not far from you either.",
       "You remind them of somebody, and it is nobody they liked.",
-      "Backs are turned, politely, one by one."
+      "Backs are turned, politely, one by one.",
+      "You smile, and it only makes things worse.",
+      "A shutter comes down, then a second one, and then the whole row.",
+      "Whatever they had expected today, it was not you, and they let you know."
     ],
     "take": [
       "You take {thing}.",
@@ -4428,7 +4462,8 @@
       "It burns between you and them, and that is a good place for it.",
       "While that burns, you have your hands free.",
       "Smoke goes where it likes, and today it likes the others.",
-      "With something burning behind them, people look at nothing else."
+      "With something burning behind them, people look at nothing else.",
+      "You have a fire at your back, and nobody comes at you from there."
     ],
     "edge.watch": [
       "You have watched long enough to know what comes next.",
@@ -5134,20 +5169,20 @@
       "[wind] The wind is going to {to} as well, and it is in more of a hurry.",
       "[rich] You put your purse on the inside, and set out for {to}.",
       "[poor] Your purse will not slow you down. You set out for {to}.",
-      "[far] You set out for {toward}, and {to} is the first piece of the way.",
-      "[far] It is a long way to {toward}. You begin with {to}.",
+      "[far] {up:toward} is where you are going, and {to} is the first piece of the way.",
+      "[far] The way to {toward} is a long one. You begin with {to}.",
       "[far] You will see a good deal of road before you see {toward}. First comes {to}.",
       "[far] {up:toward}: you say the name once aloud, tie your boots, and go {dir}.",
       "[far] You pack for more than one night, since {toward} is not round the corner.",
       "[far] Whoever wants to get to {toward} has to begin somewhere. You begin with {road}.",
-      "[far] You take the long view, which is {toward}, and the short one, which is {to}.",
+      "[far] In the long view it is {toward}, and in the short one it is {to}.",
       "[far with] “How far is it to {toward}?” It is as far as it is. You both go {dir}.",
       "[far morning] The whole day is still there, and you will need it, for you are going to {toward}.",
       "[far night] To {toward}, in the middle of the night. There are worse ideas, but not many.",
       "[pathless] There is no road to {to}. You make one, about one boot wide.",
       "[pathless] No path goes to {to}, and so you go without one.",
       "[pathless] You leave on the side where nobody ever leaves, and go {dir}.",
-      "[pathless] {up:to} lies {dir}, and nobody has ever thought it worth a path."
+      "[pathless] Nobody has ever thought {to} worth a path. It lies {dir}."
     ],
     "leave.off": [
       "You leave the road, and the road goes on without you.",
@@ -5487,7 +5522,13 @@
       "[night] You wait until your eyes have made friends with the dark.",
       "[again] You look again, and it has not grown any prettier.",
       "[fog] The fog leaves you a few steps in every direction, and you look at those.",
-      "[high] You can see a long way from here, and you do."
+      "[high] You can see a long way from here, and you do.",
+      "You put your hands on your hips, and look at it like an owner.",
+      "You begin at the left and end at the left, and in between you have seen it all.",
+      "You look long enough for the birds to go on with what they were doing.",
+      "[morning] In the morning light you see every blade of grass that there is.",
+      "[dusk] You look as long as there is light to look by.",
+      "[town] You stand in the way of everybody, and look."
     ],
     "look.sight": [
       "One thing here holds your eye.",
@@ -5956,7 +5997,13 @@
       "You hold your breath, and hear that others are holding theirs.",
       "[again] That is the second time. Nobody takes the second time for the wind.",
       "[dark] In the dark a small noise is as good as a lamp.",
-      "One noise like that is an accident. You hope that they think so."
+      "One noise like that is an accident. You hope that they think so.",
+      "You wish that you could take that sound back.",
+      "Something small runs away, and something large does not.",
+      "There is a pause, of the kind in which somebody is listening.",
+      "The echo comes back, and it has not come back alone.",
+      "You put your foot down more softly now. It is a little late for that.",
+      "[with] You look at each other. It was the other one."
     ],
     "noise.loud": [
       "That was heard everywhere.",
@@ -6237,7 +6284,13 @@
       "[!slept] You tie up what can be tied up, and it holds: {num} {n:Hit Point|Hit Points}.",
       "[!slept] The breath comes easier, and the blood stays where it belongs. {num} {n:Hit Point|Hit Points}.",
       "[!slept] You look at the worst of it, wash it, and stop looking at it. {num} {n:Hit Point|Hit Points}.",
-      "[!slept] An hour of doing nothing does more than one would think: {num} {n:Hit Point|Hit Points}."
+      "[!slept] An hour of doing nothing does more than one would think: {num} {n:Hit Point|Hit Points}.",
+      "You move this and that, and it moves. {num} {n:Hit Point|Hit Points}.",
+      "Some of you has come back to you: {num} {n:Hit Point|Hit Points}.",
+      "[slept] In the night your body has been busy without asking you. {num} {n:Hit Point|Hit Points}.",
+      "[slept] The bruise has gone from blue to green, which counts as progress. {num} {n:Hit Point|Hit Points}.",
+      "[slept] You get up in one go, and are surprised at it. {num} {n:Hit Point|Hit Points}.",
+      "[!slept] You sit until your hands are quiet. {num} {n:Hit Point|Hit Points}."
     ],
     "heal.potion": [
       "It tastes of old nails and gives you {num} {n:Hit Point|Hit Points}.",
@@ -6278,7 +6331,19 @@
       "[town] You sit on a step, and people go by with their knees.",
       "[hurt] You look at the damage, tie up what can be tied up, and breathe.",
       "[with] You share the bread, and argue about who had the bigger half.",
-      "[tired] It is not enough. It is a good deal better than nothing."
+      "[tired] It is not enough. It is a good deal better than nothing.",
+      "You eat half of what you have, and look at the other half.",
+      "You lie down with your hat over your face, and somebody else may look after the world.",
+      "Nothing needs you for a moment, and you need nothing.",
+      "You let your arms hang, and they turn out to be longer than you thought.",
+      "You drink, you breathe out, you count what still hurts, and it is less.",
+      "With your pack for a chair, you mend what a needle can mend.",
+      "You doze, and your chin wakes you when it gets to your chest.",
+      "[heat] You find the shade, and lie down in the exact shape of it.",
+      "[cold] You jump on the spot, blow into your hands, and call it a rest.",
+      "[wind] You get behind something, and the wind has to do without you.",
+      "[again] The stone is still warm from the last time that you sat on it.",
+      "[@inn] Your feet go under a table, and there you leave them."
     ],
     "rest.night": [
       "You sleep until morning.",
@@ -6531,7 +6596,12 @@
       "You do not have it from {hm}, {says}. {she} {has|have} it from the best source.",
       "{who} {cannot|cannot} keep it to {self} any longer.",
       "“{text}” And {who} {raises|raise} both hands: it is not {her} fault.",
-      "{who} {asks|ask} whether you are sitting down."
+      "{who} {asks|ask} whether you are sitting down.",
+      "{who} {lowers|lower} {her} voice so much that everybody turns round.",
+      "You have not asked, and {who} {tells|tell} you all the same.",
+      "It is going round, {says}, and {gives|give} it a push.",
+      "{who} {has|have} only just heard it, and it is burning {her} tongue.",
+      "{who} {swears|swear} that {she} {says|say} it to nobody, and {says|say} it to you."
     ],
     "power_step.done": [
       "{up:power} have made a move.",
@@ -6698,7 +6768,11 @@
       "There is work lying by the side of the road, so to speak.",
       "Somebody on the road needs somebody from the road.",
       "You stop for a moment, and there it is, somebody else's trouble.",
-      "It is no place for business, and here is some business."
+      "It is no place for business, and here is some business.",
+      "You had meant to be gone by evening. Now somebody needs something.",
+      "Between two hills you are given something to do.",
+      "Whoever has a trouble tells it to people who are passing. You are passing.",
+      "A job finds you on foot, a little out of breath."
     ],
     "frame.reward": [
       "The pay: {reward}",
@@ -6791,7 +6865,10 @@
       "{who} {has|have} given you the end of the thread.",
       "That was worth the visit. {who} knew exactly.",
       "You know now what to look out for, thanks to {whom}.",
-      "{who} {is|are} on your side in this, or at least not on the other one."
+      "{who} {is|are} on your side in this, or at least not on the other one.",
+      "Before that you were groping. Now you have hold of something, thanks to {whom}.",
+      "You could have looked for that until next winter, if it were not for {whom}.",
+      "{who} {tells|tell} you more than you had asked for, and all of it is useful."
     ],
     "thread_step.alone": [
       "{who} will not help, and so you are alone with it.",
@@ -6799,7 +6876,8 @@
       "{who} {wants|want} nothing to do with it, and with you as little as possible.",
       "That was the person who could have told you. Now you will find out for yourself.",
       "You come away from {whom} with nothing but a good look at a closed face.",
-      "{who} {has|have} said no, and will say so to others, too."
+      "{who} {has|have} said no, and will say so to others, too.",
+      "{who} {shakes|shake} {her} head before you have finished. You will have to manage without {hm}."
     ],
     "thread_step.there": [
       "This is the place.",
@@ -6809,7 +6887,11 @@
       "So this is where it is to happen.",
       "You have come all this way for this spot.",
       "You stop, and go through it once more in your head. This is it.",
-      "Your feet have done their part. Now it is up to the rest of you."
+      "Your feet have done their part. Now it is up to the rest of you.",
+      "It looks smaller than it was in the telling.",
+      "You are there. Up to now it was only walking.",
+      "Everything that you have heard about it is true, down to the smell.",
+      "You put down your pack, roll up your sleeves, and look at it."
     ],
     "thread_step.obstacle": [
       "Something stands in the way.",
@@ -6820,7 +6902,10 @@
       "Here is why nobody has done it before you.",
       "And there is the difficulty, and nobody mentioned it.",
       "You stop. It will take more than walking up to it.",
-      "You look at it for a while, and it does not go away."
+      "You look at it for a while, and it does not go away.",
+      "It does not look like much, and that is what everybody thought who came before you.",
+      "You had hoped that this part was exaggerated.",
+      "Now it gets difficult, and a good deal sooner than you like."
     ],
     "thread_step.shut": [
       "That way is closed to you now.",
@@ -7723,7 +7808,12 @@
       "You had prepared for this, and here it is.",
       "You have that small advantage from before, and small is enough.",
       "It was worth the trouble you took a moment ago.",
-      "You go in with one thing they do not have."
+      "You go in with one thing they do not have.",
+      "Your trouble of a moment ago pays itself back.",
+      "You had a step in hand, and now you use it.",
+      "Without what you did before, this would look quite different.",
+      "You are half a move ahead, for once.",
+      "What you noticed earlier comes in useful."
     ],
     "because.help": [
       "{helper} does the other half of it.",
@@ -7733,7 +7823,10 @@
       "You nod to {helper}, and {helper} knows what that means.",
       "With {helper} beside you it is only half as heavy.",
       "[bad] {helper} is in the way, with the best of intentions.",
-      "[bad] {helper} sneezes."
+      "[bad] {helper} sneezes.",
+      "[!bad] Four hands are quicker than two, and today there are four.",
+      "[!bad] Somebody at your side does the other half of it.",
+      "[!bad] You need only nod, and you are helped."
     ],
     "because.tool": [
       "You have the right thing for it: {helper}.",
@@ -7741,7 +7834,15 @@
       "You had carried {helper} all this way without knowing why. This is why.",
       "{helper} does most of the work.",
       "It is a job for {helper}, and you have it with you.",
-      "[bad] What you hold in your hand is the wrong thing for this."
+      "[bad] What you hold in your hand is the wrong thing for this.",
+      "{helper} {o:was|were} made for exactly that, or might as well have been.",
+      "You reach into your pack without looking, and there it is: {helper}.",
+      "Anybody can do it with {helper}, and today anybody is you.",
+      "Good that you did not throw away {helper}.",
+      "[!bad] You have brought the right thing along, and you use it.",
+      "[!bad] There is something in your pack for this, and it is on top.",
+      "[!bad] With the right thing in your hand it is half as hard.",
+      "[!bad] Anybody could do it with what you have there, and today anybody is you."
     ],
     "because.dark": [
       "[good] It is dark, and the dark is on your side.",
@@ -7973,12 +8074,17 @@
       "You duck, though there is no need to, and go in.",
       "The daylight comes with you for ten steps, and then it stays behind.",
       "You take a last look at the sky, and then you go down.",
-      "Somebody has scratched something beside the way in. You do not read it. You go in.",
+      "The way in is lower than you are. You make yourself fit, and go in.",
       "The air that meets you has been in there for a long time.",
       "You go in, and the birds outside are gone as if somebody had shut a door on them.",
       "It is colder inside, and it listens.",
       "{name}: that is what they call it. You go in.",
-      "You stand on the first step until your eyes agree. Then you take the second."
+      "You stand on the first step until your eyes agree. Then you take the second.",
+      "You bend down, breathe in, and step over the edge of the light.",
+      "The first ten steps are easy, as they always are.",
+      "You go down, and the day gets small behind you, like a coin.",
+      "[with] One of you says “after you”, and then the other one says it.",
+      "[tired] You had wanted to sit down. You go down instead."
     ],
     "enter.other": [
       "You go in where nobody is meant to go in.",
@@ -7994,7 +8100,11 @@
       "You had hoped not to come back here. You go in.",
       "Down again. You put your feet where you put them the last time.",
       "{name}, once more. It has not become any lighter in there.",
-      "The way in is where you left it, and so is everything else, you hope."
+      "The way in is where you left it, and so is everything else, you hope.",
+      "You nod to the way in like somebody who knows the porter.",
+      "It has not missed you, and it lets you in.",
+      "Your own footprints lead in, and you follow them.",
+      "The cold in there knows you, and takes your hand at once."
     ],
     "room.goal": [
       "This is the heart of the place. You can feel it in the floor.",
@@ -8276,7 +8386,12 @@
       "You leave it behind you, with all your teeth.",
       "The best fights are the ones that take place without you.",
       "Nothing has happened, and you are very pleased with it.",
-      "You go one way, {foes} {goes|go} the other, and that is that."
+      "You go one way, {foes} {goes|go} the other, and that is that.",
+      "You go round it, and it does not even turn its head.",
+      "It might have gone badly, and it has simply not gone.",
+      "Your weapon stays where it is, and so do your teeth.",
+      "That was close, and close is as good as far.",
+      "You breathe again, some way off."
     ],
     "fight_end.broken": [
       "You both stop, bent over, and look at each other. It is enough.",
@@ -8552,7 +8667,14 @@
       "You climb out, brush off the worst, and breathe.",
       "Behind you {place} {p:shuts|shut} {p:its|their} mouth again.",
       "Outside it is {part}, as if nothing had happened.",
-      "You are in the open again, and a bird is going on about something."
+      "You are in the open again, and a bird is going on about something.",
+      "With your hands on your knees, you look at the grass as if it had been your idea.",
+      "There is wind again. You had forgotten that air could move by itself.",
+      "You are up and out, and the sky has waited for you.",
+      "You count your fingers in the daylight, and they are all there.",
+      "Blinking, like something that lives under a stone, you stand in the day.",
+      "[night] You come out, and it is night, and even that is bright after what you had.",
+      "[rain/storm] It is raining outside. You stand in it with your face up."
     ],
     "leave.fallen": [
       "It comes down behind you, all of it, and you are out with the dust.",
@@ -9090,7 +9212,14 @@
       "You look for what might be against it. {text}",
       "You think of what people say about this stretch. {text}",
       "You ask yourself who else uses it. {text}",
-      "As to the dangers of it: {text}"
+      "As to the dangers of it: {text}",
+      "You remember what was said about it. {text}",
+      "One does not have to like what one hears about it. {text}",
+      "There is a reason why few people go there after dark. {text}",
+      "Ask anybody who has walked it. {text}",
+      "There is one more thing to know about it. {text}",
+      "Somebody has warned you about that way already. {text}",
+      "You weigh it against a pair of dry feet. {text}"
     ],
     "look.road": [
       "You look ahead along the road, as far as it lets you.",
@@ -9531,7 +9660,7 @@
       "Better people than you have lost here, and somebody has kept their boots.",
       "Your feet are already discussing the way back.",
       "Come back when you have learned more: everything here says so.",
-      "Nobody would call it cowardly to turn round here. They would call it Tuesday."
+      "Nobody would call it cowardly to turn round here. They would call it an ordinary day."
     ],
     "fight_end.lured": [
       "{foes} {goes|go} after the bait, and you do not wait to see how it tastes.",
@@ -10205,7 +10334,8 @@
       "use {thing}"
     ],
     "label.rest.short": [
-      "rest an hour, bind your wounds"
+      "[!well] rest an hour, bind your wounds",
+      "[well] sit down for an hour"
     ],
     "label.rest.night": [
       "sleep here until morning"
@@ -10646,6 +10776,7 @@
       "You ask {whom} for the price."
     ],
     "plain.told.want": [
+      "{who} {tells|tell} you what {job} is about: {text}",
       "{who} {tells|tell} you what {she} {wants|want}: {text}",
       "{who} {tells|tell} you what {she} {wants|want}."
     ],
@@ -10691,7 +10822,7 @@
       "{who} {tells|tell} you about {about}."
     ],
     "plain.told.name": [
-      "{who} {tells|tell} you that {about} also goes by the name {as}.",
+      "[!same] {who} {tells|tell} you that {about} also goes by the name {as}.",
       "{who} {tells|tell} you a name: {as}."
     ],
     "plain.told.nothing": [
@@ -10734,8 +10865,9 @@
       "{who} {has|have} sent you a letter."
     ],
     "plain.told.word": [
+      "You hear word of {about}: {text}",
       "You hear word of {whom}: {text}",
-      "You hear word of {whom}."
+      "You hear: {text}"
     ],
     "plain.told": [
       "{who} {tells|tell} you about {about}: {text}",
@@ -11205,7 +11337,7 @@
       "You notice what {who} {loves|love} most."
     ],
     "plain.find.heard": [
-      "You hear {whom} in the next room, to the {dir}: {text}",
+      "You hear {whom} in the next room ({dir}): {text}",
       "You hear {whom} in the next room: {text}",
       "You hear {whom} in the next room.",
       "You hear something in the next room."
@@ -11413,12 +11545,12 @@
       "You are caught up with."
     ],
     "plain.trap.seen": [
-      "You see a trap in time, namely {name}: {text}",
+      "You see a trap in time ({name}): {text}",
       "You see a trap in time: {text}",
       "You see a trap in time."
     ],
     "plain.trap.sprung": [
-      "You set off a trap, namely {name}: {text}",
+      "You set off a trap ({name}): {text}",
       "You set off a trap: {text}",
       "You set off a trap."
     ],
@@ -11427,6 +11559,7 @@
       "You turn a trap against others."
     ],
     "plain.trap.stopped": [
+      "You make a trap harmless ({name}): {text}",
       "You make a trap harmless: {text}",
       "You make a trap harmless."
     ],
@@ -11666,7 +11799,7 @@
       "You get {num} {n:mark|marks} for that."
     ],
     "plain.level": [
-      "You reach level {level}: {max} Hit Points<, and {points} {n:point|points} to spend>.",
+      "You reach level {level}: {max} Hit Points<, points to spend: {points}>.",
       "You reach level {level}."
     ],
     "plain.sign": [
@@ -12188,7 +12321,7 @@
       if (!n && view) { const f = (L) => (L || []).find((o) => o && o.id === id); const p = f(view.people), q = f(view.foes), t = f(view.things) || f(view.features), w = (view.ways || []).find((o) => o.to === id);
         if (p) n = { kind: 'person', said: p.short || p.name, who: p.name, she: p.she, trade: p.trade }; else if (q) n = { kind: 'foe', said: q.said || q.name, bare: q.name, count: q.n || 1, she: q.she === undefined ? null : q.she }; else if (t) n = { kind: /^i:/.test(id) ? 'thing' : 'feature', said: t.said || t.name, bare: t.name };
         else if (w) n = { kind: 'place', said: w.said || w.name, name: w.name }; else if (view.place && view.place.id === id) n = { kind: 'place', said: view.place.said, name: view.place.name, label: view.place.label }; else if (view.room && view.room.id === id) n = { kind: 'room', said: view.room.said, name: view.room.name }; }
-      if (!n) { const kind = KINDS[String(id).charAt(0)] || 'thing'; n = { kind, said: W('unknown.' + kind), bare: W('unknown.' + kind) }; }
+      if (!n) { const kind = KINDS[String(id).charAt(0)] || 'thing'; if (opt.miss) opt.miss(id); n = { kind, said: W('unknown.' + kind), bare: W('unknown.' + kind), none: true }; }
       return n;
     }
 
@@ -12219,7 +12352,7 @@
       const tmany = th ? R.many(th.bare || th.said || '') || (th.count > 1 && !/ /.test((th.bare || '').replace(/^[^ ]+ [^ ]+$/, ''))) : false;
       const pn = pl ? nm(pl) : null, pmany = pn ? R.many(pn.kind === 'place' ? pn.label || pn.name || '' : pn.name || (pn.said || '').replace(/^\S+ /, '')) : false;
       const keep = (s) => { if (s === null || s === undefined || s === '') return null; c.held.push(curl(String(s))); return '\u0001' + (c.held.length - 1) + '\u0002'; };
-      const say = (id) => { const x = id ? nm(id) : null; return x ? x.said : null; };
+      const say = (id) => { const x = id ? nm(id) : null; return !x ? null : x.kind === 'thing' || x.kind === 'feature' ? String(x.said).split(', ')[0] : x.said; };
       const full = (id) => { const x = nm(id); const first = x.kind === 'person' && x.who && x.who !== x.said && (M.said[id] === undefined || M.n - M.said[id] > 90) && !c.quiet && c.named !== id; c.named = id; return first ? x.who : x.said; };
       const foes = () => list((f.foes || []).map(say));
       const aside2 = (w) => { if (!n) return null; const p = c.pro === c.main; return put(W(w, (p ? 2 : 0) + (c.p === 3 ? 1 : 0)), { who: p ? '' : full(c.main), she: W('she', c.p) }); };
@@ -12231,13 +12364,13 @@
         says: () => aside2('says'), asks: () => aside2('asks'), shouts: () => aside2('shouts'), thinks: () => aside2('thinks'), other: () => say(c.other), others: () => (c.other ? R.own(nm(c.other).said, false) : null), thing: () => (th ? (c.whole ? th.said : String(th.said).split(', ')[0]) : null), bare: () => (th ? String(th.bare || th.said).split(', ')[0] : null), it: () => (th ? W('it', tmany ? 1 : 0) : null), them: () => (th ? W('them', tmany ? 1 : 0) : null), its: () => (th ? W('its', tmany ? 1 : 0) : null),
         second: () => say(f.second || f.on), tool: () => say(f.tool), place: () => (pl ? say(pl) : null), toward: () => say(f.toward), here: () => (view.place ? view.place.said : say(f.place)), from: () => say(f.from), to: () => say(typeof f.to === 'string' ? f.to : null), room: () => (view.room ? view.room.said : null),
         job: () => (f.thread ? say(f.thread) : null), giver: () => { const t = f.thread && names[f.thread]; return t && t.giver ? say(t.giver) : null; }, power: () => say(f.power || (n && n.kind === 'power' ? c.main : null)),
-        text: () => { if (!f.text || c.mute) return null; c.texted = true; return keep(f.text); }, does: () => { if (!f.text) return null; c.texted = true; return keep(low(String(f.text).replace(W('lead') ? new RegExp(W('lead')) : /^$/, ''))); }, words: () => { if (!f.words) return null; c.worded = true; const w = up(String(f.words).trim()); return keep(/[.!?…]$/.test(w) ? w : w + '.'); }, use: () => keep(f.use), reason: () => keep(typeof f.why === 'string' && f.why.length > 14 ? f.why : null), sign: () => keep(f.sign), about: () => (typeof f.about === 'string' ? say(f.about) : null), way: () => { const w = f.way || (f.k === 'told' || f.k === 'find' ? f.dir : null); return w ? W('dir.' + w, 0) || w : null; }, tie: () => f.tie || null, as: () => f.as || null, safe: () => { if (!f.safe) return null; c.saved = true; return f.safe; }, cue: () => keep(soft(f.cue || f.text)), bond: () => { if (!f.text) return null; c.texted = true; return keep(soft(f.text)); }, doing: () => keep(f.doing), helper: () => (c.helper ? say(c.helper) : null), onday: () => (f.day && c.since !== 0 ? (f.day <= (B['word.ordinal'] || []).length ? put(W('onday', 0), { n: W('ordinal', f.day - 1) }) : put(W('onday', 1), { n: String(f.day) })) : null),
+        text: () => { if (!f.text || c.mute) return null; c.texted = true; return keep(f.text); }, does: () => { if (!f.text) return null; c.texted = true; return keep(low(String(f.text).replace(W('lead') ? new RegExp(W('lead')) : /^$/, ''))); }, words: () => { if (!f.words) return null; c.worded = true; const w = up(String(f.words).trim()); return keep(/[.!?…]$/.test(w) ? w : w + '.'); }, use: () => keep(f.use), reason: () => keep(typeof f.why === 'string' && f.why.length > 14 ? f.why : null), sign: () => keep(f.sign), about: () => (typeof f.about === 'string' ? say(f.about) : null), way: () => { const w = f.way || (f.k === 'told' || f.k === 'find' ? f.dir : null); return w ? W('dir.' + w, 0) || w : null; }, tie: () => f.tie || null, as: () => f.as || null, safe: () => { if (!f.safe) return null; c.saved = true; return f.safe; }, cue: () => keep(soft(f.cue || f.text)), bond: () => { if (!f.text) return null; c.texted = true; return keep(soft(f.text)); }, doing: () => keep(f.doing), helper: () => (c.helper && !nm(c.helper).none ? say(c.helper) : null), onday: () => (f.day && c.since !== 0 ? (f.day <= (B['word.ordinal'] || []).length ? put(W('onday', 0), { n: W('ordinal', f.day - 1) }) : put(W('onday', 1), { n: String(f.day) })) : null),
         after: () => (!c.since ? null : c.since === 1 ? W('after', 0) : put(W('after', 1), { days: days(c.since) })), ways: () => (Array.isArray(f.ways) && f.ways.length ? list(f.ways.map(String)) : null), options: () => (Array.isArray(f.options) && f.options.length ? list(f.options.map((o) => o.label || o)) : null),
         n: () => (typeof f.n === 'number' ? numb(f.n) : null), num: () => { if (typeof f.n !== 'number') return null; c.counted = true; return String(Math.abs(f.n)); }, total: () => (typeof f.total === 'number' ? numb(f.total) : null), need: () => (typeof f.need === 'number' ? numb(f.need) : null), coins: () => { const v = f.n !== undefined && f.k !== 'thread_done' ? f.n : f.price || (f.reward && f.reward.coins); return v ? money(v, view) : null; }, coin: () => coin(view, 2),
         days: () => (f.days ? days(f.days) : null), time: () => (f.time || f.hours ? time(f.time || f.hours * 60) : null), ransom: () => (f.price ? money(f.price, view) : null), of: () => (typeof f.of === 'number' ? numb(f.of) : null), have: () => (typeof f.have === 'number' ? numb(f.have) : null), want: () => { const L = B['word.want.' + f.want]; return L ? put(L[0], { x: f.want === 'toll' ? money(f.toll || 0, view) : th ? th.said : '' }) : null; }, act, left: () => (typeof f.left === 'number' ? (f.k === 'road' ? days(f.left / 2) : days(f.left)) : null), step: () => (typeof f.step === 'number' ? numb(f.step) : null), level: () => (typeof f.n === 'number' ? String(f.n) : null), points: () => (f.points ? numb(f.points) : null),
         ago: () => { const o = c.of; if (!o || o.day === undefined || f.day === undefined) return null; const d = f.day - o.day, L = B['word.ago']; return d <= 0 ? L[0] : d === 1 ? L[1] : put(L[2], { n: numb(d) }); },
         hp: () => (f.hp === undefined ? null : String(f.hp)), max: () => (f.hpMax === undefined ? null : String(f.hpMax)), weather: () => keep((f.weather && f.weather.text) || null), part: () => (part ? W('part.' + part, 0) : null), day: () => (f.day === undefined ? null : String(f.day)), dir: () => (f.dir ? W('dir.' + f.dir, 0) || f.dir : null), road: () => (c.flags.has('pathless') ? null : f.road || null),
-        mark: () => f.mark || null, score: () => (f.roll && f.roll.score) || f.score || null, build: () => (f.roll && f.roll.build) || null, topic: () => (f.topic ? f.topic.said || say(f.topic.id) : null), reward: () => keep(!f.reward ? null : typeof f.reward === 'string' ? f.reward : f.reward.text), foes,
+        mark: () => f.mark || null, score: () => (f.roll && f.roll.score) || f.score || null, build: () => (f.roll && f.roll.build) || null, topic: () => (f.topic ? String(f.topic.said || say(f.topic.id)).split(', ')[0] : null), reward: () => keep(!f.reward ? null : typeof f.reward === 'string' ? f.reward : f.reward.text), foes,
         land: () => (f.land ? f.land.name : null), meaning: () => (f.land ? f.land.meaning : null), landtext: () => keep(f.land && f.land.text), history: () => keep(f.history), instead: () => f.instead || null, name: () => c.name || f.name || f.short || f.ability || null, verb: () => f.verb || null, carry: () => (c.carry ? keep(c.carry) : null), label: () => f.label || null, did: () => { const l = c.of && c.of.label; return l && lang === 'en' && !/:|^do it|^(?:talk|speak|fight|look|go|wait|listen)\b/.test(l) && words(l).length <= 11 ? keep(l.replace(/\b(\d+)\b/g, (a, q) => (q < 21 ? numb(+q) : q))) : null; },
         cost: () => { const L = (f.cost || []).map((x) => costs(x, names, view)).filter(Boolean); return L.length ? list(L) : null; }
       };
@@ -12265,7 +12398,7 @@
     }
     function pick(c, keys, tag, quiet) {
       let pool = [];
-      for (const kk of keys) { const k = Array.isArray(kk) ? kk[0] : kk, w = Array.isArray(kk) ? kk[1] : 1, L = B[k]; if (!L) continue; for (let i = 0; i < L.length; i++) { const l = read(L[i]); if (holds(l, c) && open(l, c)) pool.push({ l, id: k + '#' + i, w: w * (l.c.length ? 3 : 1) }); } }
+      for (const kk of keys) { const k = Array.isArray(kk) ? kk[0] : kk, w = Array.isArray(kk) ? kk[1] : 1, L = B[k]; if (!L) continue; for (let i = 0; i < L.length; i++) { const l = read(L[i]); if (c.only && !l.c.some((x) => !x.not && x.any.indexOf(c.only) >= 0)) continue; if (holds(l, c) && open(l, c)) pool.push({ l, id: k + '#' + i, w: w * (l.c.length ? 3 : 1) }); } }
       if (!pool.length) return null;
       if (!quiet) {
         const old = pool; pool = pool.filter((p) => M.used[p.id] === undefined || M.n - M.used[p.id] >= FAR);
@@ -12298,7 +12431,7 @@
       const step = (o) => { if (out.length) out[out.length - 1] = Object.assign(out[out.length - 1], o); return out; };
       switch (k) {
         case 'begin': {
-          raw(f.text); if (f.speakText) { raw(f.speakText); if (f.speak) M.said[f.speak] = M.n; } if (f.grab) { const d = moment(Object.assign({}, f, { thing: f.grab }), c.view, { i: c.i, seed: c.seed, quiet: true, whole: true }), p = piece(d, ['begin.grab']); if (p) out.push(p); }
+          raw(f.text); if (f.speakText) { raw(f.speakText); if (f.speak) M.said[f.speak] = M.n; } if (f.grab) { const d = moment(Object.assign({}, f, { thing: f.grab }), c.view, { i: c.i, seed: c.seed, quiet: true }), p = piece(d, ['begin.grab']); if (p) out.push(p); }
           if (f.goText) raw(f.goText); if (f.land) { const p = T('begin.land'); if (p) p.brk = true; } return out;
         }
         case 'arrive': {
@@ -12355,9 +12488,9 @@
     // what turned the roll, when it is worth a sentence: a help for a win, a hindrance for a loss
     const TELLING = { help: 9, secret: 9, fear: 9, edge: 8, home: 7, scene: 7, ability: 7, tool: 6, fright: 6, mood: 4, armour: 4, dark: 4, weather: 4, tired: 4, weak: 4, untrained: 3, repeat: 3, fits: 3 };
     function because(f, c, o) {
-      const L = (f.roll && Array.isArray(f.roll.why) ? f.roll.why : []).filter((r) => r && TELLING[r.k] && !!r.bad === !/^win/.test(o)); if (!L.length) return null;
+      const L = (f.roll && Array.isArray(f.roll.why) ? f.roll.why : []).filter((r) => r && TELLING[r.k] && !!r.bad === !/^win/.test(o) && !(r.k === 'help' && (!r.id || r.id === f.whom))); if (!L.length) return null;
       L.sort((a, b) => TELLING[b.k] - TELLING[a.k]); const r = L[0]; if (draw(c.seed, 'tell:' + f.turn + ':' + c.i + ':because', 10) >= TELLING[r.k]) return null;
-      const m = moment(f, c.view, { i: c.i + 'b', seed: c.seed, pro: c.pro, flag: ['=' + r.k, r.bad ? 'bad' : 'good'], helper: r.id || null, name: r.name || null }); return piece(m, ['because.' + r.k]);
+      const m = moment(f, c.view, { i: c.i + 'b', seed: c.seed, pro: c.pro, flag: ['=' + r.k, r.bad ? 'bad' : 'good'], helper: r.id || null, name: r.name || null, only: r.bad && (B['because.' + r.k] || []).some((x) => /^\[(?:[^\]]* )?bad[ \]]/.test(x)) ? 'bad' : null }); return piece(m, ['because.' + r.k]);
     }
 
     /* ---- memory: an earlier deed comes back ---- */
@@ -12450,7 +12583,7 @@
     }
     // a choice, seen as a fact that has not happened yet
     function act(move, view) {
-      const a = move.act || {}, names = move.names || {}, nm = (id) => nameOf(names, id, view), k = (id) => (id && typeof id === 'string' && (names[id] || /^[a-z]:/.test(id)) ? nm(id).kind : null), num = /\b(\d+)\b/.exec(move.label || ''), f = { k: 'move', verb: a.verb, names, turn: 0, n: num ? Number(num[1]) : a.n || undefined, words: a.said, dir: a.dir || undefined, thread: move.thread || undefined, tool: a.tool || undefined };
+      const a = move.act || {}, names = move.names || {}, nm = (id) => nameOf(names, id, view), k = (id) => { if (!id || typeof id !== 'string' || !(names[id] || /^[a-z]:/.test(id))) return null; const x = nm(id); return x.none ? null : x.kind; }, num = /\b(\d+)\b/.exec(move.label || ''), f = { k: 'move', verb: a.verb, names, turn: 0, n: num ? Number(num[1]) : a.n || undefined, words: a.said, dir: a.dir || undefined, thread: move.thread || undefined, tool: a.tool || undefined };
       if (a.topic && k(a.topic)) f.topic = { id: a.topic, said: nm(a.topic).said };
       const all = [a.target, a.second].concat(Object.keys(names).filter((id) => /^n:/.test(id) && id !== a.target && id !== a.second && id !== a.topic)); if (/^take:t:/.test(move.id) && move.thread && names[move.thread] && names[move.thread].giver) all.unshift(names[move.thread].giver);
       for (const id of all) { const q = k(id); if (!q) continue; if (/^(person|foe|power)$/.test(q)) { if (!f.whom) f.whom = id; else if (!f.second && id !== f.whom) f.second = id; } else if (/^(place|room)$/.test(q)) { if (!f.place) f.place = id; } else if (!f.thing) f.thing = id; }
@@ -12495,10 +12628,10 @@
 
     /* ---- the bank looks at itself ---- */
     const APART = {}; for (const g of ['good bad', 'plus minus', 'person beast', 'sour even kind', 'night day', 'night dawn morning noon afternoon dusk', 'in out', 'town wild', 'hurt well', 'poor rich', 'first again', 'scratch deep', 'alone with', 'one many', 'e1 e2 e3', 'won lost', 'thing nothing', 'person nobody', 'place room', 'boat pathless']) { const L = g.split(' '); L.forEach((x) => { APART[x] = (APART[x] || []).concat(L.filter((y) => y !== x)); }); }
-    const isWord = (k) => /^(word|dice)\./.test(k);
+    const isWord = (k) => /^(word|dice)\./.test(k), BAN = [3791422743,2966493235,2913655128,3991279299,2430684558,3570262116,1427230706,776526317,2058261434,4204570164,44007347,1974373339,3044443532,3106735898,3874583402,1228369287,2313381846,3473247979,304175447,3366164388,3447882427,3850603172,22020587,2845659897,468441605,881404072,351982734,28138293,1796020153,1572498121,1445748626,2965722332,4172773744,957965470,1609725311,1732842256,623321296,3365403291,1352449669,1122874649,3877927792,455021042,2309930957,2145064506,2492226079,3173385816,3838978747,488143147]; // words that must never stand here, as numbers
     function count() { const o = { total: 0, lists: 0, conditions: 0, by: {} }; for (const k in B) { if (isWord(k)) continue; const n = B[k].length, g = k.split('.')[0]; o.total += n; o.lists++; o.by[g] = (o.by[g] || 0) + n; o.conditions += B[k].filter((l) => l.charAt(0) === '[').length; } return o; }
     function check(more) {
-      const bad = [], seen = new Map(), ban = new Set([3363413393, 2217009470].concat(more && more.words ? more.words.map((w) => hash(w.toLowerCase())) : []));
+      const bad = [], seen = new Map(), ban = new Set(BAN.concat(more && more.words ? more.words.map((w) => hash(w.toLowerCase())) : []));
       const need = (k, n) => { if (!B[k] || B[k].length < n) bad.push(['thin', k, B[k] ? B[k].length : 0, n]); };
       const min = (more && more.min) || 1; for (const k in GRID) { if (k === 'odd') { for (const o of OUTS) need('odd.' + o, min); continue; } if (!GRID[k].length) need(k, min); else for (const h of GRID[k]) need(k + '.' + h, min); }
       for (const a of ROLLING) for (const o of OUTS) need('try.' + a + '.' + o, min); for (const o of OUTS) need('way.' + o, min); for (const a of CALM.concat(ROLLING)) need('done.' + a, min);
@@ -12518,7 +12651,11 @@
       if (more && more.pair) { const O = BANK[more.pair]; for (const k in BANK.en) { if (!O[k]) bad.push(['missing in ' + more.pair, k]); else if (O[k].length !== BANK.en[k].length) bad.push(['length in ' + more.pair, k, O[k].length, BANK.en[k].length]); } }
       return bad;
     }
-    return { tell, label, why, plain, tale, dice, lines: count, check, lang, game: (g) => { if (g !== undefined) game = String(g); return game; }, memory: (m) => { if (m === undefined) return JSON.parse(JSON.stringify(M)); M = m && m.v === 1 ? JSON.parse(JSON.stringify(m)) : fresh(); return M.n; }, VERSION: 'telling 1' };
+    const kept = (a, adv) => (!a || !a.length ? '' : String(adv > 0 ? Math.max.apply(null, a) : adv < 0 ? Math.min.apply(null, a) : a[0])), sum = (n) => (n < 0 ? '− ' + -n : '+ ' + n);
+    function short(r) { if (!r || !r.me || r.mine === undefined) return null; return put(B[r.vs === 'world' ? 'dice.short.world' : 'dice.short.person'][r.win ? 0 : r.by ? 2 : 1], { score: r.score ? r.score + ' ' : '', dice1: kept(r.me, r.adv), num1: sum(r.num || 0) + (r.step ? ' ' + sum(r.step) : ''), mine: String(r.mine), theirs: String(r.theirs), by: String(Math.abs(r.by || 0)) }); }
+    // the mood of a person (-3 to 3, or the engine's own words), the part of the day
+    const mood = (m) => { const L = B['word.mood'], i = typeof m === 'number' ? m + 3 : BANK.en['word.mood'].indexOf(String(m)); return L && L[i] ? L[i] : String(m); }, part = (p) => W('part.' + p, 0) || String(p);
+    return { tell, label, why, plain, tale, dice, short, mood, part, lines: count, check, lang, game: (g) => { if (g !== undefined) game = String(g); return game; }, memory: (m) => { if (m === undefined) return JSON.parse(JSON.stringify(M)); M = m && m.v === 1 ? JSON.parse(JSON.stringify(m)) : fresh(); return M.n; }, VERSION: 'telling 1' };
   }
   const API = { make, BANK, GRID, FAMILY, CONDS, SLOTS: Array.from(SLOTS), VERSION: 'telling 1' };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; root.ADVTEXT3MC = API;

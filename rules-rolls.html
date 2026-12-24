@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1.3 Action Rolls, Attack Rolls, Damage Rolls &amp; Danger Mechanics · The Rulebook · 3MC: Æviternus Edition</title>
+<meta name="description" content="Danger is what makes a choice matter. This chapter holds the rules that a player and a World Master share: how a roll is read, how a turn is spent, how a blow is stopped, and what it costs when it is…">
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cinzel-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="rulebook.css?v=15aac950">
+<link rel="prev" href="rules-worldmaster.html">
+<link rel="next" href="rules-natural.html">
+<script src="rulebook.js?v=15aac950" defer></script>
+<link rel="stylesheet" href="stone.css">
+<script src="stone.js" defer></script>
+</head>
+<body class="rb t3 t3-rules-rolls t3-column">
+<a class="rb-skip" href="#rb-text">Skip to the text</a>
+<nav class="rb-ledge" aria-label="Reading tools">
+<details class="rb-toc"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11"/></svg><span class="rb-here"><span class="rb-name">Sections</span></span></summary>
+<div class="rb-panel">
+<p class="rb-out"><a href="rulebook.html">The Rulebook: all chapters</a></p>
+<ul class="toc">
+<li><a href="#the-roll">The roll</a>
+<p><a href="#the-ceiling-by-level">The ceiling by level</a> <a href="#steps-of-5">Steps of 5</a> <a href="#advantage-disadvantage">Advantage &amp; Disadvantage</a> <a href="#a-win-by-10">A win by 10</a> <a href="#against-the-world">Against the world</a> <a href="#odds-between-two-rolls">Odds between two rolls</a> <a href="#three-ways-to-read-a-roll">Three ways to read a roll</a></p></li>
+<li><a href="#combat">Combat</a>
+<p><a href="#who-starts">Who starts</a> <a href="#the-turn">The turn</a> <a href="#reactions">Reactions</a> <a href="#the-two-phases-of-a-fight">The two phases of a fight</a> <a href="#exhaustion">Exhaustion</a> <a href="#rage">Rage</a></p></li>
+<li><a href="#potential-protection">Potential Protection</a>
+<p><a href="#one-blow-one-answer">One blow, one answer</a> <a href="#answers-that-tire">Answers that tire</a></p></li>
+<li><a href="#attack-rolls-damage-rolls">Attack Rolls &amp; Damage Rolls</a>
+<p><a href="#the-attack-roll">The attack roll</a> <a href="#the-damage-roll">The damage roll</a> <a href="#the-four-kinds-of-blow">The four kinds of blow</a> <a href="#critical-hits">Critical hits</a> <a href="#two-weapons">Two weapons</a> <a href="#damage">Damage</a> <a href="#danger-scaling">Danger scaling</a></p></li>
+<li><a href="#ground-and-position">Ground and position</a></li>
+<li><a href="#stealth-and-notice">Stealth and notice</a>
+<p><a href="#the-surprise-attack">The surprise attack</a> <a href="#after-the-blow">After the blow</a> <a href="#sneak-a-spell">Sneak a spell</a></p></li>
+<li><a href="#conditions">Conditions</a></li>
+<li><a href="#hit-points-death-and-rest">Hit Points, death and rest</a></li>
+</ul>
+</div></details>
+<button type="button" class="ghost rb-ask" aria-label="Search the book" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>
+<a class="rb-up" href="#" aria-label="Back to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.5 11.5L12 5l6.5 6.5"/></svg></a>
+</nav>
+<main id="rb-text">
+<h1 id="action-rolls-attack-rolls-damage-rolls-danger-mechanics"><span class="nb">Action Rolls,</span> <span class="nb">Attack Rolls,</span> <span class="nb">Damage Rolls</span> <span class="nb">&amp; Danger Mechanics</span> <span class="no">~ 1.3.</span></h1>
+<div class="leaf">
+<p class="rb-head"><a href="rulebook.html"><span class="wide">3MC: Æviternus Edition · </span>The Rulebook</a><a class="sign" href="#action-rolls-attack-rolls-damage-rolls-danger-mechanics" aria-label="Address of: Action Rolls, Attack Rolls, Damage Rolls &amp; Danger Mechanics"></a></p>
+<p class="first">Danger is what makes a choice matter. This chapter holds the rules that a player and a World Master share: how a roll is read, how a turn is spent, how a blow is stopped, and what it costs when it is not.</p>
+<ul class="named">
+<li><strong><a href="#the-roll" title="The roll · 1.3">The roll.</a></strong> One d20 and one number against one d20 and one number.</li>
+<li><strong><a href="#combat" title="Combat · 1.3">Combat.</a></strong> Who starts, the turn, reactions, exhaustion and rage.</li>
+<li><strong><a href="#potential-protection" title="Potential Protection · 1.3">Potential Protection.</a></strong> Absorb, Deflect or Evade: one blow, one answer.</li>
+<li><strong><a href="#attack-rolls-damage-rolls" title="Attack Rolls &amp; Damage Rolls · 1.3">Attack and damage.</a></strong> What a hit does, and what a perfect one does.</li>
+<li><strong><a href="#ground-and-position" title="Ground and position · 1.3">Ground and position.</a></strong> Where you stand is a weapon.</li>
+<li><strong><a href="#stealth-and-notice" title="Stealth and notice · 1.3">Stealth and notice.</a></strong> Being unseen, and striking from it.</li>
+<li><strong><a href="#conditions" title="Conditions · 1.3">Conditions.</a></strong> What danger leaves on you.</li>
+<li><strong><a href="#hit-points-death-and-rest" title="Hit Points, death and rest · 1.3">Life, death and rest.</a></strong> Hit Points, dying, healing.</li>
+</ul>
+<div class="hd hd2"><h2 id="the-roll">The roll</h2><a class="sign" href="#the-roll" aria-label="Address of: The roll"></a></div>
+<p>Every test in the game is a roll-off. You roll a d20 and add one number. The other side rolls a d20 and adds one number. Both roll at the same moment, and the higher total wins.</p>
+<ul class="named">
+<li id="ties-go-to-the-side-that-answers"><strong>Ties go to the side that answers.</strong> The defender, the watcher, the one who resists.</li>
+<li id="a-natural-20-always-wins"><strong>A natural 20 always wins</strong>, unless a natural 20 answers it. <strong>A natural 1 always fails.</strong></li>
+<li id="no-total-reads-above-33"><strong>No total reads above 33.</strong></li>
+<li id="the-number-you-add"><strong>The number you add</strong> is one Ability Score, plus its Aspect when that Aspect is your main one, plus whatever an ability says it adds. All of it together never passes the ceiling of your level.</li>
+</ul>
+<div class="hd hd3"><h3 id="the-ceiling-by-level">The ceiling by level</h3><a class="sign" href="#the-ceiling-by-level" aria-label="Address of: The ceiling by level"></a></div>
+<p>The most a character adds to any d20 is 3 at level 1, plus 1 for every 3 levels.</p>
+<div class="tb tb-turn">
+<table role="table" style="--n:12">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Level</th><th scope="col" role="columnheader">1–2</th><th scope="col" role="columnheader">3–5</th><th scope="col" role="columnheader">6–8</th><th scope="col" role="columnheader">9–11</th><th scope="col" role="columnheader">12–14</th><th scope="col" role="columnheader">15–17</th><th scope="col" role="columnheader">18–20</th><th scope="col" role="columnheader">21–23</th><th scope="col" role="columnheader">24–26</th><th scope="col" role="columnheader">27–29</th><th scope="col" role="columnheader">30</th></tr></thead>
+<tbody role="rowgroup">
+<tr id="ceiling" role="row"><th scope="row" role="rowheader" class="key">Ceiling</th><td role="cell" class="num">+3</td><td role="cell" class="num">+4</td><td role="cell" class="num">+5</td><td role="cell" class="num">+6</td><td role="cell" class="num">+7</td><td role="cell" class="num">+8</td><td role="cell" class="num">+9</td><td role="cell" class="num">+10</td><td role="cell" class="num">+11</td><td role="cell" class="num">+12</td><td role="cell" class="num">+13</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>The ceiling limits how high a roll goes, never where points go. Any character still buys any score or ability.</li>
+<li>A curse raises the ceiling of its bearer for good, by its rank: 1, 2 or 3. With several curses, only the highest rank counts. What a curse takes is taken off after the ceiling. A curse laid by a spell, a broken oath or an item only takes, most of the time: it gives no Ability Points and raises no ceiling, unless the World Master says so. A miracle can break a curse before its time, but then what it gave is lost for ever.</li>
+<li>Scores count in full for everything that is not a d20: damage, Hit Points, movement, Spell Level, number of spells, pools and requirements.</li>
+<li>No single ability, build type or perk adds more than +10 to a roll. No Aspect stands above 5.</li>
+<li>On a roll already at its ceiling, an ability gives a die or an effect, never a number.</li>
+<li>Only a card of the <a href="rules-workshop.html#the-deck-of-cosmic-chaos" title="The Deck of Cosmic Chaos · 3.3">Deck of Cosmic Chaos</a> may break these limits.</li>
+</ul>
+<div class="hd hd3"><h3 id="steps-of-5">Steps of 5</h3><a class="sign" href="#steps-of-5" aria-label="Address of: Steps of 5"></a></div>
+<p>Actions and circumstances move a roll by steps of 5: a held action, a repeated action, a named limb, cover. Steps apply after the ceiling, and the total still never reads above 33.</p>
+<div class="hd hd3"><h3 id="advantage-disadvantage">Advantage &amp; Disadvantage</h3><a class="sign" href="#advantage-disadvantage" aria-label="Address of: Advantage &amp; Disadvantage"></a></div>
+<ul class="named">
+<li id="advantage"><strong>Advantage:</strong> roll an extra d20 and keep the higher.</li>
+<li id="disadvantage"><strong>Disadvantage:</strong> roll an extra d20 and keep the lower.</li>
+<li>Dice cancel one for one. If any are left on one side, roll one extra die. Nobody ever rolls more than two d20 for one test.</li>
+</ul>
+<div class="hd hd3"><h3 id="a-win-by-10">A win by 10</h3><a class="sign" href="#a-win-by-10" aria-label="Address of: A win by 10"></a></div>
+<p>A roll that wins by 10 or more leaves the loser <strong>open</strong>. The next attack against the open character, made by the one who opened him, rolls with advantage. It works both ways: a blow that wins by 10 opens the defender, and an answer that wins by 10 opens the attacker.</p>
+<div class="hd hd3"><h3 id="against-the-world">Against the world</h3><a class="sign" href="#against-the-world" aria-label="Address of: Against the world"></a></div>
+<p>When nothing rolls against you, the World Master names a Difficulty. You succeed when your total reaches it.</p>
+<div class="tb tb-plain">
+<table>
+<thead><tr><th scope="col">Difficulty</th><th scope="col">The task</th></tr></thead>
+<tbody>
+<tr><th scope="row" class="key">5</th><td>Very easy</td></tr>
+<tr><th scope="row" class="key">10</th><td>Easy</td></tr>
+<tr><th scope="row" class="key">15</th><td>Doable</td></tr>
+<tr><th scope="row" class="key">20</th><td>Hardly doable</td></tr>
+<tr><th scope="row" class="key">25</th><td>Impossible without real skill</td></tr>
+<tr><th scope="row">26 and more</th><td>Nothing short of flawless execution</td></tr>
+</tbody>
+</table>
+</div>
+<p>When pure chance decides between two sides, each rolls d20 + Fortune: who the falling rock hits, who spots the coin first.</p>
+<div class="hd hd3"><h3 id="odds-between-two-rolls">Odds between two rolls</h3><a class="sign" href="#odds-between-two-rolls" aria-label="Address of: Odds between two rolls"></a></div>
+<p>“Edge” is your number minus the other side’s.</p>
+<div class="tb tb-plain">
+<table>
+<thead><tr><th scope="col">Edge</th><th scope="col">You win</th><th scope="col">With a disadvantage die on your roll</th></tr></thead>
+<tbody>
+<tr><th scope="row" class="key">+10</th><td class="num">83.5%</td><td class="num">72.4%</td></tr>
+<tr><th scope="row" class="key">+5</th><td class="num">68.5%</td><td class="num">53.0%</td></tr>
+<tr><th scope="row" class="key">+3</th><td class="num">60.8%</td><td class="num">44.3%</td></tr>
+<tr><th scope="row" class="key">0</th><td class="num">47.5%</td><td class="num">30.9%</td></tr>
+<tr><th scope="row" class="key">−3</th><td class="num">34.8%</td><td class="num">18.7%</td></tr>
+<tr><th scope="row" class="key">−5</th><td class="num">27.5%</td><td class="num">12.8%</td></tr>
+<tr><th scope="row" class="key">−10</th><td class="num">13.8%</td><td class="num">3.7%</td></tr>
+</tbody>
+</table>
+</div>
+<div class="hd hd3"><h3 id="three-ways-to-read-a-roll">Three ways to read a roll</h3><a class="sign" href="#three-ways-to-read-a-roll" aria-label="Address of: Three ways to read a roll"></a></div>
+<p>The sheet is the same in all three. Only the die changes.</p>
+<ul class="named">
+<li id="dice"><strong>Dice.</strong> The rule of this book.</li>
+<li id="cards"><strong>Cards.</strong> Each player keeps a deck of 20 cards: ace to 10 of one black suit count 1 to 10, ace to 10 of one red suit count 11 to 20. Draw instead of rolling, and leave the card face up. Shuffle when the deck runs out, or at dawn. Advantage draws two and keeps the higher. A dice player and a card player can sit at the same table.</li>
+<li id="fixed-numbers"><strong>Fixed numbers.</strong> 10 + the number, on both sides. This is the World Master’s shortcut for what happens off-screen. On screen, everyone rolls.</li>
+</ul>
+<div class="hd hd2"><h2 id="combat">Combat</h2><a class="sign" href="#combat" aria-label="Address of: Combat"></a></div>
+<p>Combat is played in rounds of about ten seconds. In a round every fighter takes one turn.</p>
+<div class="hd hd3"><h3 id="who-starts">Who starts</h3><a class="sign" href="#who-starts" aria-label="Address of: Who starts"></a></div>
+<p>Each fighter rolls d20 + Agility. The highest goes first, and equal totals roll again. A creature that is Hidden when the fight begins takes its first turn before anyone rolls.</p>
+<div class="hd hd3"><h3 id="the-turn">The turn</h3><a class="sign" href="#the-turn" aria-label="Address of: The turn"></a></div>
+<ol class="named">
+<li id="three-actions-a-turn"><strong>Three actions a turn.</strong> A physical action costs 1, a spell costs 2, a free action costs 0.</li>
+<li id="repeating-an-action"><strong>Repeating an action:</strong> the second use in a turn rolls at −5, the third at −5 with a disadvantage die.</li>
+<li id="holding"><strong>Holding:</strong> an action you hold becomes a reaction before your next turn ends, or +5 on your next rolled action. Holding 2 actions gives advantage and +5 on the third.</li>
+<li id="borrowing"><strong>Borrowing:</strong> react without holding by spending 1 action of your next turn, once a round at most.</li>
+<li id="three-attacks-at-most"><strong>Three attacks at most.</strong> A turn never holds more than three attack actions. An ability that delivers “ten blows in an instant” is still one attack roll: the flurry shows as damage dice or as more targets.</li>
+</ol>
+<p>The actions themselves, covert and overt, are listed in <a href="rules-character.html#actions" title="Actions · 1.1.1">1.1.1</a> with what each one costs.</p>
+<p>One attack that strikes several defenders rolls one attack die, and every defender rolls his own answer. Traps and other catastrophes attack the same way.</p>
+<div class="hd hd3"><h3 id="reactions">Reactions</h3><a class="sign" href="#reactions" aria-label="Address of: Reactions"></a></div>
+<p>A held or borrowed action becomes one of these, on someone else’s turn:</p>
+<ul class="named">
+<li id="brace"><strong>Brace:</strong> +5 on one answer.</li>
+<li id="strike"><strong>Strike:</strong> one attack on a foe that leaves your reach, or that is left open.</li>
+<li id="give-ground"><strong>Give ground:</strong> one Step, taken before a melee blow against you is rolled. If the attacker still has his free Step and the ground lets him follow, he follows and the blow is rolled. If not, the blow falls short and its action is spent.</li>
+<li id="guard"><strong>Guard:</strong> raise your guard at once. The next attack against you rolls with disadvantage.</li>
+<li id="touch-a-die"><strong>Touch a die:</strong> a Fortune touch on someone else’s roll.</li>
+</ul>
+<p>An answer is not a reaction. It costs no action. Only the +5 on it does.</p>
+<div class="hd hd3"><h3 id="the-two-phases-of-a-fight">The two phases of a fight</h3><a class="sign" href="#the-two-phases-of-a-fight" aria-label="Address of: The two phases of a fight"></a></div>
+<p id="the-first-minute"><strong>The first minute</strong> begins when the fighters roll for who starts. It is the minute of adrenaline, when everyone feels they have limitless energy.</p>
+<p id="the-second-phase"><strong>The second phase</strong> begins with round 6. From then on every fighter is <strong>Winded</strong>.</p>
+<div class="hd hd3"><h3 id="exhaustion">Exhaustion</h3><a class="sign" href="#exhaustion" aria-label="Address of: Exhaustion"></a></div>
+<p>Exhaustion has two steps, and it follows the same ladder as a repeated action.</p>
+<ul class="named">
+<li id="winded"><strong>Winded:</strong> −5 on every roll you make on your own turn.</li>
+<li id="spent"><strong>Spent:</strong> −5 and a disadvantage die on every roll you make, your answers included, and you have 2 actions a turn instead of 3.</li>
+</ul>
+<p>How it comes: round 6 of a fight leaves everyone Winded. A rage that starves leaves its owner Spent (see <a href="#rage" title="Rage · 1.3">Rage</a>, below). A forced march, a long swim or a night without sleep leaves you Winded at the World Master’s word. Winded twice is Spent.</p>
+<p>How it goes: <strong>Catch your breath</strong> takes your whole turn. Until the end of your next turn you are one step fresher: Spent plays as Winded, Winded plays as fresh. A breather of ten minutes ends both.</p>
+<div class="hd hd3"><h3 id="rage">Rage</h3><a class="sign" href="#rage" aria-label="Address of: Rage"></a></div>
+<p>A rage is a state that some peoples are born to and some disciplines teach. Every source of rage gives one tier, and tiers add up whatever they come from: a rage held by birth stacks with one learned from a class.</p>
+<ul class="named">
+<li id="entering-it"><strong>Entering it</strong> is free: at the start of your turn, or the moment you are hurt.</li>
+<li id="while-it-lasts"><strong>While it lasts</strong> you are never Winded, and you roll Mind scores with a disadvantage die.</li>
+<li id="it-feeds-on-blood"><strong>It feeds on blood.</strong> A rage lasts as many rounds as your Stamina, and a round in which one of your blows drew blood is not counted.</li>
+<li id="when-it-starves-you-are-spent"><strong>When it starves you are Spent.</strong> You may let it go at the end of any of your turns, and you are Winded instead. You cannot rage while Winded or Spent.</li>
+</ul>
+<div class="tb tb-stack tb-key">
+<table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Tier</th><th scope="col" role="columnheader">What the rage gives, on top of the tiers before</th><th scope="col" role="columnheader">Its price</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader" class="key">1</th><td role="cell" data-l="What the rage gives, on top of the tiers before">Your blows deal +2 damage for every 10 HP you are missing</td><td role="cell" data-l="Its price">The Mind die, and the fall when it starves</td></tr>
+<tr role="row"><th scope="row" role="rowheader" class="key">2</th><td role="cell" data-l="What the rage gives, on top of the tiers before">They deal +2 for every 5 HP you are missing</td><td role="cell" data-l="Its price">You cannot Guard below half HP</td></tr>
+<tr role="row"><th scope="row" role="rowheader" class="key">3</th><td role="cell" data-l="What the rage gives, on top of the tiers before">Your attacks gain +1 Die Power, the rage needs twice as many empty rounds to starve, and you cannot be Frightened or Panicked</td><td role="cell" data-l="Its price">You cannot Guard, and you must attack the nearest foe you can reach</td></tr>
+<tr role="row"><th scope="row" role="rowheader" class="key">4</th><td role="cell" data-l="What the rage gives, on top of the tiers before">You fight on at 0 HP, and drop when the rage ends</td><td role="cell" data-l="Its price">Each blow taken at 0 HP costs 1 point of Stamina until a week of rest</td></tr>
+<tr role="row"><th scope="row" role="rowheader" class="key">5</th><td role="cell" data-l="What the rage gives, on top of the tiers before">A rage that starves leaves you Winded, not Spent</td><td role="cell" data-l="Its price">None beyond the tiers below it</td></tr>
+</tbody>
+</table>
+</div>
+<ul class="named">
+<li id="where-tiers-come-from"><strong>Where tiers come from:</strong> birth, for every goblinkin people (<a href="rules-worldmaster.html#goblinkin" title="Goblinkin · 1.2.1.2">1.2.1</a>). The Barbarian’s Inner Rage and Deep Rage. The Berserker’s Red Mist and Past Dying (<a href="rules-exotic.html#past-dying" title="Past Dying · 2.3.3">2.3.3</a>). Wherever an ability asks for Inner Rage, any tier of rage will do.</li>
+<li id="how-many-you-may-hold"><strong>How many you may hold:</strong> one as a Novice, two as an Intermediate, three as an Expert, four as a Master, five as a Legend. A rage that is yours by birth lifts that limit by one. So an orc Barbarian rages at tier 2 from the first level, where a human Barbarian or an orc Rogue rages at tier 1.</li>
+</ul>
+<div class="hd hd2"><h2 id="potential-protection">Potential Protection<span class="aside"> (PP)</span></h2><a class="sign" href="#potential-protection" aria-label="Address of: Potential Protection"></a></div>
+<p>When a character is dealt danger, the player chooses how the character meets it. With mindful vigilance a character can <strong>Absorb</strong>, <strong>Deflect</strong> or <strong>Evade</strong>. Potential Protection is the name of the three together, the way an Aspect stands over its three Ability Scores. It carries no number of its own.</p>
+<ul class="named">
+<li id="absorb-armor-potential-ap"><strong>Absorb ~ Armor Potential (AP):</strong> the armour on the zone that is hit, a shield, and what a Proficiency or an ability adds. Always possible, unless the damage ignores armour. Worn armour never tires.</li>
+<li id="deflect-defensive-potential-dp"><strong>Deflect ~ Defensive Potential (DP):</strong> the weapon or shield in your hand. It needs a blow seen coming.</li>
+<li id="evade-evasion-potential-ep"><strong>Evade ~ Evasion Potential (EP):</strong> your Agility. It needs room to move.</li>
+</ul>
+<div class="hd hd3"><h3 id="one-blow-one-answer">One blow, one answer</h3><a class="sign" href="#one-blow-one-answer" aria-label="Address of: One blow, one answer"></a></div>
+<ol class="named">
+<li id="attack"><strong>Attack:</strong> d20 + attack, aimed at a zone. When no zone is named, the blow goes to the body.</li>
+<li id="answer"><strong>Answer:</strong> d20 + one of the three, the defender’s choice.</li>
+<li>Both roll at the same moment. Ties go to the answer.</li>
+<li id="zones"><strong>Zones:</strong> body, no change. Arm or leg, −5 on the attack. Head, −5 and a disadvantage die. A natural 20 lands on a named zone only if the total also wins. Otherwise it lands on the body.</li>
+<li id="answers-are-free"><strong>Answers are free.</strong> They cost no action.</li>
+</ol>
+<div class="hd hd3"><h3 id="answers-that-tire">Answers that tire</h3><a class="sign" href="#answers-that-tire" aria-label="Address of: Answers that tire"></a></div>
+<ul class="named">
+<li id="absorb-never-tires"><strong>Absorb never tires</strong> when it comes from worn armour or a shield.</li>
+<li id="deflect-and-evade-tire-within-a-round"><strong>Deflect and Evade tire within a round</strong>, each on its own count: the first is clean, the second rolls at −5, the third and later at −5 with a disadvantage die. The counts clear at the start of your turn.</li>
+<li id="each-weapon-tires-on-its-own"><strong>Each weapon tires on its own.</strong> A fighter with two weapons, or a weapon and a shield, has two clean Deflects a round.</li>
+<li id="armour-of-the-self"><strong>Armour of the self</strong> (<a href="rules-exotic.html#armour-of-the-self" title="Armour of the self · 2.3.2">2.3.2</a>) is alive, so its Absorb tires like the other two.</li>
+</ul>
+<p>A defender with armour, a weapon and room to move has three clean answers a round, one of each. Being surrounded matters, and armour is the answer to a crowd.</p>
+<div class="hd hd2"><h2 id="attack-rolls-damage-rolls">Attack Rolls &amp; Damage Rolls</h2><a class="sign" href="#attack-rolls-damage-rolls" aria-label="Address of: Attack Rolls &amp; Damage Rolls"></a></div>
+<div class="hd hd3"><h3 id="the-attack-roll">The attack roll</h3><a class="sign" href="#the-attack-roll" aria-label="Address of: The attack roll"></a></div>
+<p>d20 + your Agility, plus what your weapon’s Proficiency gives. An Ultra weapon uses Strength. A Mechanical weapon adds Mind. A spell uses Awareness. Without Proficiency in the weapon, every attack with it rolls with a disadvantage die.</p>
+<div class="hd hd3"><h3 id="the-damage-roll">The damage roll</h3><a class="sign" href="#the-damage-roll" aria-label="Address of: The damage roll"></a></div>
+<p>The weapon names its dice. A Fast, a Flowing or a small thrown weapon adds Agility. A Keen weapon adds Agility and half your Strength, rounded up. A Mid weapon adds Agility or Strength. A Sweeping weapon adds Strength and half your Agility, rounded up. A Strong, an Ultra or a heavy thrown weapon adds Strength. Damage is never held by the ceiling.</p>
+<p id="die-power"><strong>Die Power</strong> is the ladder of damage dice. One step of Die Power moves a die one place along it.</p>
+<div class="tb tb-turn">
+<table role="table" style="--n:11">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Step</th><th scope="col" role="columnheader">1</th><th scope="col" role="columnheader">2</th><th scope="col" role="columnheader">3</th><th scope="col" role="columnheader">4</th><th scope="col" role="columnheader">5</th><th scope="col" role="columnheader">6</th><th scope="col" role="columnheader">7</th><th scope="col" role="columnheader">8</th><th scope="col" role="columnheader">9</th><th scope="col" role="columnheader">10</th></tr></thead>
+<tbody role="rowgroup">
+<tr id="die" role="row"><th scope="row" role="rowheader" class="key">Die</th><td role="cell" class="num">d2</td><td role="cell" class="num">d4</td><td role="cell" class="num">d6</td><td role="cell" class="num">d8</td><td role="cell" class="num">d10</td><td role="cell">d12 or 2d6</td><td role="cell">d6 + d8</td><td role="cell" class="num">2d8</td><td role="cell">d8 + d10</td><td role="cell">2d10 or d20</td></tr>
+</tbody>
+</table>
+</div>
+<p id="the-level-die"><strong>The level die.</strong> At levels 10, 20 and 30, a weapon’s dice are rolled once more: twice from level 10, three times from level 20, four times at level 30. What is added to them is added once. It holds for every weapon and for the empty hand, for beasts and for foes. A spell grows by its Spell Level instead.</p>
+<div class="hd hd3"><h3 id="the-four-kinds-of-blow">The four kinds of blow</h3><a class="sign" href="#the-four-kinds-of-blow" aria-label="Address of: The four kinds of blow"></a></div>
+<p>Every weapon deals one kind of blow, or more. With more than one, name the kind with the attack. When the kind meets its element on the zone that is hit, the weapon’s die climbs the ladder of Die Power.</p>
+<div class="tb tb-plain">
+<table>
+<thead><tr><th scope="col">Kind</th><th scope="col">Its element</th><th scope="col">Steps</th></tr></thead>
+<tbody>
+<tr id="slash"><th scope="row" class="key"><strong>Slash</strong></th><td>Skin, fur and cloth: no armour, or Light armour</td><td class="num">+1</td></tr>
+<tr id="chop"><th scope="row" class="key"><strong>Chop</strong></th><td>Leather, hide, mail, scale and wood: Medium armour</td><td class="num">+2</td></tr>
+<tr id="crush"><th scope="row" class="key"><strong>Crush</strong></th><td>Plate, shell, bone and stone: Heavy armour</td><td class="num">+3</td></tr>
+<tr id="pierce"><th scope="row" class="key"><strong>Pierce</strong></th><td>An opening: a foe who is Prone, Held, open or surprised, or who came at you this round</td><td class="num">+2</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>A step that the ladder cannot take is worth +1 damage.</li>
+<li>A Fast weapon or a small thrown one climbs one step at most. An empty hand climbs none.</li>
+<li>Armour of the self counts as skin. A harness of force counts as the armour it stands for.</li>
+<li>The World Master says what a beast wears the first time it is seen: fur, hide or shell.</li>
+</ul>
+<div class="hd hd3"><h3 id="critical-hits">Critical hits</h3><a class="sign" href="#critical-hits" aria-label="Address of: Critical hits"></a></div>
+<p>A natural 20 whose total also wins the roll-off is a <strong>critical hit</strong>: roll the weapon’s dice twice, and count no less than half their maximum. A natural 20 that would not have won on its total is a plain hit.</p>
+<p>A critical hit with a slashing or piercing weapon leaves the target <strong>Bleeding</strong>. A critical hit with a crushing weapon on a named limb leaves it <strong>Crippled</strong>. A critical hit with a slashing or chopping weapon on a named limb leaves it <strong>Dismembered</strong>.</p>
+<div class="hd hd3"><h3 id="two-weapons">Two weapons</h3><a class="sign" href="#two-weapons" aria-label="Address of: Two weapons"></a></div>
+<p>A fighter with a weapon in each hand and the Dual Wield ability strikes with both in one blow and one roll.</p>
+<ul>
+<li>One Attack, one roll, answered once. If it wins, the first blade hits. If the same roll would still win at −5, the second blade hits too.</li>
+<li>Strength or Agility adds to the damage once, on the first blade. The second adds its dice alone. A critical hit doubles the dice of the first blade only.</li>
+<li>The blow counts as one attack for the repeat rule.</li>
+</ul>
+<div class="hd hd3"><h3 id="damage">Damage</h3><a class="sign" href="#damage" aria-label="Address of: Damage"></a></div>
+<p>There are countless ways in which an entity can be dealt danger.</p>
+<ul class="named">
+<li id="real-damage"><strong>Real damage:</strong> Crush, Pierce, Chop, Slash, Silence (strangulation), Fire, Chemical Burn, Frost, Rot, Plague, Parasitic, Electrical, Explosive, Nuclear, Psychological.</li>
+<li id="extreme-energy-damage"><strong>Extreme energy damage:</strong> Alteration (atomic restructuring), Kinetic or Void (gravitational push and crush), Nova (plasma, as hot as the stars).</li>
+<li id="aetherial-damage"><strong>Aetherial damage:</strong> Arcane, Divine (it heals or sears on contact) and Psychic (Anima, Mind Flay, Mind Twist, Mind Bend).</li>
+</ul>
+<p id="immune"><strong>Immune:</strong> that kind of damage does nothing to you. <strong>Weak:</strong> its damage dice are rolled twice against you and added. <strong>Resistant:</strong> you take half.</p>
+<div class="hd hd3"><h3 id="danger-scaling">Danger scaling</h3><a class="sign" href="#danger-scaling" aria-label="Address of: Danger scaling"></a></div>
+<p>When the World Master deals danger that has no sheet, he picks a kind and an intensity.</p>
+<div class="tb tb-plain">
+<table>
+<thead><tr><th scope="col">Intensity</th><th scope="col">Dice per level</th><th scope="col">What it tries to leave</th></tr></thead>
+<tbody>
+<tr id="mundane"><th scope="row" class="key">Mundane</th><td>1d4 to 1d8</td><td>Bleeding, Burning, Draining</td></tr>
+<tr id="dangerous"><th scope="row">Dangerous</th><td>1d6 to 1d10</td><td>Crippling</td></tr>
+<tr id="deadly"><th scope="row" class="key">Deadly</th><td>1d12 to 1d20</td><td>Dismemberment, Paralysis</td></tr>
+</tbody>
+</table>
+</div>
+<ul class="named">
+<li id="a-mob-attack"><strong>A mob attack</strong> counts the level of a single character.</li>
+<li id="a-lead-attack"><strong>A lead attack</strong> counts the levels of the whole party.</li>
+<li id="a-trap-or-surprise"><strong>A trap or surprise</strong> is the World Master’s call. Beware of too many deadly traps.</li>
+</ul>
+<p>A trap attacks with d20 + the ceiling of its level. Against a trap or a catastrophe nobody Deflects, unless an ability allows it.</p>
+<div class="hd hd2"><h2 id="ground-and-position">Ground and position</h2><a class="sign" href="#ground-and-position" aria-label="Address of: Ground and position"></a></div>
+<p>Where a fighter stands changes what he can do. The World Master names the ground before the fight, and every fighter may use it.</p>
+<ul class="named">
+<li id="bad-footing"><strong>Bad footing</strong> <span class="req">(mud, rubble, stairs, knee-deep water, ice, undergrowth)</span>: every 5 ft costs 10 ft of movement. Nobody runs across it, and a Step cannot enter it. An Evade made on bad footing rolls with a disadvantage die.</li>
+<li id="a-narrow-place"><strong>A narrow place</strong> <span class="req">(a doorway, a corridor, a stair, a bridge)</span>: one foe at a time can reach you from each side. A Sweeping, a Strong or an Ultra weapon swings cramped there, at −5, and a second blade cannot follow the first. Whoever Evades there must give ground: he ends 5 ft back, or he cannot Evade at all.</li>
+<li id="high-ground"><strong>High ground</strong> <span class="req">(a stair, a ledge, a wagon, a steep bank)</span>: a blow struck upward rolls with a disadvantage die. Climbing to it is bad footing.</li>
+<li id="an-obstacle"><strong>An obstacle</strong> <span class="req">(a low wall, a table, a fence)</span>: crossing it costs 1 action. A blow struck across it rolls at −5.</li>
+<li id="cover"><strong>Cover:</strong> an attack through cover is an aimed attack. Half cover costs −5, and three-quarter cover costs −5 and a disadvantage die. Full cover cannot be struck through.</li>
+<li id="back-to-a-wall-or-cornered"><strong>Back to a wall, or cornered:</strong> no room, no Evade.</li>
+<li id="an-edge-or-a-hazard"><strong>An edge or a hazard</strong> <span class="req">(a drop, a fire, deep water)</span>: a fighter pushed into it takes what it deals. A push is a Lift, Push or Pull.</li>
+<li id="darkness"><strong>Darkness:</strong> whoever cannot see his foe attacks with a disadvantage die, and anyone may Hide.</li>
+<li id="range"><strong>Range:</strong> each weapon has a near range. Beyond it, up to twice as far, the shot is an aimed attack at −5.</li>
+</ul>
+<p>Accuracy points cancel the steps of an aimed attack, one for one.</p>
+<p id="ground-is-a-strategy"><strong>Ground is a strategy.</strong> A fighter who cannot win a trade of blows chooses where the trade happens: he holds a stair, backs into a doorway, puts mud between himself and a charge, or simply refuses the fight until the other is Spent. A fighter who wins the trade refuses that ground: he waits below, goes round, or draws his foe out.</p>
+<div class="hd hd2"><h2 id="stealth-and-notice">Stealth and notice</h2><a class="sign" href="#stealth-and-notice" aria-label="Address of: Stealth and notice"></a></div>
+<p>Stealth is a roll-off: the sneaker’s roll against each watcher’s Sense.</p>
+<ol class="named">
+<li id="two-ways-to-be-found"><strong>Two ways to be found.</strong> Hide beats eyes: it needs cover, darkness or a crowd, and you stay where you are. Sneak beats ears: you move.</li>
+<li id="one-roll-one-answer"><strong>One roll, one answer.</strong> The sneaker rolls once: d20 + Mind + Agility, +1 per Subterfuge point. Each watcher answers with Sense: d20 + Awareness. The answer is free.</li>
+<li id="ties-go-to-the-watcher"><strong>Ties go to the watcher.</strong></li>
+<li id="three-states-read-from-the-margin"><strong>Three states, read from the margin.</strong> The sneaker wins: Hidden. The watcher wins by less than 5: Suspected, he knows something is there but not where. The watcher wins by 5 or more: Found.</li>
+<li id="the-roll-stands-until-something-changes"><strong>The roll stands until something changes:</strong> you attack, you run, you step into light, or a new watcher arrives.</li>
+<li id="dice-2"><strong>Dice.</strong> Loud or heavy armour gives the sneaker disadvantage. Darkness or thick cover gives him advantage. A watcher who is asleep, distracted or busy fighting someone else has disadvantage. A watcher who spends an action on Sense has advantage.</li>
+<li id="crowds-and-groups"><strong>Crowds and groups.</strong> Everyone rolls his own die, once.</li>
+<li id="no-hiding-while-watched"><strong>No hiding while watched.</strong> A creature that is Found cannot Hide from that watcher until cover or darkness blocks his sight.</li>
+</ol>
+<div class="hd hd3"><h3 id="the-surprise-attack">The surprise attack</h3><a class="sign" href="#the-surprise-attack" aria-label="Address of: The surprise attack"></a></div>
+<p>An attack from Hidden is a surprise attack. The target cannot Deflect, the attack rolls with advantage, and Stealth Attack dice apply with a Silent weapon. From Suspected, the blow only stops the Deflect.</p>
+<p>A watcher may strike at a Suspected creature within his reach. It is a guess, and it rolls with a disadvantage die. A Hidden creature cannot be struck at all, though an effect that fills the place still catches it.</p>
+<div class="hd hd3"><h3 id="after-the-blow">After the blow</h3><a class="sign" href="#after-the-blow" aria-label="Address of: After the blow"></a></div>
+<p>A surprise attack ends the stealth, and you are Found. With a Silent weapon you may stay undetected and strike again.</p>
+<ul>
+<li>Your stealth roll stands. Every watcher who could have heard the blow answers it once more with Sense.</li>
+<li>The target itself, if it still stands, has you at Suspected at best.</li>
+<li>While you are still Hidden from a target, your next attack on it is a surprise attack again. It is a second attack, so the repeat rule applies.</li>
+</ul>
+<div class="hd hd3"><h3 id="sneak-a-spell">Sneak a spell</h3><a class="sign" href="#sneak-a-spell" aria-label="Address of: Sneak a spell"></a></div>
+<p>The caster rolls d20 + Charisma for a spoken spell, or d20 + Agility with Subterfuge for a gestured one. Watchers answer with Sense. At Spell Level 4 or more the watchers get +5, and at Spell Level 7 or more they also roll with advantage.</p>
+<div class="hd hd2"><h2 id="conditions">Conditions</h2><a class="sign" href="#conditions" aria-label="Address of: Conditions"></a></div>
+<div class="tb tb-stack">
+<table role="table">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Condition</th><th scope="col" role="columnheader">What it does</th><th scope="col" role="columnheader">How it ends</th></tr></thead>
+<tbody role="rowgroup">
+<tr id="frightened" role="row"><th scope="row" role="rowheader">Frightened</th><td role="cell" data-l="What it does">Disadvantage on all rolls while the source is in sight. Cannot move closer</td><td role="cell" data-l="How it ends">A Resilience roll-off at the end of the turn, or a full turn out of sight</td></tr>
+<tr id="panicked" role="row"><th scope="row" role="rowheader">Panicked</th><td role="cell" data-l="What it does">Frightened, plus one action must be spent fleeing. Cannot attack the source. Held or borrowed actions only to Give ground or Guard</td><td role="cell" data-l="How it ends">The same roll-off at −5. A win drops it to Frightened</td></tr>
+<tr id="stunned" role="row"><th scope="row" role="rowheader" class="key">Stunned</th><td role="cell" data-l="What it does">Lose 2 of your next 3 actions. No held or borrowed actions. Attacks on you have advantage</td><td role="cell" data-l="How it ends">After your next turn</td></tr>
+<tr id="dazed" role="row"><th scope="row" role="rowheader" class="key">Dazed</th><td role="cell" data-l="What it does">2 actions instead of 3. Cannot Hold</td><td role="cell" data-l="How it ends">After your next turn</td></tr>
+<tr id="silenced" role="row"><th scope="row" role="rowheader">Silenced</th><td role="cell" data-l="What it does">No spoken casting, no Communicate, Lie, Persuade or Intimidate</td><td role="cell" data-l="How it ends">When its source ends</td></tr>
+<tr id="bound" role="row"><th scope="row" role="rowheader" class="key">Bound</th><td role="cell" data-l="What it does">No Move, no two-handed actions. Attack and Use an object at disadvantage</td><td role="cell" data-l="How it ends">2 actions and a Strength or Agility roll-off. Rope, chain or magic adds a fixed strength</td></tr>
+<tr id="held" role="row"><th scope="row" role="rowheader" class="key">Held</th><td role="cell" data-l="What it does">A creature has hold of you. No Move, no Evade</td><td role="cell" data-l="How it ends">Break free</td></tr>
+<tr id="prone" role="row"><th scope="row" role="rowheader" class="key">Prone</th><td role="cell" data-l="What it does">On the ground. Melee attacks against you have advantage, and you cannot Evade</td><td role="cell" data-l="How it ends">Stand up</td></tr>
+<tr id="open" role="row"><th scope="row" role="rowheader" class="key">Open</th><td role="cell" data-l="What it does">The one who opened you attacks you with advantage, once</td><td role="cell" data-l="How it ends">That attack, or the end of his next turn</td></tr>
+<tr id="weakened" role="row"><th scope="row" role="rowheader">Weakened</th><td role="cell" data-l="What it does">−5 on Body rolls. Strong and Ultra weapons drop one Die Power step</td><td role="cell" data-l="How it ends">A long rest, a Minor miracle, or a Heal of Spell Level 2 or more</td></tr>
+<tr role="row"><th scope="row" role="rowheader" class="key">Winded</th><td role="cell" data-l="What it does">−5 on the rolls of your own turn</td><td role="cell" data-l="How it ends">Catch your breath, or a breather</td></tr>
+<tr role="row"><th scope="row" role="rowheader" class="key">Spent</th><td role="cell" data-l="What it does">−5 and a disadvantage die on every roll, 2 actions a turn</td><td role="cell" data-l="How it ends">Catch your breath, or a breather</td></tr>
+<tr id="cursed" role="row"><th scope="row" role="rowheader" class="key">Cursed</th><td role="cell" data-l="What it does">One effect from the curse</td><td role="cell" data-l="How it ends">Its own condition, once its rank allows it, or a miracle: Moderate for rank 1, Major for rank 2, Grand for rank 3</td></tr>
+<tr id="bleeding" role="row"><th scope="row" role="rowheader">Bleeding</th><td role="cell" data-l="What it does">1d4 per turn per level, at the start of your turn</td><td role="cell" data-l="How it ends">Bind a wound, or any healing</td></tr>
+<tr id="burning-poisoned" role="row"><th scope="row" role="rowheader">Burning, Poisoned</th><td role="cell" data-l="What it does">1d6 per turn per level</td><td role="cell" data-l="How it ends">Its source ends. Water or 1 action for fire, a cure for poison</td></tr>
+<tr id="freezing" role="row"><th scope="row" role="rowheader">Freezing</th><td role="cell" data-l="What it does">1d4 per turn per level. Movement drops 5 ft each turn, to a minimum of 5</td><td role="cell" data-l="How it ends">Fire or heat, a minor heal, or a Stamina roll-off</td></tr>
+<tr id="choking" role="row"><th scope="row" role="rowheader" class="key">Choking</th><td role="cell" data-l="What it does">1d4 per turn per level. Silenced. Unconscious after as many turns as your Stamina</td><td role="cell" data-l="How it ends">Break the hold, or remove the source. Breaking a choke hold takes 2 actions, and each must be a won roll-off</td></tr>
+<tr id="crippled" role="row"><th scope="row" role="rowheader">Crippled</th><td role="cell" data-l="What it does">A broken limb. Leg: Prone, and 5 ft of movement a turn. Arm: no two-handed or two-weapon use. Head: Unconscious for 1 turn per point of damage</td><td role="cell" data-l="How it ends">A Heal of Spell Level 2 or more, or a month of rest</td></tr>
+<tr id="dismembered" role="row"><th scope="row" role="rowheader">Dismembered</th><td role="cell" data-l="What it does">A missing limb: the same as Crippled, and Bleeding</td><td role="cell" data-l="How it ends">A Major miracle, Restore Flesh at Spell Level 4, or a craft that can replace it</td></tr>
+<tr id="paralysed" role="row"><th scope="row" role="rowheader">Paralysed</th><td role="cell" data-l="What it does">No actions and no answers but Absorb</td><td role="cell" data-l="How it ends">When its source ends</td></tr>
+<tr id="unconscious" role="row"><th scope="row" role="rowheader">Unconscious</th><td role="cell" data-l="What it does">No actions, no answers but Absorb, Prone. Attacks against you have advantage</td><td role="cell" data-l="How it ends">Healing, 1 action from an ally to rouse you, or a minute</td></tr>
+</tbody>
+</table>
+</div>
+<p>“Per level” is the level of the one who suffers it. Where a condition ends by a roll-off and names nobody to roll against, roll against whoever caused it, or against a Difficulty of 15.</p>
+<div class="hd hd2"><h2 id="hit-points-death-and-rest">Hit Points, death and rest</h2><a class="sign" href="#hit-points-death-and-rest" aria-label="Address of: Hit Points, death and rest"></a></div>
+<ul class="named">
+<li id="hit-points"><strong>Hit Points:</strong> <span class="req">(10 + Stamina)</span> for each level.</li>
+<li id="at-0-hp-you-are-down"><strong>At 0 HP you are Down:</strong> Unconscious and dying. At the end of each of your turns, count one. When the count passes your Stamina (at least 1), you die. Any healing ends the count and wakes you. A blow that lands on a Down character adds one to the count.</li>
+<li id="a-breather"><strong>A breather</strong> is ten minutes without effort. It ends Winded and Spent, lets every wound be bound, and once between two long rests gives back one level’s worth of Hit Points: 10 + Stamina.</li>
+<li id="a-long-rest"><strong>A long rest</strong> is a night’s sleep. It gives back half your full Hit Points, rounded up, and every pool counted “per long rest”. Pools counted “per day” return at dawn. Miracles return at midnight.</li>
+<li id="falling"><strong>Falling:</strong> 1d6 per 10 ft. The fall attacks with d20 + 1 per 10 ft, and an Evade that wins halves the damage.</li>
+</ul>
+<nav class="rb-turn" aria-label="Chapters">
+<a class="prev" rel="prev" href="rules-worldmaster.html"><span>Before: 1.2</span> Playing a World Master</a>
+<a class="next" rel="next" href="rules-natural.html"><span>Next: 2.1</span> Natural Abilities</a>
+</nav>
+</div>
+</main>
+<footer><a href="rulebook.html">The Rulebook</a> · <a href="index.html">The table</a> · <a href="play.html">Play solo</a> · <a href="coop.html">Play with friends</a> · <a href="classes.html">Classes</a><br><em>By the Fool’s law, all rights reversed: take it, twist it, keep it free.</em><br>Æ Starlyt Manifestation</footer>
+</body>
+</html>
