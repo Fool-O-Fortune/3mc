@@ -252,7 +252,8 @@ function make(R, ABIL) {
     why.push(...unmet(c, rankNeeds(e, rank)));
     if (isMagic(e) && noMagic(c)) why.push('the ' + noMagic(c) + ' holds no spell and no miracle');
     const tr = trained(c);
-    if ((e.kind === 'strike' || e.kind === 'mastery') && !tr.includes(e.cls)) why.push('needs ' + (weaponName[e.cls] || e.cls) + ' Proficiency first');
+    if ((e.kind === 'strike' || e.kind === 'mastery' || (e.kind === 'technique' && e.cls !== 'Shield')) && !tr.includes(e.cls)) why.push('needs ' + (weaponName[e.cls] || e.cls) + ' Proficiency first');
+    if (e.kind === 'technique' && e.cls === 'Shield' && !listOf(c, 'arms').some(n => ARMS[n] && ARMS[n].kind === 'shield')) why.push('needs Proficiency with a shield first');
     if (e.prof === 'any' && !tr.length && !listOf(c, 'arms').some(n => ARMS[n] && ARMS[n].kind === 'shield')) why.push('needs Proficiency with a weapon or a shield');
     if (e.both && tr.length < 2 && !tr.some(w => !unmet(c, twice((WEAPONS.find(x => x.class === w) || {}).needs)).length))
       why.push(tr.length ? 'needs Proficiency with a second weapon class, or twice what one class asks (' + tr.map(w => w + ': ' + needsText(twice(WEAPONS.find(x => x.class === w).needs))).join('; ') + ')' : 'needs Proficiency with both weapons');

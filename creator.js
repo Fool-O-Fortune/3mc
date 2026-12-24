@@ -1007,7 +1007,7 @@ const canOf = (key, e) => { const r = key === 'magic' ? E.canMagic(c, e.n) : E.c
 function abilityRow(key, e, title) {
   const n = E.times(c[key], e.n), max = e.ranks || 1, full = n >= max, r = full ? L.can(takeOf(key, e.n, -1)) : canOf(key, e), dim = !r.ok && !n;
   const label = esc(e.n), rank = Math.min(n + 1, max), gate = E.gateOf(e.n, rank), asks = [E.needsText(E.rankNeeds(e, rank)), gate ? gate + ' Ability Points spent' : ''].filter(Boolean).join(', ');
-  const small = [max > 1 ? (n ? 'rank ' + n + ' of ' + max : max + ' ranks') : '', e.dp || '', e.kind === 'miracle' ? 'spends ' + e.levels + (e.levels === 1 ? ' level' : ' levels') : ''].filter(Boolean).join(' \u00B7 ');
+  const small = [max > 1 ? (n ? 'rank ' + n + ' of ' + max : max + ' ranks') : '', e.dp || '', e.way ? { Blow: 'a blow', Silent: 'a silent attack', Bolt: 'against a bolt' }[e.way] : '', e.kind === 'miracle' ? 'spends ' + e.levels + (e.levels === 1 ? ' level' : ' levels') : ''].filter(Boolean).join(' \u00B7 ');
   const b = max === 1 ? btn(n ? '\u2713' : '+', r, () => apply(takeOf(key, e.n)), 'cr-sq' + (n ? ' cr-on' : ''), ' data-take="' + label + '" aria-label="' + (n ? 'Hand back ' : 'Take ') + label + '"')
     : btn(full ? '\u2713' : '+', full ? { ok: false, why: 'All ' + max + ' ranks are yours.' } : r, () => apply(takeOf(key, e.n, 1)), 'cr-sq' + (n ? ' cr-on' : ''), ' data-take="' + label + '" aria-label="One more rank of ' + label + '"') +
       (n ? btn('\u2212', L.can(takeOf(key, e.n, -1)), () => apply(takeOf(key, e.n, -1)), 'cr-sq', ' data-less="' + label + '" aria-label="Hand back one rank of ' + label + '"') : '');
@@ -1060,6 +1060,8 @@ function pageArms() {
   f('More weapon classes', of('More weapon classes').filter(e => e.cls !== c.weapon), 'The Proficiency of a second class, or a third. Without it, every attack with that class rolls with a disadvantage die.');
   f('Strike', of('Strike').filter(e => tr.includes(e.cls) || c.arms.includes(e.n)), tr.length ? 'For one weapon class at a time: the classes you are trained with stand here.' : 'Pick your free weapon first: its two strikes appear here.');
   f('Parry', of('Parry')); f('Two weapons', of('Two weapons'));
+  const shieldOwn = c.arms.some(n => (A.find(e => e.n === n) || {}).kind === 'shield');
+  f('Techniques', of('Techniques').filter(e => c.arms.includes(e.n) || (e.cls === 'Shield' ? shieldOwn : tr.includes(e.cls))), tr.length ? 'Three for each class you are trained with: a blow, a silent attack, and a way to parry a bolt, which is a spell thrown at your body. Parrying a bolt is a Deflect, and it tires like any other.' + (shieldOwn ? '' : ' A shield has one too, once you are trained with it.') : 'Pick your free weapon first: its three techniques appear here.');
   f('Mastery', of('Mastery'), 'Three ranks in one weapon class. The first needs its Proficiency, the second 6 Ability Points spent, the third 13.');
   f('Linked weapons', of('Linked weapons'));
   return h;
