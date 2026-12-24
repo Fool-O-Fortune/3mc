@@ -205,7 +205,7 @@ Any character may do any of these. An ability that does the same thing does it b
 - **How to read a line.** In brackets, what it costs. Then the roll: your score and its build type, against its number. Then what a win gives, what a win by 5 adds, and what a loss does.
 - **Its number.** *Nerve* is a person’s Resilience, with his Nerve points. *Sense* is d20 + Awareness. *Evade* and *Attack* are his own. Only a person rolls Insight, Conviction or Charisma. Something without the number rolls a bare d20.
 - **The marks.** *A gift* and *a voice* count for the round. *A trick* works once. *Loud* is heard. *A shock* opens its ears in a fight. *Opening* is for whoever strikes next.
-- **Your own idea.** Say it in one sentence. It costs 1 action, it uses the score it leans on, and it ends like the act it looks most like. If it gives the creature what it wants, nobody rolls.
+- **Your own idea.** Say it in one sentence. It costs 1 action, it uses the score it calls for, and it ends like the act it looks most like. If it gives the creature what it wants, nobody rolls.
 
 ### Keep your distance
 

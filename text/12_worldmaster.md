@@ -232,7 +232,7 @@ A Variant may be born with an unusual build in place of an unusual size:
 | Fairies | Any humanoid-ish form | None. The budgets of the level, in any shape |
 | Beastfolk, Half-Beasts (Satyrs, Centaurs, Minotaurs and so on) | By the beast | Trade 2 score points for 1 ability, at creation only, twice at most |
 | Turtle-folk, naturally armoured | — | Natural heavy armour, irremovable and silent: Absorb 5 on the body, 2 on the arms, 2 on the legs, 1 on the head. Needs 2 Stamina and 1 Strength. Price: 4 Ability Points |
-| Winged folk (the Flying Fucks) | — | Winged Flight (2.1.2). Needs 3 Strength or Agility and 2 Stamina, or loses 1 score point for each point missing |
+| Winged folk | — | Winged Flight (2.1.2). Needs 3 Strength or Agility and 2 Stamina, or loses 1 score point for each point missing |
 | Elementals (solid, liquid, gas, plasma) | By the form | See below |
 | Greater Avatar, Spirit | Human form | See below |
 | Spectre (undying accursed), Legendary Soul | — | One ideal, and one taboo that can never be atoned |
