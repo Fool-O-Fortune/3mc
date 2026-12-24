@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The sixty-four curses · 3MC Æviternus Edition</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0F0D0B;color:#E9E2D0;font-family:'EB Garamond',Georgia,serif}
+a{color:#E9E2D0}a:hover{color:#C9A227}
+.wrap{max-width:720px;margin:0 auto;padding:30px 22px 40px;display:flex;flex-direction:column;gap:30px}
+header{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.plate{margin:0;font-family:Cinzel,'Times New Roman',serif;font-size:12px;letter-spacing:.24em;line-height:1.6;color:#C9A227}
+h1{margin:0;font-family:Cinzel,'Times New Roman',serif;font-weight:500;font-size:34px;line-height:1.1;letter-spacing:.08em}
+h2{margin:0 0 8px;display:flex;align-items:center;gap:10px;font-family:Cinzel,serif;font-weight:500;font-size:15px;letter-spacing:.22em}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.draft{font-family:Cinzel,serif;font-size:11px;letter-spacing:.2em;color:#BDB5A2;border:1px solid #BDB5A2;padding:2px 6px}
+.dim{margin:0;font-size:16px;line-height:1.4;color:#BDB5A2}
+.door{margin:0 0 8px;font-family:Cinzel,serif;font-size:11px;letter-spacing:.2em;line-height:1.6;color:#BDB5A2}
+summary{min-height:44px;padding:8px 0;display:flex;align-items:center;gap:14px;cursor:pointer;border-bottom:1px solid rgba(233,226,208,.3);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary b{display:block;font-family:Cinzel,serif;font-weight:500;font-size:17px;letter-spacing:.05em;line-height:1.25}
+summary small{font-size:15px;color:#BDB5A2}
+details[open]>summary b{color:#C9A227}
+.in{padding:10px 0 16px 46px;font-size:17px;line-height:1.45}.in p{margin:0 0 8px}
+.in b{font-family:Cinzel,serif;font-weight:500;font-size:13px;letter-spacing:.14em;color:#C9A227}
+.hex{display:inline-grid;gap:4px;width:32px;flex:none}
+.hex i{display:block;height:4px;background:currentColor}
+.hex i.o{background:linear-gradient(90deg,currentColor 40%,transparent 40% 60%,currentColor 60%)}
+.tools{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+input{flex:1 1 180px;min-width:0;min-height:44px;padding:0 12px;font:17px 'EB Garamond',Georgia,serif;color:#E9E2D0;background:transparent;border:1px solid rgba(233,226,208,.5);border-radius:4px}
+input::placeholder{color:#BDB5A2}
+button{min-height:44px;padding:4px 16px;font-family:Cinzel,serif;font-size:14px;letter-spacing:.08em;color:#0F0D0B;background:#C9A227;border:1px solid #C9A227;border-radius:4px;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+.drawn{border:1px solid rgba(233,226,208,.5);border-left:4px solid #C9A227;border-radius:4px;padding:14px}
+.drawn .top{display:flex;align-items:center;gap:14px}.drawn .in{padding:10px 0 0}
+.drawn h3{margin:0;font-family:Cinzel,serif;font-weight:500;font-size:22px;letter-spacing:.05em;line-height:1.2}
+.dice{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.die{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:2px solid #C9A227;border-radius:8px;font-family:Cinzel,serif;font-size:20px}
+[hidden]{display:none!important}
+footer{text-align:center;font-style:italic;font-size:14px;color:#BDB5A2}
+.mark{margin:8px 0 0;font-style:normal;font-size:12px;letter-spacing:.08em;color:#BDB5A2}
+.back{font-family:Cinzel,serif;font-size:12px;letter-spacing:.18em;min-height:44px;display:inline-flex;align-items:center}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+</style></head><body><div class="wrap">
+<header><a class="back" href="index.html">← THE CHARACTER CREATOR</a><p class="plate">SIXTY-FOUR CURSES · THREE RANKS · TWO D8</p><h1>The sixty-four curses</h1>
+<span class="draft">DRAFT, THE AUTHOR’S TO RULE</span>
+<p class="dim">A curse gives and takes. Its boon is the larger half, and it stays when the curse is broken; its bane goes. For a new character, the boon takes the place of the Ability Points of its rank. Each one also ends by a deed of its own. A miracle can break a curse before its level, but then its boon is lost for ever.</p></header>
+<div class="tools"><div class="row"><input id="q" type="search" placeholder="Search a word, a name or a number" aria-label="Search the curses" autocomplete="off"><button type="button" id="draw">Draw one: two d8</button></div>
+<p class="dim" id="count" role="status"></p><div class="drawn" id="drawn" hidden></div></div>
+<main id="list"><p class="dim">The curses need this page’s scripts to show.</p></main>
+<footer>Every curse here is a proposal waiting on the author’s ruling. <a href="index.html">Back to the character creator</a><p class="mark"><em>By the Fool’s law, all rights reversed: take it, twist it, keep it free.</em><br>Æ Starlyt Manifestation</p></footer>
+</div>
+<script src="curses_data.js"></script>
+<script>
+(function () {
+'use strict';
+const C = window.CURSES3MC, $ = id => document.getElementById(id), WORD = ['', 'ONE', 'TWO', 'THREE'], COLOUR = ['', '#4E9E8C', '#C9A227', '#D5462B'];
+if (!C) return;
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m])), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u2019/g, "'").toLowerCase();
+const hex = c => '<span class="hex" role="img" aria-label="The six lines of ' + esc(c.hex) + '">' + C.lines(c.d).slice().reverse().map(v => '<i' + (v ? '' : ' class="o"') + '></i>').join('') + '</span>';
+const inside = c => '<div class="in"><p><b>Boon</b> ' + esc(cap(c.boon)) + '</p><p><b>Bane</b> ' + esc(cap(c.bane)) + '</p><p><b>Ends when</b> ' + esc(c.ends) + '</p><p><b>Can be broken</b> ' + esc(C.RANKS[c.rank].broken) + '.</p></div>';
+const under = c => 'Hexagram ' + c.n + ', ' + esc(c.hex) + ': ' + esc(c.gloss);
+$('list').innerHTML = [1, 2, 3].map(r => { const l = C.LIST.filter(c => c.rank === r), k = C.RANKS[r];
+  return '<section data-rank="' + r + '" style="margin-bottom:30px"><h2 style="color:' + COLOUR[r] + '"><span class="dot" style="background:' + COLOUR[r] + '" aria-hidden="true"></span>RANK ' + WORD[r] + ' · ' + l.length + ' CURSES</h2><p class="door">A BOON WORTH ' + k.boon + ' ABILITY POINTS · A BANE WORTH ' + k.bane + ' · CAN BE BROKEN ' + esc(k.broken.toUpperCase()) + '</p>' +
+    l.map(c => '<details id="curse-' + c.n + '" data-n="' + c.n + '"><summary>' + hex(c) + '<span><b>' + esc(c.title) + '</b><small>' + under(c) + '</small></span></summary>' + inside(c) + '</details>').join('') + '</section>'; }).join('');
+const text = {}; for (const c of C.LIST) text[c.n] = flat([c.n, c.hex, c.gloss, c.title, 'rank ' + c.rank, c.boon, c.bane, c.ends].join(' \n '));
+function search() {
+  const words = flat($('q').value).split(/\s+/).filter(Boolean); let n = 0;
+  document.querySelectorAll('details[data-n]').forEach(d => { const t = text[d.dataset.n], on = words.every(w => /^\d+$/.test(w) ? new RegExp('(^|\\D)' + w + '(\\D|$)').test(t) : t.includes(w)); d.hidden = !on; if (on) n++; });
+  document.querySelectorAll('section[data-rank]').forEach(s => { s.hidden = !s.querySelector('details:not([hidden])'); });
+  $('count').textContent = !words.length ? 'All sixty-four, by rank. Tap one to open it.' : n ? n + (n === 1 ? ' curse holds' : ' curses hold') + ' these words. Tap one to open it.' : 'No curse holds these words.';
+}
+function draw() {
+  const a = 1 + Math.floor(Math.random() * 8), b = 1 + Math.floor(Math.random() * 8), c = C.byDice(a, b), box = $('drawn');
+  box.innerHTML = '<div class="dice"><span class="die">' + a + '</span><span class="die">' + b + '</span><span class="dim">The first die draws the lower three lines, the second the upper three.</span></div><div class="top">' + hex(c) + '<div><h3>' + esc(c.title) + '</h3><span class="dim">Rank ' + c.rank + '. ' + under(c) + '</span></div></div>' + inside(c);
+  box.dataset.n = c.n; box.hidden = false;
+}
+$('q').oninput = search; $('draw').onclick = draw; search();
+const from = /^#curse-(\d+)$/.exec(location.hash), one = from && $('curse-' + from[1]); if (one) { one.open = true; one.scrollIntoView(); }
+})();
+</script></body></html>

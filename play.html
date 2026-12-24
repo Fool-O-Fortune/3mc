@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>3MC - Play solo</title>
-<meta name="description" content="A first game master made from a seed: type any word and play its campaign alone. Five encounters, three ways past each or a move of your own, both dice shown.">
+<meta name="description" content="A first game master made from a seed: type any word and play its campaign alone. Five encounters, three ways past each, your abilities, or a move of your own, both dice shown.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
  *{box-sizing:border-box}
@@ -64,6 +64,20 @@
  #ownErr{color:#e8a08f}
  #ownErr:empty{display:none}
  #tale>*{scroll-margin-top:84px}
+ #abil{margin:14px 0;padding:0 14px}
+ #abil summary{min-height:48px;padding:12px 0}
+ #abil h3{margin:1.1em 0 .4em}
+ #abilFind{min-height:48px;width:100%}
+ #abilList{padding-bottom:12px}
+ .abi{display:flex;width:100%;min-height:56px;margin:8px 0;padding:10px 12px;flex-direction:column;gap:2px;text-align:left;border-radius:6px;overflow-wrap:anywhere}
+ .abi b{font-size:1em}
+ .abi span{font-size:.82em}
+ .abi .says{opacity:.85;font-style:italic}
+ div.abi{border:1px dashed #5a4a2a;color:#a89c84}
+ div.abi.on{border-style:solid;color:#d9c98f}
+ .abi .g{margin-top:4px;padding-top:4px;border-top:1px solid rgba(20,17,13,.35)}
+ .pools{font-size:.88em;color:#a89c84;flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 12px}
+ .pools b{color:#a89c84}
  .you{color:#C9A227;margin:1.2em 0 .2em}
  .ask{font-style:italic}
  .roll{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 2px}
@@ -117,6 +131,12 @@
   <p class="guide" id="advice" hidden></p>
   <button id="look" class="way ghost" type="button" hidden></button>
   <div class="ways three" id="ways"></div>
+  <details id="abil" class="card" hidden>
+   <summary id="abilSum">Use an ability</summary>
+   <label id="abilFindRow"><span>Find an ability</span><input id="abilFind" type="search" autocomplete="off" placeholder="a name or a word"></label>
+   <p class="small" id="abilNone" hidden>No ability has that word.</p>
+   <div id="abilList"></div>
+  </details>
   <form id="own" class="card" hidden>
    <h3>Your own move</h3>
    <p class="small" id="ownAbout"></p>
@@ -146,13 +166,14 @@
  <details id="simple">
   <summary>What this first game master simplifies</summary>
   <ol id="simpList"></ol>
+  <p class="small" id="powCount"></p>
   <h3>How the ending is chosen: the first rule that fits</h3>
   <ol id="endList"></ol>
   <h3>How the Guide works</h3>
   <ol id="guideList"></ol>
  </details>
 
- <p class="small"><a href="index.html">Back to the table</a> · <a id="campLink" href="campaign.html">This campaign on paper</a></p>
+ <p class="small"><a href="index.html">Back to the table</a> · <a href="coop.html">Play with friends</a> · <a id="campLink" href="campaign.html">This campaign on paper</a></p>
 </main>
 <script src="rules.js"></script>
 <script src="engine.js"></script>
@@ -163,6 +184,8 @@
 <script src="roll.js"></script>
 <script src="play_text.js"></script>
 <script src="play_guide.js"></script>
+<script src="abilities_data.js"></script>
+<script src="play_powers.js"></script>
 <script src="play.js"></script>
 <script>
 (function () {
@@ -257,7 +280,8 @@
     var s = P.status(st), dots = '';
     for (var i = 0; i < s.ticks; i++) dots += i < s.clock ? '\u25cf' : '\u25cb';
     $('status').innerHTML = '<span><b>Hit Points</b> ' + s.hp + ' of ' + s.hpMax + '</span><span><b>Clock</b> ' + dots + ' ' + s.clock + ' of ' + s.ticks + '</span><span><b>Encounter</b> ' + s.encounter + ' of ' + s.of + '</span>' +
-      (s.zone ? '<span>' + esc(s.zone) + '</span>' : '') + (s.beast ? '<span><b>' + esc(s.beast.kind) + '</b> ' + s.beast.hp + ' of ' + s.beast.max + '</span>' : '') + (s.phase === 'end' ? '<span><b>Ended</b></span>' : '');
+      (s.zone ? '<span>' + esc(s.zone) + '</span>' : '') + (s.beast ? '<span><b>' + esc(s.beast.kind) + '</b> ' + s.beast.hp + ' of ' + s.beast.max + '</span>' : '') + (s.phase === 'end' ? '<span><b>Ended</b></span>' : '') +
+      (P.pools(st).length ? '<span class="pools">' + P.pools(st).map(function (p) { return '<span><b>' + esc(p.name) + '</b> ' + p.left + ' of ' + p.max + (p.note ? ' (' + esc(p.note) + ')' : '') + '</span>'; }).join('') + '</span>' : '');
   }
   function buttons() {
     var box = $('ways'); box.innerHTML = '';
@@ -268,10 +292,35 @@
       b.onclick = function () { go(x.go || x.id); };
       box.appendChild(b);
     });
-    lookButton(); ownBox();
+    lookButton(); ownBox(); abilities();
     $('after').hidden = !P.done(st);
     var ad = P.advice(st); $('advice').hidden = !ad; $('advice').innerHTML = ad ? '<b>Guide</b>' + esc(ad) : '';
   }
+  // the abilities: a fold after the ways. What can be used now comes first, then what is always on, then the rest in grey with the reason
+  function abilities() {
+    var l = P.powers(st), box = $('abilList'); $('abil').hidden = !l || !l.items.length; box.innerHTML = ''; if ($('abil').hidden) return;
+    $('abilSum').textContent = 'Use an ability (' + (l.ready ? l.ready + ' ready' : 'none ready') + ', ' + l.items.length + ' in all)';
+    $('abilFindRow').hidden = l.items.length < 9;
+    l.groups.forEach(function (g) {
+      var d = document.createElement('div'); d.className = 'abiGroup'; d.innerHTML = '<h3>' + esc(g.name) + '</h3>';
+      g.items.forEach(function (i) {
+        var b = document.createElement(i.ok ? 'button' : 'div'); b.className = 'abi' + (i.ok ? '' : i.always ? ' on' : ' off'); b.setAttribute('data-abi', i.id); b.setAttribute('data-eff', i.effect);
+        if (i.ok) { b.type = 'button'; b.onclick = function () { go({ c: 'use', a: i.id }); }; }
+        b.innerHTML = '<b>' + esc(i.name) + '</b><span>' + esc(i.does) + '</span>' + (i.cost ? '<span>' + esc(i.cost) + '.</span>' : '') + (!i.ok && !i.always && i.played ? '<span>Not now: ' + esc(i.why) + '.</span>' : '') + (i.text ? '<span class="says">' + esc(i.text) + '</span>' : '') + (i.guide ? '<span class="g">' + esc(i.guide) + '</span>' : '');
+        d.appendChild(b);
+      });
+      box.appendChild(d);
+    });
+    findAbility();
+  }
+  function findAbility() {
+    var q = $('abilFindRow').hidden ? '' : $('abilFind').value.trim().toLowerCase(), any = false;
+    [].forEach.call(document.querySelectorAll('#abilList .abiGroup'), function (g) {
+      var n = 0; [].forEach.call(g.querySelectorAll('.abi'), function (b) { var hit = !q || b.textContent.toLowerCase().indexOf(q) >= 0; b.hidden = !hit; if (hit) n++; }); g.hidden = !n; any = any || n > 0;
+    });
+    $('abilNone').hidden = any;
+  }
+  $('abilFind').oninput = findAbility;
   function lookButton() {
     var x = P.look(st), b = $('look'); b.hidden = !x; if (!x) { b.innerHTML = ''; return; }
     b.innerHTML = '<span class="act">' + esc(x.act) + '</span><span class="lab">' + esc(x.label) + '</span><span class="num">' + esc(x.detail) + '</span>' + (x.guide ? '<span class="g">' + esc(x.guide) + '</span>' : '');
@@ -280,7 +329,7 @@
   // the player's own move: the box stays on the page, so a draft is never lost; only the list and the lines around it are drawn again
   var ownNow = null, ownWas = '', ownGame = '';
   function ownBox() {
-    var o = ownNow = P.own(st), sel = $('ownScore'), game = st.seed + '|' + JSON.stringify(st.char), html = '', kind = '';
+    var o = ownNow = P.own(st, $('ownText').value), sel = $('ownScore'), game = st.seed + '|' + JSON.stringify(st.char), html = '', kind = '';
     $('own').hidden = !o; $('ownErr').textContent = ''; if (!o) return;
     o.list.forEach(function (x) {
       if (x.kind !== kind) { html += (kind ? '</optgroup>' : '') + '<optgroup label="' + (x.kind === 'aspect' ? 'Aspects' : 'Ability Scores') + '">'; kind = x.kind; }
@@ -299,11 +348,11 @@
     $('ownChance').hidden = !g; $('ownChance').innerHTML = g ? '<b>Guide</b>' + esc(g.replace(/^Guide: /, '')) : '';
   }
   $('ownScore').onchange = ownChance;
-  $('ownText').oninput = function () { $('ownErr').textContent = ''; };
+  $('ownText').oninput = function () { $('ownErr').textContent = ''; if (st && st.powers) ownBox(); };      // the words may name the roll of a build type
   $('own').onsubmit = function (e) {
     e.preventDefault();
     if (!P.ownText($('ownText').value)) { $('ownErr').textContent = P.EMPTY; $('ownText').focus(); return; }
-    if (go({ c: 'own', t: $('ownText').value, s: $('ownScore').value })) $('ownText').value = '';
+    if (go({ c: 'own', t: $('ownText').value, s: $('ownScore').value })) { $('ownText').value = ''; if (st.powers) ownBox(); }
   };
   function port() { if (!st) { $('xOut').value = ''; $('xTale').value = ''; return; } $('xOut').value = P.exportGame(st); $('xTale').value = P.tell(st, { numbers: numbersOn }).join('\n\n'); }
   function render(all) {
@@ -311,7 +360,7 @@
     if (all) { tale.innerHTML = ''; shown = 0; }
     for (; shown < st.log.length; shown++) { el = entry(st.log[shown]); tale.appendChild(el); if (!first) first = el; }
     status(); buttons(); port(); showSwitches();
-    $('campLink').href = 'campaign.html?seed=' + encodeURIComponent(st.seed);
+    $('campLink').href = 'campaign.html?seed=' + encodeURIComponent(st.seed); $('campLink').textContent = 'This campaign on paper' + (P.tonguesOf(st) === P.TONGUES ? '' : ' (its places have newer names there)');
     try { if (all) (tale.lastElementChild || tale).scrollIntoView({ block: 'center' }); else if (first) first.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
   }
   function keep() { if (!set(KEY, P.save(st))) note('This browser refused to keep the game: use Export to keep it yourself.'); }
@@ -323,7 +372,7 @@
   function view(game) { $('start').hidden = game; $('game').hidden = !game; }
   function begin(seed) {
     note('');
-    try { st = P.newGame(seed, charIn, null, { guide: guideOn, allure: true }); } catch (e) { note('The game could not start (' + e.message + ').'); return; }
+    try { st = P.newGame(seed, charIn, null, { guide: guideOn, allure: true, powers: true }); } catch (e) { note('The game could not start (' + e.message + ').'); return; }
     keep(); view(true); render(true);
     try { window.scrollTo(0, 0); history.replaceState(null, '', '?seed=' + encodeURIComponent(st.seed)); } catch (e) {}
   }
@@ -368,6 +417,7 @@
     note('Forgotten: this page keeps no game and no choice now.' + (tableThere ? ' The character kept by the table stays with the table.' : ''));
   };
   $('simpList').innerHTML = P.SIMPLIFIES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  var pc = P.powerCount(); $('powCount').textContent = pc.all ? 'The ' + pc.all + ' abilities of the rulebook, by effect: ' + pc.a + ' strikes and spells with their own dice, ' + pc.b + ' that heal, ' + pc.c + ' shields, stances and bonuses, ' + pc.d + ' sure things, ' + pc.e + ' edges, ' + pc.f + ' not played.' : '';
   $('endList').innerHTML = P.ENDING_RULES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
   $('guideList').innerHTML = P.GUIDE_RULES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
 

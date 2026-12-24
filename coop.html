@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>3MC - Play with friends</title>
+<meta name="description" content="A short tale for two to four friends. You take turns, and the whole game travels in a link. No account, no server.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+ *{box-sizing:border-box}
+ [hidden]{display:none!important}
+ body{margin:0;background:#14110d;color:#e9e1d0;font:18px/1.5 'EB Garamond',Georgia,serif;overflow-wrap:anywhere}
+ main{max-width:760px;margin:0 auto;padding:18px}
+ h1,h2,h3{font-family:Cinzel,'Times New Roman',serif;font-weight:600}
+ h1{color:#C9A227;font-size:1.6em;margin:.2em 0}
+ h2{color:#C9A227;font-size:1.1em;margin:1.4em 0 .3em;letter-spacing:.05em;text-transform:uppercase}
+ h3{color:#C9A227;font-size:1em;margin:1em 0 .3em}
+ p{margin:.5em 0}
+ .row{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+ input,select,textarea{min-width:0;padding:10px;font:inherit;background:#221d16;color:#e9e1d0;border:1px solid #5a4a2a;border-radius:6px}
+ .row>input{flex:1}
+ textarea{display:block;width:100%;min-height:110px;font:13px/1.4 monospace}
+ label{display:block;margin:8px 0}
+ label>span{display:block;color:#a89c84;font-size:.88em}
+ label>input,label>select{width:100%}
+ button{min-height:48px;padding:10px 14px;font:inherit;background:#C9A227;color:#14110d;border:0;border-radius:6px;cursor:pointer}
+ button.ghost{background:transparent;color:#C9A227;border:1px solid #5a4a2a}
+ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #e9e1d0;outline-offset:2px}
+ .card{background:#1d1913;border:1px solid #3b3122;border-radius:8px;padding:12px 14px;margin:8px 0}
+ .small{color:#a89c84;font-size:.88em}
+ a{color:#C9A227}
+ details{margin:10px 0}
+ summary{cursor:pointer;color:#C9A227;padding:12px 0}
+ .ways{display:grid;gap:10px;margin:14px 0}
+ .way{min-height:64px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:12px 14px;font-size:1.05em}
+ .way .act{font-size:1em;font-weight:bold}
+ .way span{font-size:.82em;opacity:.9}
+ button[aria-pressed=true].ghost{border-color:#C9A227}
+ .guide{color:#b9d3c0;border-left:3px solid #6f9a80;padding-left:10px}
+ .guide b{color:#8fbf9f;font-weight:normal;font-size:.8em;letter-spacing:.06em;text-transform:uppercase;margin-right:.5em}
+ .way .g{display:block;margin-top:4px;padding-top:4px;border-top:1px solid rgba(20,17,13,.35)}
+ .way .lab{font-size:.82em;opacity:.9}
+ .way.look{min-height:72px}
+ .way.quiet{min-height:52px;padding:8px 14px}
+ .way .warn{font-size:.82em;font-weight:bold}
+ #own{margin:14px 0}
+ #own h3{margin:0 0 .2em}
+ #own textarea{min-height:76px;font:inherit}
+ #own select,#own button{min-height:48px;width:100%}
+ #ownErr{color:#e8a08f}
+ #ownErr:empty{display:none}
+ .you{color:#C9A227;margin:1.2em 0 .2em}
+ .ask{font-style:italic}
+ .roll{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 2px}
+ .side{background:#1d1913;border:1px solid #3b3122;border-radius:8px;padding:8px 10px}
+ .side.won{border-color:#C9A227}
+ .side small{display:block;color:#a89c84}
+ .die{display:inline-block;min-width:2.1em;text-align:center;border:1px solid #C9A227;border-radius:6px;padding:2px 6px;margin:4px 4px 4px 0;font-weight:bold}
+ .die.drop{opacity:.45;text-decoration:line-through;border-color:#5a4a2a}
+ .end{border-color:#C9A227}
+ #note{color:#e8a08f}
+ .saying{margin:1em 0;padding-left:1.2em;color:#d9c98f}
+ .noguide .guide,.noguide .g,.noguide .num{display:none!important}
+ .big{font:600 1.5em/1.25 Cinzel,'Times New Roman',serif;color:#C9A227;margin:.5em 0 .3em}
+ .strip{position:sticky;top:0;z-index:2;background:#14110d;border-bottom:1px solid #3b3122;padding:8px 0;font-size:.9em}
+ .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+ .pl{border:1px solid #3b3122;border-radius:6px;padding:4px 8px;line-height:1.3;min-width:0}
+ .pl.now{border-color:#C9A227;background:#221d16}
+ .pl.down{opacity:.6}
+ .pl b{font-weight:600;color:#e9e1d0}
+ .pl.now b{color:#C9A227}
+ .pl small{display:block;color:#a89c84}
+ .where{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px;color:#a89c84}
+ .where b{color:#C9A227;font-weight:normal}
+ .stack{display:grid;gap:10px;margin:12px 0}
+ .stack button,.stack a.makeit{width:100%;font-size:1.05em;min-height:52px}
+ button.name{text-align:left;background:transparent;color:#e9e1d0;border:1px solid #5a4a2a}
+ button.cnt[aria-pressed=true],button.name[aria-pressed=true]{background:#C9A227;color:#14110d}
+ button.cnt{flex:1}
+ a.makeit{display:flex;align-items:center;justify-content:center;min-height:52px;padding:10px 14px;border:1px solid #C9A227;border-radius:6px;color:#C9A227;text-decoration:none;text-align:center}
+ .hand{border-color:#C9A227}
+ .hand .big{margin-top:.1em}
+ .hand textarea{min-height:64px;font-size:16px}
+ .steps{padding-left:1.3em;margin:.4em 0}
+ .steps li{margin:.25em 0}
+ .foot{position:sticky;bottom:0;z-index:2;background:#14110d;border-top:1px solid #3b3122;padding:10px 0;margin-top:14px}
+ .foot button{width:100%;min-height:54px;font-size:1.05em}
+ #lines>*,#moves,#hand{scroll-margin-top:170px}
+ #look{width:100%}
+ #own textarea{min-height:76px;font:inherit}
+ #own select,#own button{min-height:48px;width:100%}
+ #ownErr{color:#e8a08f}
+ #ownErr:empty,#note:empty{display:none}
+ .kept{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+ .kept>div{min-width:0;grid-column:1/-1}
+ .best{margin:.4em 0;padding-left:.8em;border-left:3px solid #C9A227}
+ .opened{color:#a89c84;font-size:.88em}
+ @media(min-width:700px){.ways.three{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+ <h1>Play with friends</h1>
+ <p id="note" role="alert"></p>
+
+ <section id="choice" class="card hand" hidden>
+  <p class="big" id="choT"></p>
+  <p id="choA"></p>
+  <p id="choB"></p>
+  <div class="stack"><button id="choKeep" type="button"></button><button id="choTake" class="ghost" type="button"></button></div>
+ </section>
+
+ <section id="home" hidden>
+  <p class="small">DRAFT: a short tale for two to four friends, made from a seed. You take turns. The whole game travels in a link that you send yourself. No account, no server: this page sends nothing anywhere.</p>
+  <div id="mineBox" hidden><h2>My games</h2><div id="mine"></div></div>
+  <h2>1. The seed</h2>
+  <p class="small">Any word or number. The same seed gives the same campaign.</p>
+  <div class="row"><input id="seed" aria-label="seed" maxlength="60" placeholder="type a seed" autocomplete="off"><button id="another" class="ghost" type="button">Another seed</button></div>
+  <div class="card" id="where" aria-live="polite"></div>
+  <h2>2. The players</h2>
+  <div class="row" role="group" aria-label="how many players"><button class="ghost cnt" type="button" data-n="2">2 players</button><button class="ghost cnt" type="button" data-n="3">3</button><button class="ghost cnt" type="button" data-n="4">4</button></div>
+  <div id="names"></div>
+  <h2>3. Your character</h2>
+  <div id="slotHome"></div>
+  <div class="stack"><button id="make" type="button">Make the link</button></div>
+  <details><summary>Got a link as text?</summary>
+   <label><span>Paste it here</span><textarea id="paste" spellcheck="false"></textarea></label>
+   <div class="stack"><button id="openPaste" class="ghost" type="button">Open this link</button></div>
+  </details>
+ </section>
+
+ <section id="lobby" hidden>
+  <p class="big" id="lobT"></p>
+  <p id="lobP"></p>
+  <div class="card hand" id="lobSend" hidden></div>
+  <div id="joinBox">
+   <div class="stack" id="pickName"></div>
+   <p class="small" id="lobWhere"></p>
+   <div id="slotLobby"></div>
+   <div class="stack"><button id="join" type="button">Join</button></div>
+  </div>
+  <button id="joinHere" class="ghost" type="button" hidden>Someone joins on this phone</button>
+ </section>
+
+ <section id="game" hidden>
+  <div class="strip" id="strip"></div>
+  <p class="big" id="turnT" role="status"></p>
+  <div class="card hand" id="ask" hidden><p id="askT"></p><div class="stack"><button id="askYes" type="button"></button><button id="askNo" class="ghost" type="button">No, I only look</button></div></div>
+  <p id="jumpP"><button id="jump" class="ghost" type="button">Skip to my move</button></p>
+  <h2 id="linesT"></h2>
+  <div id="lines"></div>
+  <div class="card hand" id="hand" hidden></div>
+  <div id="moves">
+   <h2 id="nowT"></h2>
+   <p id="goal"></p>
+   <div class="ways"><button id="look" class="way ghost" type="button" hidden></button></div>
+   <div class="ways three" id="ways"></div>
+   <form id="own" class="card" hidden>
+    <h3>Your own move</h3>
+    <p class="small" id="ownAbout"></p>
+    <label><span>What you do, in your own words (up to 140 characters)</span><textarea id="ownText" maxlength="140" rows="2" autocomplete="off"></textarea></label>
+    <label><span>Do it with</span><select id="ownScore"></select></label>
+    <p class="small" id="ownDice"></p>
+    <p class="guide" id="ownChance" hidden></p>
+    <p id="ownErr" role="alert"></p>
+    <button id="ownGo" type="submit">Make this move</button>
+   </form>
+  </div>
+  <div class="foot" id="foot" hidden><button id="toHand" type="button"></button></div>
+  <details id="whole"><summary>The whole tale</summary><div id="tale"></div><div class="stack"><button id="copyTale" class="ghost" type="button">Copy the tale</button></div></details>
+  <div class="row"><button id="gTog" class="ghost" type="button" aria-pressed="true">Guide: on</button></div>
+  <p class="small">The Guide shows your exact chances and the figures. It never changes a roll.</p>
+ </section>
+
+ <p id="homeP" hidden><button id="toHome" class="ghost" type="button">My games, and a new game</button></p>
+
+ <template id="charT">
+  <div class="card" id="who"></div>
+  <details id="change">
+   <summary>Change the character</summary>
+   <h3>A quick character</h3>
+   <label><span>Name</span><input id="cName" maxlength="40" autocomplete="off"></label>
+   <label><span>Level, 1 to 30</span><input id="cLevel" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
+   <label><span>Best Ability Score</span><select id="cBest1"></select></label>
+   <label><span>Second best</span><select id="cBest2"></select></label>
+   <label><span>Third best</span><select id="cBest3"></select></label>
+   <div class="stack"><button id="useQuick" type="button">Use this quick character</button></div>
+   <h3>A character made at the table</h3>
+   <p class="small">A character that the table keeps in this browser is used without asking. To bring another, press “Download my character” at the table. Then give the file or the text here.</p>
+   <label><span>The file</span><input id="cFile" type="file" accept=".json,application/json"></label>
+   <label><span>Or the text</span><textarea id="cPaste" spellcheck="false" aria-label="character data"></textarea></label>
+   <div class="stack"><button id="usePaste" type="button">Use this character</button><button id="useTable" class="ghost" type="button" hidden>Use the character made at the table</button><button id="useDefault" class="ghost" type="button">Use the plain default</button><a id="makeOne" class="makeit" target="_blank" rel="noopener" href="index.html">Make one at the table (a new page)</a></div>
+  </details>
+ </template>
+
+ <details id="diceBox"><summary>About the dice, and about trust</summary><ul class="steps" id="diceList"></ul></details>
+ <details id="simple">
+  <summary>What this coop simplifies</summary>
+  <ol id="simpList"></ol>
+  <h3>How the ending is chosen: the first rule that fits</h3>
+  <ol id="endList"></ol>
+  <h3>What is in the link</h3>
+  <p class="small">The seed, the names of the players, their characters, each move with its words, and each die. Anyone who has the link can read that. A browser never sends this part of a link to a site.</p>
+  <p class="small">This browser keeps your games, the character you chose and the switch of the Guide. Nothing else.</p>
+ </details>
+
+ <p class="small"><a href="index.html">Back to the table</a> · <a href="play.html">Play alone</a></p>
+</main>
+<script src="rules.js"></script>
+<script src="engine.js"></script>
+<script src="seed.js"></script>
+<script src="names.js"></script>
+<script src="campaign.js"></script>
+<script src="campaign_data.js"></script>
+<script src="roll.js"></script>
+<script src="play_text.js"></script>
+<script src="play.js"></script>
+<script src="coop_text.js"></script>
+<script src="coop.js"></script>
+<script src="coop_page.js"></script>
+<footer style="text-align:center;font-size:12px;letter-spacing:.08em;opacity:.7;margin:28px 0 18px"><em>By the Fool’s law, all rights reversed: take it, twist it, keep it free.</em><br>Æ Starlyt Manifestation</footer>
+</body>
+</html>

@@ -104,7 +104,7 @@ function draw(){
   const hp=lab(p1,"HP","14px");if(hp){const l1=lineAfter(hp);put(l1,c.hpNow??max);put(l1&&lineAfter(l1.nextElementSibling)||null,max);}
   const mv=lab(p1,"Movement","14px");if(mv)put(lineAfter(mv),25+5*st);
   for(const [t,v] of [["Name",c.name],["Player",c.player]]){const s=lab(p2,t);if(s)put(s.parentElement,v);}
-  const ah=lab(p2,"Abilities and perks");if(ah&&c.abilities){const rows=[...ah.parentElement.children].slice(2);c.abilities.slice(0,rows.length).forEach((a,i)=>{const r=rows[i];const n=String(a.name||'').length;put(r.children[0],a.name,n>32?"11px":n>27?"12px":n>23?"13px":"15px");if(a.step){const d=r.children[1].children[a.step-1];if(d){d.style.background="#1B1815";d.setAttribute('data-dot','1');}}put(r.children[2],cutAt(a.what,70),"13px");});
+  const ah=lab(p2,"Abilities and perks");if(ah&&c.abilities){const rows=[...ah.parentElement.children].slice(2);c.abilities.slice(0,rows.length).forEach((a,i)=>{const r=rows[i];const n=String(a.name||'').length;put(r.children[0],a.name,n>32?"11px":n>27?"12px":n>23?"13px":"15px");if(a.step){const d=r.children[1].children[a.step-1];if(d){d.style.background="#1B1815";d.setAttribute('data-dot','1');}}put(r.children[2],a.short||cutAt(a.what,70),"13px");});
    const more=c.abilities.slice(rows.length).map(a=>a.name);also=more.length?"Also: "+more.join(", ")+".":"";}
   if(c.classes){const tb=lab(p2,"Base · from level 1");if(tb){const boxes=[...tb.parentElement.parentElement.children].filter(x=>x.tagName==='DIV');["base","advanced","apex"].forEach((st,i)=>{if(c.classes[st]&&boxes[i])put(boxes[i].children[1],c.classes[st],"15px");});}
    const tr=lab(p2,c.tier+" ",null)||spans(p2).find(e=>e.textContent.startsWith(c.tier+" "));if(tr){const d=tr.previousElementSibling;if(d){d.style.background="#1B1815";d.setAttribute('data-dot','1');}}}
@@ -115,7 +115,8 @@ function draw(){
   let absNote="";
   if(c.armour&&c.armour.absorb){const ab=lab(p1,"Absorb","14px");const row=ab&&ab.parentElement.nextElementSibling;
    if(row){const z=c.armour.absorb,ce=c.armour.ceiling||CEIL[c.level];[["Head","head"],["Body","body"],["Arm","arm"],["Leg","leg"]].forEach(([t,k])=>{const s=spans(row).find(e=>e.textContent.trim()===t);if(s)put(s.nextElementSibling,Math.min(z[k],ce),"17px");});
-    absNote="Absorb boxes: "+(c.armour.armour||"None")+" armour"+(c.armour.shield?" + "+c.armour.shield+" shield":"")+", held to your ceiling of "+ce+". Not counted: a weapon Proficiency (an open question) and the main Aspect (only through a balanced perk). Strength never adds.";}}
+    const own=c.armour.self?", or the armour of the self where it is better ("+(c.armour.selfNames||[]).join(" and ")+": "+c.armour.self+", and it tires)":"";
+    absNote="Absorb boxes: "+(c.armour.armour||"None")+" armour"+own+(c.armour.shield?(own?", plus the ":" + ")+c.armour.shield+" shield":"")+", held to your ceiling of "+ce+". Not counted: a weapon Proficiency (an open question). Strength and the Aspects add only through the armour of the self.";}}
   document.getElementById('absnote').textContent=absNote;document.getElementById('whonote').textContent=c.who||"";
  }else{document.getElementById('absnote').textContent="";document.getElementById('whonote').textContent="";}
  document.getElementById('alsonote').textContent=also;
@@ -135,11 +136,12 @@ document.getElementById('bCopy').onclick=async e=>{try{await navigator.clipboard
 fit();draw();
 }
 </script>
-<footer class="sitemark" style="text-align:center;font-size:12px;letter-spacing:.08em;color:var(--ink);opacity:.7;margin:28px 0 18px"><a href="play.html">Play solo</a> · <a href="campaign.html">Campaign from a seed</a> · <a href="vulgaris.html">Vulgaris</a><br><em>By the Fool’s law, all rights reversed: take it, twist it, keep it free.</em><br>Æ Starlyt Manifestation</footer>
+<footer class="sitemark" style="text-align:center;font-size:12px;letter-spacing:.08em;color:var(--ink);opacity:.7;margin:28px 0 18px"><a href="play.html">Play solo</a> · <a href="coop.html">Play with friends</a> · <a href="campaign.html">Campaign from a seed</a> · <a href="vulgaris.html">Vulgaris</a> · <a href="curses.html">The sixty-four curses</a><br><em>By the Fool’s law, all rights reversed: take it, twist it, keep it free.</em><br>Æ Starlyt Manifestation</footer>
 <style>@media print{.sitemark{display:none}}</style>
 <script src="rules.js"></script>
 <script src="campaign_data.js"></script>
 <script src="abilities_data.js"></script>
+<script src="curses_data.js"></script>
 <script src="engine.js"></script>
 <script src="creator_data.js"></script>
 <script src="flavour.js"></script>

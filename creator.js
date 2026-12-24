@@ -26,12 +26,17 @@ function makeLogic(E, R, DATA, CAMP, F) {
   const own = (c, cls) => { let n = 0; for (const x of c.classAbilities) if (x.cls === cls) n++; return n; };
   const apAt = (lv, curse) => E.apBudget({ level: lv, curse });
   const CURSE_AP = E.CURSE_AP, CURSE_RANKS = DATA.CURSE_RANKS || [];
-  const curseWords = r => 'Rank ' + r + ' gives ' + CURSE_AP[r] + ' Ability Points and takes the worth of ' + CURSE_RANKS[r].takes + ' elsewhere. It raises your ceiling by ' + CURSE_RANKS[r].ceiling + ' for good. It can be broken ' + CURSE_RANKS[r].broken + ': then what it took comes back, and what it gave stays.';
+  // the rank that pays Ability Points: none for one of the sixty-four, whose boon takes their place
+  const paid = c => c.curseId ? 0 : c.curse;
+  const curseWords = (r, byBoon) => byBoon ? 'Rank ' + r + '. Its boon takes the place of the ' + CURSE_AP[r] + ' Ability Points, and its bane takes the worth of ' + CURSE_RANKS[r].takes + '. It raises your ceiling by ' + CURSE_RANKS[r].ceiling + ' for good. It can be broken ' + CURSE_RANKS[r].broken + ': then the bane goes, and the boon stays.' : 'Rank ' + r + ' gives ' + CURSE_AP[r] + ' Ability Points and takes the worth of ' + CURSE_RANKS[r].takes + ' elsewhere. It raises your ceiling by ' + CURSE_RANKS[r].ceiling + ' for good. It can be broken ' + CURSE_RANKS[r].broken + ': then what it took comes back, and what it gave stays.';
   const yes = (c, note) => ({ ok: true, c, note: note || '' }), no = why => ({ ok: false, why });
+  // the sixty-four curses (curses_data.js). A character keeps its curse by number, 0 = named with the World Master
+  const CURSES = cursesApi(), curseOf = c => (CURSES && c.curse && c.curseId && CURSES.byNumber(c.curseId)) || null;
+  const MIRACLE_RULE = 'A miracle can break it before that level, but then its boon is lost for ever.';
   const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
   // ---------------------------------------------------------------- the character and its text
-  function fresh() { return Object.assign(E.blank(), { era: '', kind: '', race: '', mutation: '', parents: [], size: '', gift: '', giftPick: '', techniques: [], choices: {}, aim: null }); }
+  function fresh() { return Object.assign(E.blank(), { curseId: 0, era: '', kind: '', race: '', mutation: '', parents: [], size: '', gift: '', giftPick: '', techniques: [], choices: {}, aim: null }); }
   function adopt(x) {
     if (!x || typeof x !== 'object' || !x.aspects || !x.scores) throw new Error('not a character');
     const c = Object.assign(fresh(), x), num = (v, d) => typeof v === 'number' && isFinite(v) ? Math.trunc(v) : d;
@@ -50,6 +55,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     c.parents = Array.isArray(c.parents) ? c.parents.slice(0, 2).map(p => p == null ? '' : String(p)) : [];
     if (!c.parents.some(Boolean)) c.parents = []; else while (c.parents.length < 2) c.parents.push('');
     c.main = ASPECTS.includes(c.main) ? c.main : null; c.curse = E.curseRank(c.curse); c.apexDoor = !!c.apexDoor;
+    c.curseId = num(c.curseId, 0); if (CURSES) { const x = CURSES.byNumber(c.curseId); if (!x || x.rank !== c.curse) c.curseId = 0; } else if (!c.curse) c.curseId = 0;   // an older character has none: named with the World Master
     c.weapon = typeof c.weapon === 'string' ? c.weapon : null; c.armour = typeof c.armour === 'string' ? c.armour : 'None'; c.shield = typeof c.shield === 'string' ? c.shield : null;
     c.techniques = Array.isArray(c.techniques) ? c.techniques.map(t => t == null ? '' : String(t)) : [];
     const ch = {}; if (c.choices && typeof c.choices === 'object') for (const k in c.choices) if (c.choices[k] && typeof c.choices[k] === 'object') { ch[k] = {}; for (const n in c.choices[k]) ch[k][n] = String(c.choices[k][n]); }
@@ -326,9 +332,14 @@ function makeLogic(E, R, DATA, CAMP, F) {
   const weaponFits = c => { const w = E.WEAPONS.find(x => x.class === c.weapon); return !!w && E.canWeapon(c, w).ok; };
   // the names of the magical and weapon abilities that a has and b no longer has, for the note
   const goneNames = (a, b) => { const out = []; for (const key of ['magic', 'arms']) for (const n of a[key].filter((x, i) => a[key].indexOf(x) === i)) if (E.times(a[key], n) > E.times(b[key], n)) out.push(n); return out; };
-  const goneWords = (a, b) => { const l = goneNames(a, b); return l.length ? ' Handed back: ' + l.join(', ') + '.' : ''; };
+  const offWords = (a, b) => (a.armour !== b.armour && b.armour === 'None' ? ' You take off your ' + a.armour + ' armour.' : '') + (a.shield && !b.shield ? ' You put down your ' + a.shield + ' Shield.' : '');
+  const goneWords = (a, b) => { const l = goneNames(a, b); return (l.length ? ' Handed back: ' + l.join(', ') + '.' : '') + offWords(a, b); };
   // after the level, the curse or the main Aspect changed: hand back whatever no longer fits, the last bought first
+  // worn or carried on a training that is gone now: taken off. What was worn without it before (slots in bare) stays on
+  const bareOf = c => E.untrained(c).map(u => u.slot);
+  function doff(c, bare) { for (const s of bareOf(c)) if (!bare.includes(s)) c[s] = s === 'armour' ? 'None' : null; }
   function repair(c) {
+    const bare = bareOf(c);
     for (let guard = 0; guard < 500; guard++) {
       const B = E.budgets(c.level);
       if (c.level !== LEVELS[0]) { let f = false; for (const s of SCORES) if (c.scores[s] < 0) { c.scores[s] = 0; f = true; } if (f) continue; }
@@ -357,8 +368,11 @@ function makeLogic(E, R, DATA, CAMP, F) {
       }
       break;
     }
-    if (c.armour && c.armour !== 'None') { const a = E.ARMOURS.find(x => x.class === c.armour); if (!a || !E.canGear(c, a).ok) c.armour = 'None'; }
-    if (c.shield) { const s = E.SHIELDS.find(x => x.name === c.shield); if (!s || !E.canGear(c, s).ok) c.shield = null; }
+    if (E.ABIL) { doff(c, bare); if (c.armour !== 'None' && !E.ARMOURS.some(x => x.class === c.armour)) c.armour = 'None'; if (c.shield && !E.SHIELDS.some(x => x.name === c.shield)) c.shield = null; }
+    else {
+      if (c.armour && c.armour !== 'None') { const a = E.ARMOURS.find(x => x.class === c.armour); if (!a || !E.canGear(c, a).ok) c.armour = 'None'; }
+      if (c.shield) { const s = E.SHIELDS.find(x => x.name === c.shield); if (!s || !E.canGear(c, s).ok) c.shield = null; }
+    }
     return tidy(c);
   }
   const handedBack = (a, b) => E.apSpent(a) !== E.apSpent(b) || sum(a.aspects) !== sum(b.aspects) || sum(a.scores) !== sum(b.scores) || a.weapon !== b.weapon || a.armour !== b.armour || a.shield !== b.shield;
@@ -511,18 +525,18 @@ function makeLogic(E, R, DATA, CAMP, F) {
   }
   const LABEL_WORDS = 'its label (the name of that class on your sheet)';
   function classState(c, name) {
-    const k = CLASS[name], st = k.step, mine = c.classes[st] === name, ml = minLevel(name, c.curse);
-    let mlc = ml, rank = c.curse; for (let r = 1; r < CURSE_AP.length; r++) { const m = minLevel(name, r); if (r > c.curse && m != null && (mlc == null || m < mlc)) { mlc = m; rank = r; } }
+    const k = CLASS[name], st = k.step, mine = c.classes[st] === name, ml = minLevel(name, paid(c));
+    let mlc = ml, rank = c.curse; for (let r = 1; r < CURSE_AP.length; r++) { const m = minLevel(name, r); if (r > paid(c) && m != null && (mlc == null || m < mlc)) { mlc = m; rank = r; } }
     const out = { state: '', min: ml, minCurse: mlc, missing: [], other: null, text: '' };
     const apex = st === 'apex' ? ' Its door is met in play, and the World Master judges it.' : '';
     if (mine) { const n = own(c, name); out.state = 'in';
       out.text = E.labelEarned(c, name) ? 'Yours: you hold ' + n + ' of its abilities, so ' + LABEL_WORDS + ' is earned.' : 'Yours: ' + n + ' of the ' + LABEL_AT + ' abilities that earn ' + LABEL_WORDS + '.'; return out; }
-    if (ml == null) { out.state = 'blocked'; const p = minInfo(name, c.curse).plan;
-      out.text = p ? 'Out of reach: no level up to ' + TOP + ' can hold ' + LABEL_WORDS + '. It asks ' + p.apNeed + ' Ability Points (' + apWords(p) + '), and level ' + TOP + ' gives ' + apAt(TOP, c.curse) + '.' + apex
+    if (ml == null) { out.state = 'blocked'; const p = minInfo(name, paid(c)).plan;
+      out.text = p ? 'Out of reach: no level up to ' + TOP + ' can hold ' + LABEL_WORDS + '. It asks ' + p.apNeed + ' Ability Points (' + apWords(p) + '), and level ' + TOP + ' gives ' + apAt(TOP, paid(c)) + '.' + apex
         : 'The creator cannot open this class yet. ' + (k.needs_text || '') + ' Some of what its door asks is not in the creator\u2019s lists, so your World Master writes it on the sheet. Tap another class to go on.';
       return out; }
-    if (c.level < ml) { out.state = 'blocked'; out.missing = shortfall(name, c.level, c.curse);
-      out.text = 'Blocked at level ' + c.level + ': ' + LABEL_WORDS + ' can be held from level ' + ml + (mlc != null && mlc < ml ? ', or from level ' + mlc + ' with a curse of rank ' + rank : '') + '. ' +
+    if (c.level < ml) { out.state = 'blocked'; out.missing = shortfall(name, c.level, paid(c));
+      out.text = 'Blocked at level ' + c.level + ': ' + LABEL_WORDS + ' can be held from level ' + ml + (mlc != null && mlc < ml ? ', or from level ' + mlc + ' with a curse of rank ' + rank + (CURSES ? ' named with your World Master' : '') : '') + '. ' +
         (out.missing.length ? 'It asks ' + out.missing.join('; ') + '.' : '') + apex + ' What to do: raise the level at the top of this step, or tap a class that is not greyed.'; return out; }
     const d = doorOf(c, name); out.missing = d.missing;
     if (c.classes[st] && c.classes[st] !== name) out.other = c.classes[st];
@@ -557,7 +571,30 @@ function makeLogic(E, R, DATA, CAMP, F) {
     const c = clone(c0); c.level = lv; repair(c);
     return yes(c, handedBack(c0, c) ? 'Level ' + lv + '. What no longer fits this level was handed back: check your points.' + goneWords(c0, c) : '');
   }
-  function setCurse(c0, rank) { const c = clone(c0), was = E.curseRank(c0.curse); c.curse = E.curseRank(rank); repair(c); return yes(c, handedBack(c0, c) ? 'You have ' + (CURSE_AP[was] - CURSE_AP[c.curse]) + ' Ability Points fewer: the last bought were handed back.' + goneWords(c0, c) : ''); }
+  function setCurse(c0, rank) { const c = clone(c0), was = E.curseRank(c0.curse); c.curse = E.curseRank(rank); if (c.curse !== was) c.curseId = 0; repair(c); return yes(c, handedBack(c0, c) ? 'You have ' + (E.apBudget(c0) - E.apBudget(c)) + ' Ability Points fewer: the last bought were handed back.' + goneWords(c0, c) : ''); }
+  // which curse: by its number (0 = named with the World Master, who gives the points of the rank). One of the sixty-four gives its boon
+  // in place of the points: what they had paid for goes back. A curse of another rank brings its own rank with it
+  function pickCurse(c0, id, lead) {
+    const c = clone(c0);
+    if (!Number(id)) { c.curseId = 0; return yes(c, c0.curseId ? 'Your World Master names your curse: it gives ' + CURSE_AP[c.curse] + ' Ability Points, and no written boon.' : ''); }
+    const x = CURSES && CURSES.byNumber(id); if (!x) return no('No such curse.');
+    c.curse = x.rank; c.curseId = x.n; repair(c);
+    return yes(c, [(lead || '') + x.title + (x.rank === c0.curse ? '.' : ': a curse of rank ' + x.rank + ', so your rank is ' + x.rank + ' now.'), c0.curseId ? '' : 'Its boon takes the place of the ' + CURSE_AP[x.rank] + ' points.',
+      handedBack(c0, c) ? 'What no longer fits was handed back, the last bought first.' + goneWords(c0, c) : ''].filter(Boolean).join(' '));
+  }
+  // two d8, drawn again until the rank fits
+  function drawCurse(c0) {
+    if (!CURSES) return no('The list of curses is not on this page.'); if (!c0.curse) return no('Choose a rank first.');
+    let a, b, x = null, n = 0; while (n < 400 && !(x && x.rank === c0.curse)) { n++; a = die(8) + 1; b = die(8) + 1; x = CURSES.byDice(a, b); }
+    if (!x || x.rank !== c0.curse) return no('The dice found no curse of this rank. Draw again.');
+    return pickCurse(c0, x.n, 'The two d8 show ' + a + ' and ' + b + (n > 1 ? ' (draw ' + n + ': the ones before were of another rank)' : '') + ': ');
+  }
+  // both halves of a curse in one line of the paper sheet, each cut at a word when it must be
+  function shortCurse(x) {
+    const cut = (t, n) => { if (t.length <= n) return t; const s = t.slice(0, n), i = s.lastIndexOf(' '); return s.slice(0, i > 8 ? i : n - 1).replace(/[ ,;:.(]+$/, '') + '\u2026'; };
+    const a = x.boon.replace(/\.$/, ''), b = x.bane.replace(/\.$/, ''), room = 55, half = 27, nb = Math.min(b.length, Math.max(half, room - a.length)), na = Math.min(a.length, room - nb);
+    return 'Boon: ' + cut(a, na) + ' \u00B7 Bane: ' + cut(b, nb);
+  }
   function setMain(c0, a) { if (!ASPECTS.includes(a)) return no('No such Aspect.'); const c = clone(c0); c.main = a; repair(c); return yes(c, handedBack(c0, c) ? 'Main Aspect: ' + a + '. What no longer fits was handed back.' + goneWords(c0, c) : ''); }
   const step1 = (c0, r, fn, d) => { if (!r.ok) return no(plain(r.why) + '.'); if (d > 0) { const c = clone(c0); fn(c); return yes(tidy(c)); } return attempt(c0, fn); };
   // lowering an Aspect or a score: a class, a perk or a weapon that stands on it holds it, as before; magical and weapon abilities are handed back
@@ -583,9 +620,9 @@ function makeLogic(E, R, DATA, CAMP, F) {
     if (!e && !n) return no('No such ability.');
     if (d < 0 || (d == null && (!e || n >= (e.ranks || 1)))) {
       if (!n) return no('You do not hold it.');
-      const was = E.misfits(c0).map(m => m.name), r = attempt(c0, c => { c[key].splice(c[key].lastIndexOf(name), 1);
-        for (let m; (m = E.misfits(c).find(x => !x.gate && !was.includes(x.name)));) c[m.key].splice(m.i, 1); });
-      if (r.ok) { const l = goneNames(c0, r.c).filter(x => x !== name); if (l.length) r.note = 'Handed back with it: ' + l.join(', ') + '.'; }
+      const was = E.misfits(c0).map(m => m.name), r = attempt(c0, c => { const bare = bareOf(c); c[key].splice(c[key].lastIndexOf(name), 1);
+        for (let m; (m = E.misfits(c).find(x => !x.gate && !was.includes(x.name)));) c[m.key].splice(m.i, 1); doff(c, bare); });
+      if (r.ok) { const l = goneNames(c0, r.c).filter(x => x !== name); r.note = ((l.length ? 'Handed back with it: ' + l.join(', ') + '.' : '') + offWords(c0, r.c)).trim(); }
       return r;
     }
     if (n >= (e.ranks || 1)) return no('All ' + e.ranks + ' ranks are yours.');
@@ -594,12 +631,24 @@ function makeLogic(E, R, DATA, CAMP, F) {
   }
   const magic = (c0, name, d) => take(c0, 'magic', name, d), arm = (c0, name, d) => take(c0, 'arms', name, d);
   // another free weapon: what stood on the old one goes back, and a Proficiency that was paid for and is free now gives its point back
-  function rearm(c0, cls) { const c = clone(c0), before = audit(c0); c.weapon = cls; for (let m; (m = E.misfits(c)[0]);) c[m.key].splice(m.i, 1); if (audit(c).some(m => !before.includes(m))) repair(c); return yes(c, goneWords(c0, c).trim()); }
+  function rearm(c0, cls) { const c = clone(c0), before = audit(c0), bare = bareOf(c0); c.weapon = cls; for (let m; (m = E.misfits(c)[0]);) c[m.key].splice(m.i, 1); doff(c, bare); if (audit(c).some(m => !before.includes(m))) repair(c); return yes(c, goneWords(c0, c).trim()); }
   function weapon(c0, cls) { if (cls == null || cls === c0.weapon) return rearm(c0, null);
     const w = E.WEAPONS.find(x => x.class === cls); if (!w) return no('No such weapon class.'); const r = E.canWeapon(c0, w); if (!r.ok) return no(plain(r.why) + '.'); return rearm(c0, cls); }
   function armour(c0, cls) { const a = E.ARMOURS.find(x => x.class === cls); if (!a) return no('No such armour.'); const r = E.canGear(c0, a); if (!r.ok) return no(plain(r.why) + '.'); const c = clone(c0); c.armour = cls; return yes(c); }
   function shield(c0, name) { if (name == null || name === c0.shield) { const c = clone(c0); c.shield = null; return yes(c); }
     const s = E.SHIELDS.find(x => x.name === name); if (!s) return no('No such shield.'); const r = E.canGear(c0, s); if (!r.ok) return no(plain(r.why) + '.'); const c = clone(c0); c.shield = name; return yes(c); }
+  // an older character may wear what it is not trained in: on loading, its Proficiency is bought when a point is free, and nothing else is touched
+  function settle(c0) {
+    const c = clone(c0), got = [];
+    for (const u of E.untrained(c0)) if (E.canArm(c, u.name).ok) { c.arms.push(u.name); got.push(u.name); }
+    const miss = E.untrained(c).map(u => u.name);
+    return yes(c, [got.length ? 'What you wear asks its training now: ' + got.join(' and ') + ' bought for you, ' + pl(got.length, 'free Ability Point') + ' spent.' : '', miss.length ? 'You are not trained in all you wear: ' + miss.join(' and ') + (miss.length > 1 ? ' are' : ' is') + ' missing.' : ''].filter(Boolean).join(' '));
+  }
+  // one plain line on what is worn without training. The rulebook names no price for it, so none is told
+  function untrainedLine(c) {
+    const u = E.untrained(c); if (!u.length) return '';
+    return 'You wear something you are not trained in. Missing: ' + u.map(x => x.name + ' (' + (x.lacks.length ? plain(x.lacks.join(', ')) : E.left(c).ap < 1 ? '1 Ability Point, and none is free' : '1 Ability Point, and one is free') + ')').join(' and ') + '. You keep it on. The rulebook does not say what that costs: ask your World Master.';
+  }
   function pickWeapon(c0) { const w = weaponFor(c0, c0.classes.base || (c0.aim && (chainsFor(c0.aim)[0] || [])[0]) || null); if (!w) return no('No weapon class fits your scores yet: most ask a point of Agility or Strength.'); const r = rearm(c0, w); return yes(r.c, 'Picked for you: a ' + w + ' weapon.' + (r.note ? ' ' + r.note : '')); }
   // the choice an ability holds: the pool is what its own text says
   function choiceSpec(cls, ab) {
@@ -628,22 +677,22 @@ function makeLogic(E, R, DATA, CAMP, F) {
   function chooseForMe(c0, name) {
     const k = CLASS[name]; if (!k) return no('No such class.');
     if (!chainsFor(name).length) return no(classState(c0, name).text);
-    const lv = c0.level, ml = minLevel(name, c0.curse), shut = k.step === 'apex' && !c0.apexDoor;
+    const lv = c0.level, ml = minLevel(name, paid(c0)), shut = k.step === 'apex' && !c0.apexDoor;
     let b = null, note = '';
-    if (ml != null && lv >= ml && !shut) { const r = build(name, lv, c0.curse, c0); if (r) { b = r.c; note = 'Filled for you: a level ' + lv + ' ' + name + ', by the rules. ' + summary(b); } }
+    if (ml != null && lv >= ml && !shut) { const r = build(name, lv, paid(c0), c0); if (r) { b = r.c; note = 'Filled for you: a level ' + lv + ' ' + name + ', by the rules. ' + summary(b); } }
     if (!b) {
       const chain = chainsFor(name)[0] || [name]; let reached = null;
-      for (let i = chain.length - 2; i >= 0 && !b; i--) { const r = build(chain[i], lv, c0.curse, c0, chain); if (r) { b = r.c; reached = chain[i]; } }
+      for (let i = chain.length - 2; i >= 0 && !b; i--) { const r = build(chain[i], lv, paid(c0), c0, chain); if (r) { b = r.c; reached = chain[i]; } }
       if (!b) { const lead = CLASS[chain[0]].step === 'base' ? chain[0] : null, main = ASPECTS.includes(k.aspect) ? k.aspect : ASPECTS[0];
         const p = { chain: [], need: {}, main: lead && ASPECTS.includes(CLASS[lead].aspect) ? CLASS[lead].aspect : main, sc: {}, asp: {}, toward: lead };
         for (const s of SCORES) p.sc[s] = 0; for (const a of ASPECTS) p.asp[a] = 0;
-        b = construct(p, lv, c0.curse, c0, 'preset', lead ? wishOf([], p.main, [lead]) : null); }
+        b = construct(p, lv, paid(c0), c0, 'preset', lead ? wishOf([], p.main, [lead]) : null); }
       if (!b) return no('Nothing could be filled at level ' + lv + '. Place your points by hand on the next steps.');
       const why = shut && ml != null && lv >= ml ? 'The ' + name + ' waits on its door: it is met in play, and the World Master judges it. Tap "Door not met yet" when that is done, then Choose for me again.'
         : ml == null ? 'The ' + name + ' is out of reach of the creator.' : 'The ' + name + ' can be held from level ' + ml + ', and your level is ' + lv + '.';
       note = why + ' Filled for level ' + lv + ' instead: ' + (reached ? 'a ' + reached + ', its points turned toward the ' + name + '. ' : 'no class yet, your points set on its road. ') + summary(b);
     }
-    b.aim = name; if (c0.giftPick) b.giftPick = c0.giftPick; tidy(b);
+    b.aim = name; if (c0.giftPick) b.giftPick = c0.giftPick; b.curse = c0.curse; b.curseId = c0.curseId || 0; tidy(b);
     return yes(b, note + ' Your level did not change. Everything stays editable, and Undo takes it back.');
   }
 
@@ -666,7 +715,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     s.background = c.background || ''; s.trade = b ? b.trade : ''; s.aim = b ? b.aim : '';
     if (tech.length) s.abilities = s.abilities.concat(tech.map(t => ({ name: t, what: 'Stealth technique \u00B7 ' + TECH_BT })));
     birthGifts(c).forEach((g, i) => s.abilities.push({ name: g.name, what: (!i && c.giftPick ? c.giftPick + ' \u00B7 ' : '') + g.what }));
-    if (c.curse) s.abilities.push({ name: 'Curse, rank ' + c.curse, what: curseWords(c.curse) });
+    if (c.curse) { const x = curseOf(c); s.abilities.unshift(x ? { name: 'Curse, rank ' + c.curse + ': ' + x.title, short: shortCurse(x), what: 'Boon: ' + x.boon + ' Bane: ' + x.bane } : { name: 'Curse, rank ' + c.curse, what: curseWords(c.curse) }); }   // first, so that it always has its line on paper
     s.notes = [c.era, c.background ? c.background + (b ? ' (trade: ' + b.trade + '; aim: ' + b.aim + ')' : '') : ''].filter(Boolean).join(' \u00B7 ');
     s.allureLine = allureLine(c);
     s.who = who(c).join(' \u2022 ');
@@ -711,11 +760,12 @@ function makeLogic(E, R, DATA, CAMP, F) {
   return { allureWords, allureLine, fresh, adopt, toText, fromText, isBlank, peoplesOf, alsoOf, background, giftChoice, setEra, setPeople, setGiftPick, setBackground, rollBackground,
     peopleLines, lineOf, kindsOf, kindShown, peopleWords, bare, priceOf, raceOptions, refWords, birthGifts, giftPool, isDraft, familyNotes, setLine, setKind, nameKind, setRace, setMutation, variationsOf, presetOf, presetText, sizeChange, setParent, setRandom, randomName, surprise,
     audit, tidy, attempt, repair, orderProblem, chainsFor, needOptions, plan, plansFor, fits, construct, build, minInfo, minLevel, shortfall, apWords,
-    doorOf, classState, ability, abilityState, leave, setDoor, setLevel, setCurse, setMain, aspect, score, buildType, perk, magic, arm, weapon, armour, shield, pickWeapon,
+    doorOf, classState, ability, abilityState, leave, setDoor, setLevel, setCurse, paid, pickCurse, drawCurse, curseOf, CURSES, MIRACLE_RULE, settle, untrainedLine, setMain, aspect, score, buildType, perk, magic, arm, weapon, armour, shield, pickWeapon,
     choiceSpec, pick, technique, chooseForMe, voice, btLine, who, sheet, aimLine, hint, allChoices, plain,
     STEPS, TOP, LEVELS, TECH, TECH_BT, CURSE_AP, curseWords, LABEL_WORDS, can: r => ({ ok: r.ok, why: r.ok ? '' : r.why }) };
 }
 // the site's own name maker (names.js): on the page it is NAMES3MC, in node it is required
+function cursesApi() { try { return root.CURSES3MC || (typeof module !== 'undefined' && module.exports && typeof require === 'function' ? require('./curses_data.js') : null); } catch (e) { return null; } }
 function namesApi() { try { return root.NAMES3MC || (typeof module !== 'undefined' && module.exports && typeof require === 'function' ? require('./names.js') : null); } catch (e) { return null; } }
 const API = { makeLogic };
 root.CreatorLogic3MC = API;
@@ -736,7 +786,7 @@ const STEPS = [
   { t: 'Level and class', what: 'The level says how much you can spend. A class is a road you may follow.' },
   { t: 'Aspects and scores', what: 'Body, Mind and Spirit, and the nine scores that stand on them: the numbers you add to a d20.' },
   { t: 'Abilities', what: 'Spend your Ability Points: one point, one tick. In the order of the rulebook: build types and perks first, then magic, classes last.' },
-  { t: 'Weapon and armour', what: 'One weapon comes free with its Proficiency. Armour and a shield cost no points.' },
+  { t: 'Weapon and armour', what: 'One weapon comes free with its Proficiency. Training in armour costs Ability Points; the armour itself does not.' },
   { t: 'Check and keep', what: 'The numbers you roll, a check of every rule, and where your character is kept.' }
 ];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
@@ -877,17 +927,31 @@ function browser(key) {
 }
 
 // ---------------------------------------------------------------- step 2: level and class
+// six lines, the top one first: whole or broken
+const hexagram = x => '<span class="cr-hex" role="img" aria-label="The six lines of ' + esc(x.hex) + '">' + L.CURSES.lines(x.d).slice().reverse().map(v => '<i' + (v ? '' : ' class="cr-open"') + '></i>').join('') + '</span>';
+function whichCurse() {
+  if (!L.CURSES) return ''; const x = L.curseOf(c), R3 = DATA.CURSE_RANKS || [];
+  let h = '<div class="cr-sub">Which curse?</div><p class="cr-what" id="cr-curse-pays">Draw or choose one of the sixty-four: its boon takes the place of the ' + L.CURSE_AP[c.curse] + ' points. Name it with your World Master: you keep the points.</p><div class="cr-chips">' + btn('Draw one: two d8', OK, () => apply(L.drawCurse(c)), 'cr-go', ' id="cr-curse-draw"') +
+    btn('Named with your World Master', OK, () => apply(L.pickCurse(c, 0)), x ? '' : 'cr-on', ' id="cr-curse-wm" aria-pressed="' + !x + '"') + '</div>' +
+    sel(L.CURSES.LIST.map(k => ({ v: String(k.n), t: k.title + ' \u00B7 ' + k.hex, g: 'Rank ' + k.rank })), x ? String(x.n) : '', v => apply(L.pickCurse(c, v)), 'Or choose from the list', 'cr-curse-which');
+  if (x) h += '<div class="cr-card cr-cursed" id="cr-curse-one">' + hexagram(x) + '<div><b class="cr-ct">' + esc(x.title) + '</b><div class="cr-small">Rank ' + x.rank + ' \u00B7 hexagram ' + x.n + ', ' + esc(x.hex) + ': ' + esc(x.gloss) + '</div></div>' +
+    '<p><b>Boon.</b> ' + esc(cap(x.boon)) + '</p><p><b>Bane.</b> ' + esc(cap(x.bane)) + '</p><p><b>Ends when</b> ' + esc(x.ends) + '</p>' +
+    '<p>It can be broken ' + esc((R3[x.rank] || {}).broken || '') + ': then the bane goes and the boon stays. ' + esc(L.MIRACLE_RULE) + '</p><p class="cr-small">A curse is lived at the table: its numbers are not worked into your sheet.</p></div>';
+  else h += '<p class="cr-small">' + esc(L.MIRACLE_RULE) + '</p>';
+  return h;
+}
 function pageLevel() {
   const b = E.budgets(c.level);
   let h = head('Level', 'How far along your character is. A new character is level 1; your World Master says if you start higher.');
   h += '<div class="cr-row" data-row="level"><div class="cr-name">Level</div>' + btn('\u2212', c.level > L.LEVELS[0] ? OK : { ok: false, why: 'Level ' + L.LEVELS[0] + ' is the lowest.' }, () => apply(L.setLevel(c, c.level - 1)), 'cr-sq', ' id="cr-lv-down" aria-label="One level down"') +
     '<span class="cr-val" id="cr-level">' + c.level + '</span>' + btn('+', c.level < L.TOP ? OK : { ok: false, why: 'Level ' + L.TOP + ' is the highest.' }, () => apply(L.setLevel(c, c.level + 1)), 'cr-sq', ' id="cr-lv-up" aria-label="One level up"') +
     '<div class="cr-line1">Level ' + c.level + ' gives ' + pl(b.aspects, 'Aspect point') + ', ' + pl(b.scores, 'score point') + ' and ' + pl(b.ap, 'Ability Point') + '.</div></div>';
-  h += head('A curse, if you want one', 'A curse gives Ability Points at the start and takes something else away. It has one of three ranks. The list of curses is not written yet: your World Master names yours.');
-  h += sel(L.CURSE_AP.map((n, r) => ({ v: String(r), t: r ? 'Rank ' + r + ': +' + n + ' Ability Points' : 'No curse' })).slice(1), c.curse ? String(c.curse) : '', v => apply(L.setCurse(c, v)), 'No curse', 'cr-curse');
-  if (c.curse) h += '<p class="cr-card" id="cr-curse-card">' + esc(L.curseWords(c.curse)) + '</p>';
+  h += head('A curse, if you want one', L.CURSES ? 'A curse gives Ability Points at the start, or a boon in their place, and takes something else away. It has one of three ranks. There are sixty-four written curses, and each has a boon, a bane and an end.' : 'A curse gives Ability Points at the start and takes something else away. It has one of three ranks. Your World Master names yours.');
+  h += sel(L.CURSE_AP.map((n, r) => ({ v: String(r), t: !r ? 'No curse' : c.curseId && r === c.curse ? 'Rank ' + r + ': its boon, no points' : 'Rank ' + r + ': +' + n + ' Ability Points' })).slice(1), c.curse ? String(c.curse) : '', v => apply(L.setCurse(c, v)), 'No curse', 'cr-curse');
+  if (c.curse) h += '<p class="cr-card" id="cr-curse-card">' + esc(L.curseWords(c.curse, !!c.curseId)) + '</p>' + whichCurse();
+  if (L.CURSES) h += '<div class="cr-chips"><a class="cr-b cr-a" id="cr-curse-page" href="curses.html" target="_blank" rel="noopener">Read all sixty-four</a></div>';
   h += head('Class', 'A class is a list of abilities you may take. Hold three of them and you earn its label: the name of that class on your sheet. Tap a class to hear it and to see its abilities. A greyed class asks a higher level, and says which.');
-  let first = null, openNow = 0; for (const k of R.classes) { const m = L.minLevel(k.name, c.curse); if (m != null) { if (first == null || m < first) first = m; if (m <= c.level) openNow++; } }
+  let first = null, openNow = 0; for (const k of R.classes) { const m = L.minLevel(k.name, L.paid(c)); if (m != null) { if (first == null || m < first) first = m; if (m <= c.level) openNow++; } }
   if (!openNow && first != null) h += '<p class="cr-card" id="cr-noclass">At level ' + c.level + ' no class can be held yet: the first ones come at level ' + first + '. Two ways on: raise the level above, or tap a class and press Choose for me, which sets your level ' + c.level + ' points on its road. Your Ability ' + (b.ap === 1 ? 'Point' : 'Points') + ' can buy a build type on the Abilities step.</p>';
   return h + browser('a');
 }
@@ -1003,21 +1067,35 @@ function pageArms() {
 }
 
 // ---------------------------------------------------------------- step 5: weapon and armour
+// first the training, which costs Ability Points, then what is worn, which costs none
+function pageArmour() {
+  let h = '';
+  if (E.ABIL) {
+    const of = k => E.ARMS_LIST.filter(e => e.grp === k), Q = E.ABIL.rules;
+    h += head('Armour: what you are trained in', 'The Proficiency of an armour or a shield, 1 Ability Point each. It is what lets you wear that armour now, or when you find it in play. In these lines AP is Armor Potential, your Absorb, and EP is Evasion Potential, your Evade.') + what(Q.armour) + rowsOf('arms', of('Armour')) +
+      '<div class="cr-sub">Shields</div>' + what(Q.shield) + rowsOf('arms', of('Shields')) +
+      fold('wself', 'arms', 'Armour of the self', of('Armour of the self'), what(Q.self) + '<ul class="cr-small cr-rules">' + Q.self_rules.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' + rowsOf('arms', of('Armour of the self')));
+  }
+  const chip = (g, name, onG, f, key) => { const r = onG ? OK : L.can({ ok: E.canGear(c, g).ok, why: E.canGear(c, g).why });
+    return btn('<span class="cr-worn">' + esc(name) + (r.ok ? '' : '<small>' + esc(r.why) + '</small>') + '</span>', r, f, onG ? 'cr-on' : r.ok ? '' : 'cr-off', ' data-' + key + '="' + esc(name) + '" aria-pressed="' + onG + '"'); };
+  h += head('What you wear now', 'Armour is found, bought or won in play, so wearing it costs no Ability Point. Only the zone struck counts.') + '<div class="cr-chips">' + E.ARMOURS.map(a => chip(a, a.class, (c.armour || 'None') === a.class, () => apply(L.armour(c, a.class)), 'armour')).join('') + '</div>';
+  h += '<div class="cr-sub">Shield</div><p class="cr-what">Optional. Tap again to put it down.</p><div class="cr-chips">' + E.SHIELDS.map(s => chip(s, s.name, c.shield === s.name, () => apply(L.shield(c, s.name)), 'shield')).join('') + '</div>';
+  return h + bareLine();
+}
+const bareLine = () => { const t = L.untrainedLine(c); return t ? '<p class="cr-card cr-bare">' + esc(t) + '</p>' : ''; };
 function pageGear() {
   let h = head('One weapon', 'Your first weapon is free, and it is your first Proficiency. Each class of weapon asks a score or two.');
   h += '<div class="cr-chips">' + E.WEAPONS.map(w => { const onW = c.weapon === w.class, r = onW ? OK : L.can({ ok: E.canWeapon(c, w).ok, why: E.canWeapon(c, w).why });
     return btn(esc(w.class), r, () => apply(L.weapon(c, w.class)), onW ? 'cr-on' : '', ' data-weapon="' + esc(w.class) + '"'); }).join('') + btn('Pick one for me', OK, () => apply(L.pickWeapon(c)), 'cr-go', ' id="cr-weapon-me"') + '</div>';
-  if (c.weapon) { const w = E.WEAPONS.find(x => x.class === c.weapon); if (w) h += '<p class="cr-small">Proficiency gives: ' + esc(w.proficiency_gives) + '</p>'; }
+  if (c.weapon) { const w = E.WEAPONS.find(x => x.class === c.weapon); if (w) h += '<p class="cr-small" id="cr-prof">Proficiency gives: ' + esc((E.ABIL && (E.ARMS_LIST.find(x => x.kind === 'proficiency' && x.cls === w.class) || {}).text) || w.proficiency_gives) + '</p>'; }
   h += pageArms();
-  h += head('Armour', 'Only the zone struck counts. Armour costs no Ability Point.') + '<div class="cr-chips">' + E.ARMOURS.map(a => { const onA = (c.armour || 'None') === a.class, r = onA ? OK : L.can({ ok: E.canGear(c, a).ok, why: E.canGear(c, a).why });
-    return btn(esc(a.class), r, () => apply(L.armour(c, a.class)), onA ? 'cr-on' : '', ' data-armour="' + esc(a.class) + '"'); }).join('') + '</div>';
-  h += head('Shield', 'Optional. Tap again to put it down.') + '<div class="cr-chips">' + E.SHIELDS.map(s => { const onS = c.shield === s.name, r = onS ? OK : L.can({ ok: E.canGear(c, s).ok, why: E.canGear(c, s).why });
-    return btn(esc(s.name), r, () => apply(L.shield(c, s.name)), onS ? 'cr-on' : '', ' data-shield="' + esc(s.name) + '"'); }).join('') + '</div>';
+  h += pageArmour();
   const g = E.armourInfo(c), bits = [];
-  if (g.agility) bits.push(g.agility + ' on every Agility roll (Evade, stealth, a Strong weapon\u2019s attack)');
+  if (g.agility) bits.push(g.agility + ' on every Agility roll (Evade, stealth, and the attack with any weapon but an Ultra one)');
   if (g.stealthDisadvantage) bits.push('loud armour: a sneak rolls with disadvantage');
   if (g.material) bits.push('better material +' + g.material + ' on every zone at your level (in force until ruled)');
-  if (bits.length) h += '<p class="cr-small">' + esc(bits.join(' \u00B7 ')) + '</p>';
+  if (g.self) bits.push(g.selfNames.join(' and ') + ': ' + g.self + ' Absorb on every zone, or the worn piece where that is better');
+  if (bits.length) h += '<p class="cr-small" id="cr-gear-bits">' + esc(bits.join(' \u00B7 ')) + '</p>';
   h += head('Allure of this outfit', 'How a place takes you on sight, before a word is said.') + '<p class="cr-card" id="cr-allure">' + esc(L.allureWords(c)) + '</p>';
   return h;
 }
@@ -1050,9 +1128,9 @@ function loadText(text, from) {
   let x; try { x = L.fromText(text); } catch (e) {
     const m = 'That is not a 3MC character: ' + from + ' could not be read. Use the text of a file that \u201CDownload my character\u201D gave you.';
     if (loadOpen) loadMsg = m; else note = m; draw(); return false; }
-  snap(); c = forEra(x); const v = L.audit(c);
+  const fit = L.settle(x); snap(); c = forEra(fit.c); const v = L.audit(c);
   open = { a: null, b: null }; asking = null; step = STEPS.length - 1; loadOpen = false; loadMsg = ''; pasteDraft = '';
-  note = 'Loaded ' + (c.name ? '\u201C' + c.name + '\u201D' : 'a character') + ' from ' + from + ': it is in Create and on the Sheet. ' + (v.length ? pl(v.length, 'rule') + ' to fix: the check below lists them.' : 'Every rule holds.');
+  note = 'Loaded ' + (c.name ? '\u201C' + c.name + '\u201D' : 'a character') + ' from ' + from + ': it is in Create and on the Sheet. ' + (v.length ? pl(v.length, 'rule') + ' to fix: the check below lists them.' : 'Every rule holds.') + (fit.note ? ' ' + fit.note : '');
   draw(); return true;
 }
 function readFile(file) { const r = new FileReader(); r.onload = () => loadText(String(r.result), 'the file'); r.onerror = () => say('That file could not be read.'); r.readAsText(file); }
@@ -1062,17 +1140,19 @@ function pageKeep() {
   h += '<div class="cr-nums">' + [['HP', n.hp, '(10 + Stamina) \u00D7 level'], ['Movement', n.movement + ' ft', '25 + 5 per Stamina'], ['Ability Points spent', n.apSpent, n.tier + ' tier'], ['Class label', n.label || '\u2014', 'earned at ' + E.LABEL_AT + ' abilities']]
     .map(x => '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b><small>' + x[2] + '</small></div>').join('') + '</div>';
   if (t.line) h += '<p class="cr-small" id="cr-title-line">Title, just for the story: ' + esc(t.line) + (t.hint ? ' <span class="cr-faint">\u00B7 ' + esc(t.hint.toLowerCase()) + '</span>' : '') + '. It opens nothing and closes nothing.</p>';
-  h += '<div class="cr-nums">' + [['Head', z.head], ['Body', z.body], ['Arm', z.arm], ['Leg', z.leg]].map(x => '<div><small>Absorb \u00B7 ' + x[0] + '</small><b>' + x[1] + (x[1] > g.ceiling ? ' \u2192 ' + g.ceiling : '') + '</b><small>' + (x[1] > g.ceiling ? 'held to the ceiling' : 'armour + shield') + '</small></div>').join('') +
+  h += '<div class="cr-nums">' + [['Head', z.head, 'head'], ['Body', z.body, 'body'], ['Arm', z.arm, 'arm'], ['Leg', z.leg, 'leg']].map(x => '<div><small>Absorb \u00B7 ' + x[0] + '</small><b>' + x[1] + (x[1] > g.ceiling ? ' \u2192 ' + g.ceiling : '') + '</b><small>' + (x[1] > g.ceiling ? 'held to the ceiling' : (g.tires[x[2]] ? 'armour of the self' : 'armour') + (g.tires[x[2]] && !g.shield ? '' : ' + shield')) + '</small></div>').join('') +
     (g.evade ? '<div><small>Evade</small><b>+' + g.evade + '</b><small>small shield</small></div>' : '') + '</div>';
   { const a = E.allureOf(c); h += '<div class="cr-nums" id="cr-allure-nums">' + [['Allure \u00B7 Charisma', a.Charisma], ['Allure \u00B7 Conviction', a.Conviction]].map(x => '<div><small>' + x[0] + '</small><b>d20 ' + (x[1] + a.outfit < 0 ? '\u2212' + -(x[1] + a.outfit) : '+' + (x[1] + a.outfit)) + '</b><small>score ' + x[1] + ', outfit ' + (a.outfit < 0 ? '\u2212' + -a.outfit : '+' + a.outfit) + '</small></div>').join('') + '</div>' +
     '<p class="cr-small">Allure is never fixed: it is worked out each time from what you wear and how you carry yourself. You pick Charisma or Conviction when you roll.</p>'; }
-  h += '<p class="cr-small">Counted here: armour pieces, better material (in force until ruled) and a shield. Not yet counted: a weapon Proficiency and the main Aspect (two open questions). Strength does not add to Absorb (ruled). Deflect and your weapon\u2019s attack still go on the sheet by hand.</p>';
+  if (g.self) h += '<p class="cr-small" id="cr-self-line">' + esc(g.selfNames.join(' and ')) + ': ' + g.self + ' on every zone. On each zone the better of the two counts, this or the worn piece, and a shield adds to either. It is alive, so it tires: the second answer in a row takes \u22125, the third \u22125 with a disadvantage die. Worn armour never tires.</p>';
+  h += '<p class="cr-small">Counted here: armour pieces, better material (in force until ruled), a shield and the armour of the self. Not yet counted: a weapon Proficiency (an open question). Strength and the Aspects reach Absorb only through the armour of the self. Deflect and your weapon\u2019s attack still go on the sheet by hand.</p>';
   h += head('The check', 'Every rule the creator knows, against your whole character.');
-  h += '<div class="cr-check ' + (v.length ? 'bad' : 'good') + '" id="cr-check">' + (v.length ? '<b>Not finished:</b><ul>' + v.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<b>Every rule holds.</b>') + '</div>';
+  h += '<div class="cr-check ' + (v.length ? 'bad' : 'good') + '" id="cr-check">' + (v.length ? '<b>Not finished:</b><ul>' + v.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<b>Every rule holds.</b>') + '</div>' + bareLine();
   h += head('Keep it', 'Nothing is sent anywhere. Your character is kept in this browser only, until you remove it; a downloaded file is yours to move.');
   h += '<div class="cr-chips">' + btn('See it on the sheet', OK, () => { if (root.onCharacterReady) root.onCharacterReady(L.sheet(c)); }, 'cr-go', ' id="cr-sheet"') +
     btn('Save as a new character', OK, saveNew, '', ' id="cr-save"') + btn('Download my character', OK, download, '', ' id="cr-download"') +
     '<a class="cr-b cr-a" id="cr-play" href="play.html">Play solo with this character</a>' +
+    '<a class="cr-b cr-a" id="cr-coop" href="coop.html">Play with friends</a>' +
     (solo && solo.seed ? (v.length ? btn('Play this campaign', { ok: false, why: 'Fix what the check lists first: then your character is done, and the campaign opens.' }, () => {}, '', ' id="cr-campaign"')
       : '<a class="cr-b cr-a cr-on" id="cr-campaign" href="play.html?seed=' + encodeURIComponent(solo.seed) + '">Play this campaign</a>') : '') + '</div>';
   if (!store.set(KEY, L.toText(c))) h += '<p class="cr-small">This browser does not keep data for this page: use Download my character to keep it.</p>';
@@ -1132,7 +1212,7 @@ function draw() {
 // the kept character comes back by itself
 (function start() {
   const t = store.get(KEY);
-  if (t) { try { const x = L.fromText(t); if (!L.isBlank(x)) { c = x; note = 'Your character was kept in this browser: here it is. New starts another.'; } } catch (e) { /* not a character: start empty */ } }
+  if (t) { try { const x = L.fromText(t); if (!L.isBlank(x)) { const fit = L.settle(x); c = fit.c; note = 'Your character was kept in this browser: here it is. New starts another.' + (fit.note ? ' ' + fit.note : ''); } } catch (e) { /* not a character: start empty */ } }
   // opened for a campaign of another era: the character kept here goes to My characters first, and a new one begins
   if (solo && solo.era && c.era !== solo.era && !L.isBlank(c)) {
     if (c.era) { const a = readList(), text = L.toText(c); let n = 1; for (const x of a) n = Math.max(n, (parseInt(String(x.id).slice(1), 10) || 0) + 1);

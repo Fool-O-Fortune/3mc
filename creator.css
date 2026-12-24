@@ -79,3 +79,12 @@ summary small{font:400 13px 'Cormorant Garamond',Georgia,serif;opacity:.75}
 .rl-dice{display:flex;gap:6px}
 .rl-die{display:inline-grid;place-items:center;width:44px;height:44px;border:2px solid var(--ink);border-radius:8px;font:600 20px Cinzel,'Times New Roman',serif}
 .rl-drop{opacity:.35;text-decoration:line-through}
+.cr-hex{display:inline-grid;gap:5px;width:44px;flex:none}
+.cr-hex i{display:block;height:5px;background:currentColor}
+.cr-hex i.cr-open{background:linear-gradient(90deg,currentColor 40%,transparent 40% 60%,currentColor 60%)}
+.cr-cursed{display:grid;grid-template-columns:44px 1fr;gap:0 12px;align-items:center;border-left-color:var(--acc)}
+.cr-cursed>p{grid-column:1/-1}
+.cr-ct{font:600 19px Cinzel,'Times New Roman',serif;letter-spacing:.04em}
+.cr-worn{display:grid;text-align:left}.cr-b.cr-off[aria-disabled=true]{opacity:.62;border-style:dashed}.cr-worn small{font-style:italic}
+.cr-rules{margin:4px 0;padding-left:18px}
+.cr-bare{border-left-color:var(--acc)}

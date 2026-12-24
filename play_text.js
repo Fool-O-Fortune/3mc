@@ -241,6 +241,41 @@
       clean: ["It could not go better. Even the {beast} lets you be.", "It goes so well that {zone} hardly stirs.", "Not a thing goes wrong {at}. The {beast} has no answer.", "It works at once, and the {beast} never gets near you.", "You make it look easy. The {beast} keeps its distance.", "It works twice as well as you hoped, right {at}."],
       loss: ["It does not work. The {beast} is still there, and so is your task.", "{zone} does not play along. You pull back.", "The {beast} is in the way before you are done.", "It was worth a try. It fails {at}, and you step back.", "The idea was sound. {zone} was not the place for it.", "It comes apart {at}, under the eyes of the {beast}."]
     },
+    // ---- an ability used: {ability} is its name (or a short name for it), {Ability} the same at the start of a sentence
+    use: {
+      a_win: ["{Ability} strikes home. The {beast} loses {dmg} Hit Points.", "{Ability} catches the {beast} {at}: {dmg} to it.", "You aim {ability} at the {beast}, and it lands for {dmg}.", "The {beast} meets {ability} head on and loses {dmg}.", "{Ability} does its work. The {beast} staggers, {dmg} the worse.", "No cover {at} is enough: {ability} costs the {beast} {dmg}.", "The {beast} sees {ability} too late. It loses {dmg}.", "{zone} lights up for a moment. {Ability} takes {dmg} from the {beast}."],
+      a_loss: ["{Ability} goes wide of the {beast}.", "The {beast} is quicker than {ability}.", "{Ability} breaks on the {beast} and leaves no mark.", "You send {ability} at the {beast}. It hits only {noun}.", "The {beast} shakes off {ability}.", "{Ability} comes a moment late, and the {beast} is gone from there.", "{zone} swallows {ability} without a sound.", "The {beast} turns, and {ability} passes it by."],
+      b: ["{Ability} closes the worst of it. You stand easier {at}.", "You feel {ability} work. The pain lets go.", "{Ability} gives back what {zone} took from you.", "Breath by breath, {ability} puts you back together.", "The bleeding stops. {Ability} has done that.", "{Ability} is warm, then quick, then done. You are better.", "You use {ability}, and your hands stop shaking.", "The {beast} hurt you. {Ability} takes some of that back."],
+      c_set: ["{Ability} is ready, and the {beast} does not like it.", "You set {ability} between yourself and the {beast}.", "With {ability}, you stand differently {at}.", "{Ability} changes the shape of this fight.", "The {beast} slows for a moment. It has noticed {ability}.", "You trust {ability}, and turn to the {beast}.", "{Ability} takes hold. Now let the {beast} come.", "{zone} feels smaller to the {beast} now. {Ability} does that."],
+      c_win: ["{Ability} takes hold of the {beast}.", "The {beast} has no answer to {ability}.", "It works: {ability} is on the {beast} now.", "The {beast} falters {at}. {Ability} has it.", "{Ability} finds the weak place in the {beast}.", "The {beast} fights {ability}, and loses.", "You see it in the eyes of the {beast}: {ability} works.", "{Ability} holds, and the {beast} pays for it."],
+      c_loss: ["The {beast} shrugs off {ability}.", "{Ability} finds nothing to hold on the {beast}.", "The {beast} does not even slow. {Ability} fails.", "You try {ability}. The {beast} will not have it.", "{Ability} slips from the {beast} like water.", "The {beast} is stronger than {ability} this time.", "Nothing. The {beast} comes on through {ability}.", "{zone} stays as it was. {Ability} did not take."],
+      d: ["{Ability} does what it always does, and the {beast} cannot stop it.", "No luck is needed {at}. {Ability} is enough.", "The {beast} never had a chance to stop {ability}.", "You use {ability}. It simply works.", "{Ability} settles it before the {beast} looks up.", "What was hard {at} is easy with {ability}.", "{zone} has no answer to {ability}.", "There is nothing to try here. {Ability} does it."],
+      e_call: ["You call on {ability} for the next thing you do.", "{Ability} will help here, if you use it soon.", "You keep {ability} close and look at {noun} again.", "This is a place for {ability}.", "{Ability} gives you an idea about the {beast}.", "You think of {ability}, and see {noun} with new eyes.", "With {ability}, the odds {at} look better.", "The {beast} does not know about {ability}. You do."],
+      e_win: ["{Ability} made the difference {at}.", "Without {ability} it would have gone worse.", "You did it with {ability}, and the {beast} saw too late.", "That was {ability} at work.", "With {ability}, it went your way.", "{Ability} was the right thing for {zone}.", "The {beast} was ready for you, not for {ability}.", "You owe this one to {ability}."],
+      e_loss: ["Not even {ability} was enough {at}.", "{Ability} helped, but not enough.", "You had {ability}. The {beast} had the luck.", "With {ability} or without it, this was lost.", "{Ability} is spent, and nothing came of it.", "{zone} was too much, even with {ability}.", "You trusted {ability}, and it let you down this time.", "The {beast} got past {ability} as well."],
+      skip: ["The {beast} does not get its blow in this round.", "This time no blow comes from the {beast}.", "The {beast} cannot strike back, not yet.", "The blow of the {beast} never reaches you."],
+      self: ["The {beast} strikes, and hits itself for {dmg}.", "Confused, the {beast} tears at its own side: {dmg}.", "The blow of the {beast} finds the {beast}: {dmg} lost."],
+      back: ["The {beast} feels {dmg} of that blow itself.", "Half of the wound goes home: {dmg} to the {beast}."],
+      drain: ["What it lost, you gain.", "Its strength runs back into you."],
+      save: ["That should have been the end. {Ability} says otherwise.", "You ought to fall here. {Ability} keeps you standing.", "The {beast} thinks it is over. {Ability} is not done.", "{Ability} holds you up, by a thread."],
+      yields: ["The {beast} looks at you once more, then runs.", "The {beast} has seen enough of you. It flees.", "All fight goes out of the {beast}, and it leaves."]
+    },
+    // ---- a Fortune Die, after a lost roll
+    luck: {
+      ask: ["The dice say no. You could still ask your luck.", "That is a loss, unless luck has another word.", "It is about to go wrong. Your luck is listening.", "This would be the moment for a little luck."],
+      win: ["Luck turns the die over, and with it the moment {at}.", "It was going wrong. Then a small thing went right.", "The {beast} looks away at just the right time. Luck, nothing else.", "Your luck holds in {zone}, this once.", "Call it chance. The loss is not a loss any more.", "Something falls the right way {at}, and you use it.", "You were lost for a breath. Then luck found you.", "The {beast} had you, and then it did not."],
+      loss: ["You ask your luck, and it has nothing to say.", "The second throw is no kinder.", "Luck does not know its way through {zone}.", "The die turns over and shows the same bad news.", "Luck looks at the {beast} and stays out of it.", "You spend your luck {at}, and get nothing for it.", "It was worth asking. The answer is still no.", "Even luck will not touch this one."],
+      no: ["You keep your luck for a worse day.", "You let it stand.", "You take the loss as it is.", "Not this time. Luck can wait."]
+    },
+    // ---- between two encounters
+    rest: {
+      title: "On the road",
+      ask: ["{zone} lies ahead. You can go on, catch your breath, or sleep first.", "Nobody follows you. The road to {zone} is open, and there is time to rest.", "You stop where the road turns to {zone}. How long will you stay?", "There is a dry place to sit here, just before {zone}."],
+      go: ["You go on at once.", "You do not stop. {zone} is next.", "Rest can wait. You walk on.", "You leave while the light is good.", "There is no time to sit down.", "You drink some water and keep walking.", "You look back once, then go on to {zone}.", "The road does not wait, and nor do you."],
+      breather: ["You sit for ten minutes and see to your wounds. Then you go on.", "You bind what bleeds and drink. The road can wait ten minutes.", "Ten quiet minutes, a clean cloth, some water. It helps.", "You catch your breath out of the wind. Then you stand up again.", "You rest your back against a stone. The worst of the pain passes.", "You wash your cuts and eat a little. That is all there is time for.", "Nobody comes. For ten minutes, that is enough.", "You sit down before you fall down. It is the right choice."],
+      again: ["You sit down again, but only sleep would help you now.", "Another short stop. Your wounds need a night, not ten minutes."],
+      night: ["You sleep until the light comes back, and wake with more strength.", "You make a small fire and sleep. In the morning you hurt less.", "The night passes. You wake stiff, rested and hungry.", "You sleep like a stone. The dawn finds you stronger.", "A whole night, and nobody wakes you. You needed it.", "You sleep in your boots and wake in better shape.", "Morning comes. Your hands are steady again.", "You dream of nothing at all, and wake ready."]
+    },
     // ---- a look around before the ways: one true thing about the place, or a noise
     scout: {
       sign: {
@@ -268,6 +303,7 @@
       own_won_plain: ["In {prev} your own move got you what you wanted.", "{prev} is behind you: your own move won it.", "You left {prev} as the winner, by your own move."],
       own_lost: ["You failed in {prev}, and your own move did not save it: {own}", "{prev} is behind you. You failed there, by your own move: {own}"],
       own_lost_plain: ["You failed in {prev}, and your own move did not save it.", "{prev} is behind you. You failed there, by your own move."],
+      pow_won: ["In {prev}, {ability} settled it for you, by {way}.", "{prev} is behind you, won by {way}, with {ability}.", "You left {prev} as the winner, by {way}: {ability} did it."],
       own_fight: ["It was your own move that opened the fight for you.", "In that fight, your own move made the difference."],
       fled: ["You ran from the {pbeast}.", "You had to flee the {pbeast}."],
       hurt: ["You are still hurt from the fight there.", "Your wounds from {prev} ache."],
@@ -280,6 +316,7 @@
       tick: ["{zone} grows more restless.", "Your failure stirs {zone} further.", "The place is more awake than before."],
       warn: ["Now all of {zone} knows you are here. Be careful.", "{zone} is fully awake to you now. One more mistake will cost you.", "You feel it: the whole place has turned its attention to you.", "The warning is plain: {zone} will not stay quiet much longer."],
       hazard: ["{zone} turns on you. From now on you roll two dice here and keep the lower.", "The danger of {zone} breaks loose. Here, you now roll twice and keep the worse.", "{zone} has had enough of you. Each roll here is now the lower of two dice."],
+      rest: ["{zone} did not sleep while you did.", "The night gave {zone} time to stir.", "While you slept, something in {zone} woke up.", "A night is long, and {zone} used all of it."],
       affront: ["Word of it runs through {zone}.", "The insult stirs the whole place.", "All of {zone} is a little more awake for it."],
       calm: ["Your clean work calms {zone} a little.", "{zone} settles: you were too neat to notice.", "The place grows quieter after that."]
     },
@@ -391,6 +428,7 @@
     recall: {
       held: ["In {zone} you chose to {act}. It worked.", "Back in {zone}, you chose to {act}. It worked."],
       lost: ["In {zone} you tried to {act}. It failed.", "Back in {zone}, you tried to {act}. It failed."],
+      pow_held: ["In {zone} you used {ability}, and it worked.", "Back in {zone}, {ability} was all you needed."],
       own_held: ["In {zone} you made your own move: {own} It worked.", "Back in {zone}, you made your own move: {own} It worked."],
       own_held_plain: ["In {zone} you made your own move, and it worked.", "Back in {zone}, your own move worked."],
       own_lost: ["In {zone} you made your own move: {own} It failed.", "Back in {zone}, you made your own move: {own} It failed."],

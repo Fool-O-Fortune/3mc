@@ -54,6 +54,26 @@
       "A look around is a small bet: one tick if it fails, the higher of two dice on your next roll here if it works. It is not one of your tries.",
       "You look with Awareness, once an encounter. Won, your next roll here keeps the better of two dice. Lost, the clock moves by one."
     ],
+    first_power: [
+      "Your abilities do what the rulebook says, as far as this game can play it. The strip at the top shows what is left of each pool.",
+      "An ability costs what its text asks: a cast, miracle levels, a use. A night of rest brings it all back.",
+      "Each ability in the list says what it does here. The grey ones say why they do not work now."
+    ],
+    first_edge: [
+      "An edge is an advantage die: two dice on the next roll that fits, the higher kept. You get one edge in each encounter, so choose it well.",
+      "One edge an encounter. It waits for the first roll with a score it fits, and then it is used, won or lost.",
+      "That is an edge: your next fitting roll keeps the better of two dice. There is one for each encounter."
+    ],
+    first_luck: [
+      "A Fortune Die rolls your lost d20 again, with an advantage die. Each point of Luck is one. One die for each roll, no more.",
+      "You may spend a Fortune Die on a roll you just lost. The other side keeps its die, and you roll yours again, two dice, the higher kept.",
+      "Luck comes after the dice: spend a Fortune Die, and your d20 is thrown again with advantage. Used dice come back slowly, at night."
+    ],
+    first_rest: [
+      "A night gives back half your full Hit Points and every pool, and it adds a tick to the clock of the next zone. A breather gives back less, and costs nothing.",
+      "Sleep heals and fills your pools, but the next zone stirs while you sleep: one tick. Ten minutes of rest cost no tick, once between two nights.",
+      "Three choices on the road: go on, ten minutes, or a night. Only the night costs a tick, and only the night brings back your casts and miracles."
+    ],
     first_door: [
       "This is Allure: how a place takes you on sight. It rolls once, never above 25, and you must beat it with Charisma or Conviction and your outfit. It costs no try.",
       "A place judges you before you speak, once for each zone. Beat its total and you are welcome; by {open} or more you are admired. Lose by {open} or more and the clock gains a tick.",
@@ -186,6 +206,41 @@
       "Last round, and you are ahead. Guard: its blow takes the lower of two dice, and you keep your lead.",
       "You have hurt it more than it hurt you, and this is the last round. Guard and let the count stand.",
       "Ahead with one round to go. Guard: a blow of yours adds little now, a blow of its own could turn it."
+    ],
+    adv_sure: [
+      "{Ability} is a sure thing here. It needs no roll at all.",
+      "Look at your abilities: {ability} settles this without a die.",
+      "No dice needed: use {ability}."
+    ],
+    adv_heal: [
+      "You have {hp} of {hpmax} Hit Points, and {ability} can give some back.",
+      "Before anything else, think of {ability}: you stand at {hp} of {hpmax} Hit Points.",
+      "You are badly hurt ({hp} of {hpmax}). {Ability} would help."
+    ],
+    adv_spell: [
+      "{Ability} hits harder than your blow: about {dmg} against {blow} a round, with {pct} to land.",
+      "Use {ability}: {pct} to land, and about {dmg} a round counting the misses. Your blow gives about {blow}.",
+      "The numbers favour {ability} over a blow: about {dmg} a round against {blow}. It lands {pct}."
+    ],
+    adv_luck: [
+      "A Fortune Die has {pct} to turn this into a win.",
+      "Spend a die and the chance is {pct}. Let it stand and it is lost for sure.",
+      "The other side keeps its die, so the count is simple: {pct} with a Fortune Die."
+    ],
+    adv_rest_night: [
+      "Sleep. You have {hp} of {hpmax} Hit Points, and the night gives back half of the full number for one tick.",
+      "Take the night: {hp} of {hpmax} Hit Points is too few to walk on with. It costs one tick.",
+      "The night is worth its tick: you hold {hp} of {hpmax} Hit Points."
+    ],
+    adv_rest_breather: [
+      "Take the ten minutes. They cost no tick, and you have {hp} of {hpmax} Hit Points.",
+      "A breather is free, and you are hurt: {hp} of {hpmax} Hit Points.",
+      "Sit down for ten minutes: some Hit Points back, and no tick."
+    ],
+    adv_rest_go: [
+      "Go on. You need nothing that a night would give you, and a night costs a tick.",
+      "Nothing to mend. Walk on, and leave the clock alone.",
+      "You are fit enough. Go on at once."
     ],
     adv_fight_attack: [
       "Attack. Your blow lands {hit}; its blow lands {foe}.",
