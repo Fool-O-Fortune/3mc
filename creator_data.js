@@ -8,7 +8,7 @@
 (function (root) {
 'use strict';
 
-var BACKGROUND_RULE = 'A background gives three things and no number: a trade (advantage on rolls of that trade outside a fight), one person who remembers you, and one aim. Alternatively, roll a d100 and let the fates decide.';
+var BACKGROUND_RULE = 'A background gives three things and no number: a trade (advantage on rolls of that trade outside a fight), one person who remembers you, whom you name yourself, and one aim. Alternatively, roll a d100 and let the fates decide.';
 var BACKGROUND_HEAD = ['No.', 'Background', 'Trade', 'An aim to start from'];
 var BACKGROUNDS = [
   [1, 'Acolyte', 'Rites, hymns and holy days', 'See what you were taught to believe', 'The temple where you were an acolyte'],

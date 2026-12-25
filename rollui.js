@@ -19,7 +19,7 @@ function show(x, who) {
 }
 function draw() {
   const last = st.log[0];
-  host.innerHTML = '<p class="cr-small">One blow: both sides roll at once. The number each side adds is held to the ceiling of its level, no total reads above 33, steps of 5 come after the ceiling. Made-up numbers only while testing.</p>' +
+  host.innerHTML = '<p class="cr-small">One blow: both sides roll at once. The number each side adds is held to the ceiling of its level, no total reads above 33, steps of 5 come after the ceiling.</p>' +
     '<h3>Way to read the die</h3>' + seg('way', [['dice', 'Dice'], ['fixed', 'Fixed (10)'], ['cards', 'Cards (20 a player)']], st.way) +
     '<div class="rl-grid"><section><h3>Attacker</h3>' + num('level', 'a', 'Level', 1, 30) + num('number', 'a', 'Attack number', 0, 20) +
     seg('zone', [['body', 'Body 0'], ['limb', 'Arm or leg −5'], ['head', 'Head −5 dis.']], st.a.zone) +

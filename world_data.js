@@ -2865,7 +2865,7 @@ p|11|Somebody else gets to {H} first, with a better story and a faster {mount}.`
 1|dog|A dog that has chosen you already.
 2|share|A tenth of whatever comes of it, for as long as it comes.
 1|song|A song with your name in it. It is catchy, and that cannot be undone.
-2|armour|Old {armour} that has saved {num} people and would like a rest.
+2|armour|Old {armour}. It has saved {num} people, and would like a rest.
 1|truth|The answer to one question, and no lie in it, for once.
 3|jewel|A stone the size of a tooth, which {she} would rather not have in the {house}.
 1|table|A place at the table in {T}, with your own cup on the hook.

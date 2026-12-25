@@ -4387,7 +4387,7 @@
       "{up:thing}: yours, unless somebody says something. Nobody says anything.",
       "You make room for {thing} between the bread and the socks.",
       "Everything is good for something, and one day {thing} will be, too.",
-      "Your pack gets a new neighbour for the rope: {thing}.",
+      "There is something new in your pack: {thing}.",
       "You lift {thing} with two fingers first, and then with the whole hand.",
       "You try how {thing} {t:sits|sit} in the hand. Well enough.",
       "{up:thing} {t:changes|change} from something that is here to something that you have.",
@@ -4471,7 +4471,7 @@
       "{who} {holds|hold} on to {thing} until the last of the {coins} is counted.",
       "There are {coins} fewer in your purse, and in your pack there {t:is|are} {thing}.",
       "“You will not be sorry,” {says}, and {gives|give} you {thing}.",
-      "[poor] It takes nearly everything you have, and {thing} {t:is|are} yours.",
+      "[poor] It takes a good part of what you have, and {thing} {t:is|are} yours.",
       "[rich] {coins}, and you do not even look into your purse. {up:thing} {t:is|are} yours.",
       "[night] {who} {sells|sell} you {thing} by lamplight, which is when one should not buy."
     ],
@@ -5423,12 +5423,12 @@
     ],
     "begin.land": [
       "This land is called {land}, and the name means “{meaning}”. {landtext} {history}",
-      "You are in {land}. In the old tongue that is “{meaning}”. {landtext} {history}",
-      "{land}, says the last sign you saw: “{meaning}”. {landtext} {history}",
+      "You are in the land of {land}. In the old tongue that is “{meaning}”. {landtext} {history}",
+      "The land is called {land}, said the last sign you saw: “{meaning}”. {landtext} {history}",
       "They call this land {land}, for “{meaning}”. {landtext} {history}",
       "Somebody once wrote “{meaning}” across this land, and it became a name: {land}. {landtext} {history}",
-      "{land} is what the map says, and in the old tongue it says “{meaning}”. {landtext} {history}",
-      "This is {land}, or “{meaning}”, if you ask the old people. {landtext} {history}",
+      "The map calls the whole land {land}, and in the old tongue that says “{meaning}”. {landtext} {history}",
+      "This land is {land}, or “{meaning}”, if you ask the old people. {landtext} {history}",
       "All of it, as far as you can see, is {land}. It means “{meaning}”. {landtext} {history}",
       "The name of the land is {land}. Whoever gave it the name meant “{meaning}”. {landtext} {history}"
     ],
@@ -9719,7 +9719,7 @@
       "It is close to home for {hm}: {other} is {tie}.",
       "You should have thought of that. {other} is {tie}.",
       "It matters to {whom}, for {other} is {tie}.",
-      "They have something in common, {who} and {other}: {tie}.",
+      "There is something between {who} and {other}: {tie}.",
       "Between {whom} and {other} there is more than you had thought. {up:other} is {tie}.",
       "For {whom}, {other} is not just anybody, but {tie}."
     ],

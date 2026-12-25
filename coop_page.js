@@ -170,7 +170,7 @@
       if (g.c[i]) { var c = C.uncut(g.c[i]); box.append(el('div', 'small', '\u2713 ' + n + ' is in' + (c.name === n ? '' : ', with ' + c.name) + ', level ' + c.level + '.')); return; }
       var b = el('button', 'name', 'I am ' + n); b.type = 'button'; b.setAttribute('data-name', i); b.setAttribute('aria-pressed', String(picked === i)); b.onclick = function () { picked = i; lobby(); }; box.append(b);
     });
-    $('lobWhere').textContent = 'The campaign of the seed \u201c' + g.s + '\u201d: ' + a.era + '. Who lives there: ' + a.people + '. It starts in ' + a.start + '.'; if (!on) charBox('slotLobby'); if ($('makeOne')) $('makeOne').href = 'creator.html?era=' + encodeURIComponent(a.era) + '&seed=' + encodeURIComponent(g.s);
+    $('lobWhere').textContent = 'The campaign of the seed \u201c' + g.s + '\u201d: ' + a.era + '. Who lives there: ' + a.people + '. It starts in ' + a.start + '.'; if (!on) { charBox('slotLobby'); var mine = P.character(charIn).name, twin = g.c.some(function (x) { return x && C.uncut(x).name === mine; }), old = $('twin'); if (old) old.remove(); if (twin) { $('change').open = true; $('who').append(el('div', 'small', mine + ' is already at this table. Choose another hero below, or bring a second one of that name.')); $('who').lastChild.id = 'twin'; } } if ($('makeOne')) $('makeOne').href = 'creator.html?era=' + encodeURIComponent(a.era) + '&seed=' + encodeURIComponent(g.s);
     $('join').textContent = picked >= 0 ? 'Join as ' + g.n[picked] : 'Join'; hands();
   }
   $('joinHere').onclick = function () { joining = true; picked = -1; lobby(); };

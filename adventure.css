@@ -151,7 +151,7 @@ input { font: inherit; min-width: 0; }
 
 @media (min-width: 700px) { #tale { padding: 10px 30px 0; } #before { padding: 4px 26px 0; } #after { padding: 0 26px 22px; } #say { --edge: 26px; } #top { padding-left: 16px; } #dBody { padding: 8px 26px 26px; } #dHead { padding-left: 28px; } .t3-adventure #adv #top button { min-height: 54px; } #tBar { width: 110px; } .t3-adventure #adv #top .quick { display: flex; align-items: center; gap: 9px; width: auto; padding: 0 15px; } #top .quick span { display: block; } }
 @media (min-width: 1100px) { body { --read: 21px; } body[data-size="1"] { --read: 19px; } body[data-size="3"] { --read: 25px; } #begin { padding-top: 0; } .plate { margin-bottom: 26px; padding: 22px 22px 22px; } .plate p { font-size: 21px; } .doors { gap: 18px; } #adv { margin-top: var(--t3-top, 40px); } .playing #adv { margin-top: 0; } }
-@media (max-width: 699px) { #tBar { width: 48px; } }
+@media (max-width: 699px) { #tBar { width: 48px; } #note { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 66px); } .playing #after { padding-bottom: 72px; } }
 @media (max-width: 374px) { #tale { padding: 4px 14px 0; } #before, #after { padding-left: 10px; padding-right: 10px; } #say { --edge: 9px; } #tBar { width: 38px; } #tPlace b { font-size: 15.5px; } #tPlace span, #tCoins { font-size: 14.5px; } .aspects { gap: 6px; } .aspects section { padding: 6px 7px; } }
 @media (max-height: 520px) { .mapinfo { max-height: 50%; min-height: 0; } .mapwrap { min-height: 150px; } }
 @media (prefers-reduced-motion: reduce) { #drawer, .t3-adventure .door.waiting small { animation: none; } #tBar u { transition: none; } }

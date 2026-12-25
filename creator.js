@@ -154,7 +154,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
   // every gift a character is born with: its own, its race's, its parents'
   function birthGifts(c) {
     const out = [], pre = presetOf(c); if (pre) out.push({ name: (c.mutation === pre.name ? 'Mutation, ' : 'Variation, ') + pre.name, what: presetText(pre), price: '' });
-    else if (c.gift) out.push({ name: 'Gift of birth', what: c.gift, price: priceOf(c.people) });
+    else if (c.gift) out.push({ name: 'Gift of birth', what: String(c.gift).replace(/^None\. The budgets of the game are the human scale\.?/, 'none. Every other people is measured against yours.'), price: priceOf(c.people) });
     const add = (label, ref) => { const p = refRow(c.era, ref); if (p && p.gift) out.push({ name: label + ' (' + refWords(ref) + ')', what: p.gift, price: priceOf(p.people) }); };
     if (c.race) add('Gift of its race', c.race);
     (c.parents || []).forEach((r, i) => add(i ? 'Second parent' : 'First parent', r));
@@ -546,7 +546,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
       return out; }
     if (c.level < ml) { out.state = 'blocked'; out.missing = shortfall(name, c.level, paid(c));
       out.text = 'Blocked at level ' + c.level + ': ' + LABEL_WORDS + ' can be held from level ' + ml + (mlc != null && mlc < ml ? ', or from level ' + mlc + ' with a curse of rank ' + rank + (CURSES ? ' named with your World Master' : '') : '') + '. ' +
-        (out.missing.length ? 'It asks ' + out.missing.join('; ') + '.' : '') + apex + ' What to do: raise the level on page 2, or tap a class that is not greyed.'; return out; }
+        (out.missing.length ? 'It asks ' + out.missing.join('; ') + '.' : '') + apex + ' What to do: raise the level on page 2, or press Next. A class can wait.'; return out; }
     const d = doorOf(c, name); out.missing = d.missing;
     if (c.classes[st] && c.classes[st] !== name) out.other = c.classes[st];
     if (d.ok && !out.other) { out.state = 'open'; out.text = 'Open to you now. Take three of its abilities and ' + LABEL_WORDS + ' is yours.'; }
@@ -658,7 +658,10 @@ function makeLogic(E, R, DATA, CAMP, F) {
     const u = E.untrained(c); if (!u.length) return '';
     return 'You ' + (u.some(x => x.slot === 'armour') ? 'wear armour' : 'carry a shield') + ' you are not trained in. Missing: ' + u.map(x => x.name + ' (' + (x.lacks.length ? plain(x.lacks.join(', ')) : E.left(c).ap < 1 ? '1 Ability Point, and none is free' : '1 Ability Point, and one is free') + ')').join(' and ') + '. ' + (u.some(x => x.slot === 'armour') ? 'The armour still protects you, but you take \u22125 on attacks, Evade and stealth.' : 'You keep it. The rulebook does not say what that costs: ask your World Master.');
   }
-  function pickWeapon(c0) { const w = weaponFor(c0, c0.classes.base || (c0.aim && (chainsFor(c0.aim)[0] || [])[0]) || null); if (!w) return no('No weapon class fits your scores yet: most ask a point of Agility or Strength.'); const r = rearm(c0, w); return yes(r.c, 'Picked for you: a ' + w + ' weapon.' + (r.note ? ' ' + r.note : '')); }
+  // what every closed weapon class still asks, the nearest first
+  const weaponAsks = c => E.WEAPONS.map(w => ({ w: w.class, r: E.canWeapon(c, w) })).filter(x => !x.r.ok).map(x => ({ w: x.w, asks: String(x.r.why).split(' \u00B7 ').map(t => plain(t).replace(/^needs /, '')) })).map(x => Object.assign(x, { far: x.asks.reduce((n, t) => n + Math.min(...((t.match(/\d+/g) || [9]).map(Number))), 0) })).sort((a, b) => a.asks.length - b.asks.length || a.far - b.far);
+  const BARE_HANDS = 'Without one you fight with your bare hands, for d4 \u2212 1.';
+  function pickWeapon(c0) { const w = weaponFor(c0, c0.classes.base || (c0.aim && (chainsFor(c0.aim)[0] || [])[0]) || null); if (!w) { const n = weaponAsks(c0)[0]; return no('Your points hold no weapon class yet.' + (n ? ' The nearest is ' + n.w + ', which still asks ' + n.asks.join(' and ') + ': move a point on page 2.' : '') + ' ' + BARE_HANDS); } const r = rearm(c0, w); return yes(r.c, 'Picked for you: a ' + w + ' weapon.' + (r.note ? ' ' + r.note : '')); }
   // the choice an ability holds: the pool is what its own text says
   function choiceSpec(cls, ab) {
     if (/learn one tier-1 ability from any other base/i.test(ab.effect || '')) {
@@ -753,9 +756,9 @@ function makeLogic(E, R, DATA, CAMP, F) {
     if (k && k.type !== 'parents' && !c.kind) return k.type === 'size' ? 'Now choose its size.' : k.type === 'variation' ? 'Now choose its variation.' : 'Now choose its kind.';
     if (step === 0) return !c.era ? 'Start here: choose an era.' : !c.people ? (lineOpen ? 'Now choose its kind in the second list.' : 'Now choose a people.') : !c.background ? 'Now choose a background, or roll a d100.' : 'This step is done. Press Next for your level and your points.';
     if (step === 1) return !c.main ? 'Set your level, then mark one main Aspect.' : l.aspects > 0 ? pl(l.aspects, 'Aspect point') + ' left to place.' : l.scores > 0 ? pl(l.scores, 'score point') + ' left to place.' : 'Your points are placed. Press Next to see which classes stand on them.';
-    if (step === 2) return c.classes.base ? 'Take its abilities here, or press Next for the others.' : 'Tap a class to hear it and to take its abilities. A class can wait: press Next for your other abilities.';
+    if (step === 2) return c.classes.base ? 'Take its abilities here, or press Next for the others.' : 'Tap a class to read it and to take its abilities. A class can wait: press Next for your other abilities.';
     if (step === 3) return l.ap > 0 ? pl(l.ap, 'Ability Point') + ' left: a build type, a perk, a spell or a miracle, or a class ability. Points may also be kept for later.' : 'Every Ability Point is spent. Press Next for your weapon.';
-    if (step === 4) return !c.weapon ? 'Pick one weapon: it comes free, with its Proficiency.' : 'Press Next for the last check.';
+    if (step === 4) return !c.weapon && weaponAsks(c).length === E.WEAPONS.length ? 'No weapon class is open to your points yet. Move one on page 2, or press Next and fight with your bare hands.' : !c.weapon ? 'Pick one weapon: it comes free, with its Proficiency.' : 'Press Next for the last check.';
     return audit(c).length ? 'Fix what the check lists (Back takes you there), then keep your character.' : 'Every rule holds. Keep your character: save it, download it, or play.';
   }
   // every ability or gift that holds a choice, with its pool (for the report and the tests)
@@ -770,7 +773,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
   return { evil, evilLine, sinOf, sinsOf, setSin,  allureWords, allureLine, fresh, adopt, toText, fromText, isBlank, peoplesOf, alsoOf, background, giftChoice, setEra, setPeople, setGiftPick, setBackground, rollBackground,
     peopleLines, lineOf, kindsOf, kindShown, peopleWords, bare, priceOf, raceOptions, refWords, birthGifts, giftPool, isDraft, familyNotes, setLine, setKind, nameKind, setRace, setMutation, variationsOf, presetOf, presetText, sizeChange, setParent, setRandom, randomName, surprise,
     audit, tidy, attempt, repair, orderProblem, chainsFor, needOptions, plan, plansFor, fits, construct, build, minInfo, minLevel, shortfall, apWords,
-    doorOf, classState, ability, abilityState, leave, setDoor, setLevel, setCurse, paid, pickCurse, drawCurse, curseOf, CURSES, MIRACLE_RULE, settle, untrainedLine, setMain, aspect, score, buildType, perk, magic, arm, weapon, armour, shield, pickWeapon,
+    doorOf, classState, ability, abilityState, leave, setDoor, setLevel, setCurse, paid, pickCurse, drawCurse, curseOf, CURSES, MIRACLE_RULE, settle, untrainedLine, setMain, aspect, score, buildType, perk, magic, arm, weapon, armour, shield, pickWeapon, weaponAsks, BARE_HANDS,
     choiceSpec, pick, technique, chooseForMe, voice, btLine, who, sheet, aimLine, hint, allChoices, plain,
     STEPS, TOP, LEVELS, TECH, TECH_BT, CURSE_AP, curseWords, LABEL_WORDS, can: r => ({ ok: r.ok, why: r.ok ? '' : r.why }) };
 }
@@ -841,7 +844,7 @@ function stepper(label, val, rMinus, rPlus, onMinus, onPlus, sub, id, line) {
   return '<div class="cr-row" data-row="' + esc(id) + '"><div class="cr-name">' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' +
     btn('\u2212', rMinus, onMinus, 'cr-sq', ' aria-label="One less ' + esc(label) + '" data-minus="' + esc(id) + '"') + '<span class="cr-val" data-val="' + esc(id) + '">' + val + '</span>' +
     btn('+', rPlus, onPlus, 'cr-sq', ' aria-label="One more ' + esc(label) + '" data-plus="' + esc(id) + '"') +
-    (line ? '<div class="cr-line1">' + esc(line) + '</div>' : '') + (!rPlus.ok && rPlus.why ? '<div class="cr-why">' + esc(rPlus.why) + '</div>' : '') + '</div>';
+    (line ? '<div class="cr-line1">' + esc(line) + '</div>' : '') + (!rPlus.ok && rPlus.why ? '<div class="cr-why">' + esc(rPlus.why) + '</div>' : '') + (!rMinus.ok && rMinus.why && Number(val) >= 1 && rMinus.why !== rPlus.why ? '<div class="cr-why">Not lower: ' + esc(rMinus.why) + '</div>' : '') + '</div>';
 }
 
 // ---------------------------------------------------------------- step 1: who you are
@@ -910,7 +913,7 @@ function choiceControl(cls, ab) {
 function panel(key, k, st) {
   const name = k.name, v = L.voice(name);
   let h = '<div class="cr-panel" data-panel="' + esc(name) + '">' + (v ? '<p class="cr-quote">\u201C' + esc(v) + '\u201D</p>' : '') + '<p class="cr-state st-' + st.state + '">' + esc(st.text) + '</p><div class="cr-chips">';
-  h += btn('Choose for me', L.chainsFor(name).length ? OK : { ok: false, why: st.text }, () => apply(L.chooseForMe(c, name)), 'cr-go', ' data-cfm="' + esc(name) + '"');
+  h += btn(E.SCORES.some(s => c.scores[s]) || E.ASPECTS.some(a => c.aspects[a]) ? 'Choose for me, and move my points' : 'Choose for me', L.chainsFor(name).length ? OK : { ok: false, why: st.text }, () => apply(L.chooseForMe(c, name)), 'cr-go', ' data-cfm="' + esc(name) + '"');
   if (k.step === 'apex' && st.state !== 'blocked') h += btn(c.apexDoor ? 'Door met: the World Master said so' : 'Door not met yet', L.can(L.setDoor(c, !c.apexDoor)), () => apply(L.setDoor(c, !c.apexDoor)), c.apexDoor ? 'cr-on' : '', ' data-door="1" aria-pressed="' + !!c.apexDoor + '"');
   if (st.state === 'in') h += btn('Leave the ' + esc(name), L.can(L.leave(c, k.step)), () => apply(L.leave(c, k.step), 'You left the ' + name + ': its abilities were handed back.'), '', ' data-leave="1"');
   if (st.state === 'other') h += btn('Switch to the ' + esc(name), L.can(L.leave(c, k.step)), () => apply(L.leave(c, k.step), 'You left the ' + st.other + '. The ' + name + ' is open: take its abilities below.'), '', ' data-switch="1"');
@@ -975,7 +978,7 @@ function cursePart() {
 // ---------------------------------------------------------------- step 3: the class, on the Aspects and scores that stand now
 function pageClass() {
   const b = E.budgets(c.level), state = new Map(R.classes.map(k => [k.name, L.classState(c, k.name).state])), now = R.classes.filter(k => ['in', 'open', 'other'].includes(state.get(k.name))), near = R.classes.filter(k => state.get(k.name) === 'notyet' && k.step === 'base');
-  let h = '<p class="cr-small">A class is a list of abilities you may take. Hold three of them and you earn its label: the name of that class on your sheet. Tap a class to hear it and to see its abilities.</p>', first = null, openNow = 0;
+  let h = '<p class="cr-small">A class is a list of abilities you may take. Hold three of them and you earn its label: the name of that class on your sheet. Tap a class to read it and to see its abilities.</p>', first = null, openNow = 0;
   for (const k of R.classes) { const m = L.minLevel(k.name, L.paid(c)); if (m != null) { if (first == null || m < first) first = m; if (m <= c.level) openNow++; } }
   if (!openNow && first != null) h += '<p class="cr-card" id="cr-noclass">At level ' + c.level + ' no class can be held yet: the first ones come at level ' + first + '. Read them now, or press Next: your Ability ' + (b.ap === 1 ? 'Point buys' : 'Points buy') + ' a build type, a perk or a spell on the page after this one.</p>';
   const group = (id, title, what, list) => { if (!list.length) return ''; const gid = 'now' + id, isOpen = groups[gid] != null ? groups[gid] : true;
@@ -993,7 +996,7 @@ function pagePoints() {
     (c.aim ? '<p class="cr-card" id="cr-aim">' + esc(L.aimLine(c)) + '</p><div class="cr-chips">' + btn('Choose for me: the ' + esc(c.aim), OK, () => apply(L.chooseForMe(c, c.aim)), 'cr-go', ' id="cr-cfm-points"') + '</div>' : '') + '</details>';
   h += head('Main Aspect', 'Pick one of the three. Under it a score may reach twice the Aspect, and a roll with one of its scores adds the Aspect too.');
   h += '<div class="cr-chips">' + E.ASPECTS.map(a => btn(a + (c.main === a ? ' \u00B7 main' : ''), OK, () => apply(L.setMain(c, a)), c.main === a ? 'cr-on' : '', ' data-main="' + a + '" aria-pressed="' + (c.main === a) + '"')).join('') + '</div>';
-  h += head('Aspect points', 'Body, Mind and Spirit are the three roots of a character. A score can never pass its Aspect.');
+  h += head('Aspect points', 'Body, Mind and Spirit are the three roots of a character. A score stops at its Aspect, or at twice the Aspect under the main one.');
   h += E.ASPECTS.map(a => stepper(a, c.aspects[a], L.can(L.aspect(c, a, -1)), c.main ? L.can(L.aspect(c, a, 1)) : { ok: false, why: 'Mark a main Aspect first.' },
     () => apply(L.aspect(c, a, -1)), () => apply(L.aspect(c, a, 1)), E.BY_ASPECT[a].join(' \u00B7 '), a)).join('');
   h += head('Score points', 'The nine scores: what you add to a d20.' + (c.level === L.LEVELS[0] ? ' At creation two scores may go below 0, \u22122 in all, and each point below 0 gives one back.' : ''));
@@ -1123,12 +1126,13 @@ function pageGear() {
   h += '<div class="cr-chips">' + E.WEAPONS.map(w => { const onW = c.weapon === w.class, r = onW ? OK : L.can({ ok: E.canWeapon(c, w).ok, why: E.canWeapon(c, w).why });
     return btn(esc(w.class), r, () => apply(L.weapon(c, w.class)), onW ? 'cr-on' : '', ' data-weapon="' + esc(w.class) + '"'); }).join('') + btn('Pick one for me', OK, () => apply(L.pickWeapon(c)), 'cr-go', ' id="cr-weapon-me"') + '</div>';
   if (c.weapon) { const w = E.WEAPONS.find(x => x.class === c.weapon); if (w) h += '<p class="cr-small" id="cr-prof">Proficiency gives: ' + esc((E.ABIL && (E.ARMS_LIST.find(x => x.kind === 'proficiency' && x.cls === w.class) || {}).text) || w.proficiency_gives) + '</p>'; }
+  if (!c.weapon) { const l = L.weaponAsks(c); if (l.length) h += '<p class="cr-small" id="cr-asks"><b>Still closed:</b> ' + l.map(x => esc(x.w) + ' (' + esc(x.asks.join(' and ')) + ')').join(' \u00B7 ') + '. ' + esc(L.BARE_HANDS) + '</p>'; }
   h += pageArms();
   h += pageArmour();
   const g = E.armourInfo(c), bits = [];
   if (g.agility) bits.push(g.agility + ' on every Agility roll (Evade, stealth, and the attack with any weapon but an Ultra one)');
   if (g.stealthDisadvantage) bits.push('loud armour: a sneak rolls with disadvantage');
-  if (g.material) bits.push('better material +' + g.material + ' on every zone at your level (in force until ruled)');
+  if (g.material) bits.push('better material +' + g.material + ' on every zone at your level');
   if (g.self) bits.push(g.selfNames.join(' and ') + ': ' + g.self + ' Absorb on every zone, or the worn piece where that is better');
   if (bits.length) h += '<p class="cr-small" id="cr-gear-bits">' + esc(bits.join(' \u00B7 ')) + '</p>';
   h += head('Allure of this outfit', 'How a place takes you on sight, before a word is said.') + '<p class="cr-card" id="cr-allure">' + esc(L.allureWords(c)) + '</p>';
@@ -1180,7 +1184,7 @@ function pageKeep() {
   { const a = E.allureOf(c); h += '<div class="cr-nums" id="cr-allure-nums">' + [['Allure \u00B7 Charisma', a.Charisma], ['Allure \u00B7 Conviction', a.Conviction]].map(x => '<div><small>' + x[0] + '</small><b>d20 ' + (x[1] + a.outfit < 0 ? '\u2212' + -(x[1] + a.outfit) : '+' + (x[1] + a.outfit)) + '</b><small>score ' + x[1] + ', outfit ' + (a.outfit < 0 ? '\u2212' + -a.outfit : '+' + a.outfit) + '</small></div>').join('') + '</div>' +
     '<p class="cr-small">Allure is never fixed: it is worked out each time from what you wear and how you carry yourself. You pick Charisma or Conviction when you roll.</p>'; }
   if (g.self) h += '<p class="cr-small" id="cr-self-line">' + esc(g.selfNames.join(' and ')) + ': ' + g.self + ' on every zone. On each zone the better of the two counts, this or the worn piece, and a shield adds to either. It is alive, so it tires: the second answer in a row takes \u22125, the third \u22125 with a disadvantage die. Worn armour never tires.</p>';
-  h += '<p class="cr-small">Counted here: armour pieces, better material (in force until ruled), a shield and the armour of the self. Not yet counted: a weapon Proficiency (an open question). Strength and the Aspects reach Absorb only through the armour of the self. Deflect and your weapon\u2019s attack still go on the sheet by hand.</p>';
+  h += '<p class="cr-small">Counted here: armour pieces, better material, a shield and the armour of the self. A weapon Proficiency is not counted. Strength and the Aspects reach Absorb only through the armour of the self. Deflect and your weapon\u2019s attack still go on the sheet by hand.</p>';
   h += head('The check', 'Every rule the creator knows, against your whole character.');
   h += '<div class="cr-check ' + (v.length ? 'bad' : 'good') + '" id="cr-check">' + (v.length ? '<b>Not finished:</b><ul>' + v.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<b>Every rule holds.</b>') + '</div>' + bareLine();
   h += head('Keep it', 'Nothing is sent anywhere. Your character is kept in this browser only, until you remove it; a downloaded file is yours to move.');
@@ -1214,7 +1218,7 @@ function navBar() {
 function wire(el) {
   el.querySelectorAll('[data-h]').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') { say(b.getAttribute('data-why') || 'Not possible right now.'); return; } const f = handlers[b.dataset.h]; if (f) f(); }; });
   el.querySelectorAll('select[data-c],input[data-c]').forEach(x => { x.onchange = () => { const f = handlers[x.dataset.c]; if (f) f(x.value); }; });
-  el.querySelectorAll('input[data-k]').forEach(i => { i.oninput = () => { c[i.dataset.k] = i.value; keep(); mirror();
+  el.querySelectorAll('input[data-k]').forEach(i => { i.oninput = () => { if (/[<>]/.test(i.value)) i.value = i.value.replace(/[<>]/g, ''); c[i.dataset.k] = i.value; keep(); mirror();
     if (i.dataset.k === 'name') { const m = document.getElementById('cr-name-means'); if (m) m.remove(); } }; });
   el.querySelectorAll('[data-step]').forEach(b => { b.onclick = () => go(+b.dataset.step); });
   el.querySelectorAll('details[data-g]').forEach(d => { d.addEventListener('toggle', () => { groups[d.dataset.g] = d.open; }); });
