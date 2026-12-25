@@ -47,11 +47,12 @@ summary small{font:400 13px 'Cormorant Garamond',Georgia,serif;opacity:.75}
 .cr-chip.st-blocked{opacity:.5;border-style:dashed}
 .cr-chip.st-in{background:var(--acc);border-color:var(--acc);color:#fff}
 .cr-chip.st-open{border-width:2px}
+.cr-chip.st-begin{border-width:2px;border-style:dotted}
 .cr-chip.cr-look{box-shadow:inset 0 -4px 0 var(--acc)}
 .cr-chip.st-in.cr-look{box-shadow:inset 0 -4px 0 var(--ink)}
 .cr-panel{flex:0 0 100%;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-left:4px solid var(--acc);border-radius:4px;padding:6px 10px 10px;margin:2px 0 8px}
 .cr-quote{font:italic 400 19px/1.35 'Cormorant Garamond',Georgia,serif;margin:6px 0 8px}
-.cr-state{font-size:15px}.cr-state.st-open,.cr-state.st-in{font-weight:600}
+.cr-state{font-size:15px}.cr-state.st-open,.cr-state.st-in,.cr-state.st-begin{font-weight:600}
 .cr-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0}
 .cr-nums div{border:1px solid var(--ink);border-radius:4px;padding:8px;display:grid}
 .cr-nums b{font:600 24px Cinzel,'Times New Roman',serif}.cr-nums small{font-size:13px;opacity:.8}

@@ -363,6 +363,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
       if (stray >= 0) { c.classAbilities.splice(stray, 1); continue; }
       let dropped = false;
       for (const st of ['apex', 'advanced', 'base']) { const nm = c.classes[st]; if (!nm) continue; const k = CLASS[nm];
+        if (st === 'base' && k && E.unmet(c, k.needs).length) { if (!E.labelEarned(c, nm)) continue; c.classAbilities.splice(c.classAbilities.map(x => x.cls).lastIndexOf(nm), 1); dropped = true; break; }
         const bad = !k || E.unmet(c, k.needs).length || (st === 'advanced' && !E.labelEarned(c, c.classes.base)) ||
           (st === 'apex' && (!E.labelEarned(c, c.classes.advanced) || !c.apexDoor || !E.treeOf(nm).some(t => t.advanced === c.classes.advanced)));
         if (bad) { dropClass(c, st); dropped = true; break; } }
@@ -467,7 +468,8 @@ function makeLogic(E, R, DATA, CAMP, F) {
     for (const tier of tiers) for (let g = 0; freeS > 0 && g < 400; g++) { const s = tier.find(x => c.scores[x] < E.scoreCap(c, x)); if (!s) break; give(s); tier.push(tier.splice(tier.indexOf(s), 1)[0]); }
     // Ability Points, in an order the engine accepts
     const has = (cls, nm) => c.classAbilities.some(x => x.cls === cls && x.name === nm);
-    const take = (cls, ab) => { if (has(cls, ab.name) || !E.canClassAbility(c, cls, ab).ok) return false; c.classAbilities.push({ cls, name: ab.name, kind: ab.kind == null ? '' : ab.kind }); return true; };
+    const take = (cls, ab) => { if (has(cls, ab.name) || !E.canClassAbility(c, cls, ab).ok) return false; if (CLASS[cls].step === 'base' && own(c, cls) >= LABEL_AT - 1 && !E.canClass(c, cls).ok) return false;
+      c.classAbilities.push({ cls, name: ab.name, kind: ab.kind == null ? '' : ab.kind }); return true; };
     const needBT = () => { for (const t of BT_LIST) if ((p.need[t] || 0) > c.buildTypes[t] && E.canBT(c, t, 1).ok) { c.buildTypes[t]++; return true; } return false; };
     const anyAbility = () => { for (const st of ['apex', 'advanced', 'base']) { const nm = c.classes[st]; if (!nm) continue; for (const ab of E.presetOrder(CLASS[nm])) if (take(nm, ab)) return true; } return false; };
     const btOrder = BT_LIST.filter(t => ASPECT_OF[BT[t]] === p.main).concat(BT_LIST.filter(t => ASPECT_OF[BT[t]] !== p.main));
@@ -486,6 +488,8 @@ function makeLogic(E, R, DATA, CAMP, F) {
       let got = 0; for (const ab of E.presetOrder(k)) { if (got >= LABEL_AT) break; if (take(nm, ab)) got++; }
       if (got < LABEL_AT) return null;
     }
+    if (!p.chain.length && p.toward && CLASS[p.toward] && CLASS[p.toward].step === 'base' && !c.classes.base) { c.classes.base = p.toward;
+      for (const ab of E.presetOrder(CLASS[p.toward])) { if (own(c, p.toward) >= LABEL_AT - 1) break; take(p.toward, ab); } if (!own(c, p.toward)) c.classes.base = null; }
     for (let g = 0; E.left(c).ap > 0 && g < 90; g++) if (!spend()) break;
     c.weapon = weaponFor(c, lead);
     tidy(c);
@@ -533,17 +537,24 @@ function makeLogic(E, R, DATA, CAMP, F) {
     const r = E.canClass(c, name); return { ok: r.ok, missing: r.ok ? [] : String(r.why).split(' \u00B7 ').map(plain) };
   }
   const LABEL_WORDS = 'its label (the name of that class on your sheet)';
+  // a base class is followed from level 1, and its label comes with the third ability: what the label still asks of this character
+  const andList = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '';
+  const labelAsks = (c, name) => { const k = CLASS[name]; return k && k.step === 'base' ? E.unmet(c, k.needs).map(m => plain(m).replace(/^needs /, '')) : []; };
+  // may its first abilities be taken now? Only its numbers may be missing (an Aspect, a score); any other door stays shut, and a character follows one base class
+  const canBegin = (c, name) => { const k = CLASS[name]; if (!k || k.step !== 'base' || (c.classes.base && c.classes.base !== name)) return false; const d = doorOf(c, name); return !d.ok && d.missing.length === E.unmet(c, k.needs).length; };
   function classState(c, name) {
     const k = CLASS[name], st = k.step, mine = c.classes[st] === name, ml = minLevel(name, paid(c));
     let mlc = ml, rank = c.curse; for (let r = 1; r < CURSE_AP.length; r++) { const m = minLevel(name, r); if (r > paid(c) && m != null && (mlc == null || m < mlc)) { mlc = m; rank = r; } }
     const out = { state: '', min: ml, minCurse: mlc, missing: [], other: null, text: '' };
     const apex = st === 'apex' ? ' Its door is met in play, and the World Master judges it.' : '';
-    if (mine) { const n = own(c, name); out.state = 'in';
-      out.text = E.labelEarned(c, name) ? 'Yours: you hold ' + n + ' of its abilities, so ' + LABEL_WORDS + ' is earned.' : 'Yours: ' + n + ' of the ' + LABEL_AT + ' abilities that earn ' + LABEL_WORDS + '.'; return out; }
+    if (mine) { const n = own(c, name), asks = E.labelEarned(c, name) ? [] : labelAsks(c, name); out.state = 'in'; out.missing = asks;
+      out.text = E.labelEarned(c, name) ? 'Yours: you hold ' + n + ' of its abilities, so ' + LABEL_WORDS + ' is earned.' : 'Yours: ' + n + ' of the ' + LABEL_AT + ' abilities that earn ' + LABEL_WORDS + '.' + (asks.length ? ' The third asks ' + andList(asks) + '.' : ''); return out; }
     if (ml == null) { out.state = 'blocked'; const p = minInfo(name, paid(c)).plan;
       out.text = p ? 'Out of reach: no level up to ' + TOP + ' can hold ' + LABEL_WORDS + '. It asks ' + p.apNeed + ' Ability Points (' + apWords(p) + '), and level ' + TOP + ' gives ' + apAt(TOP, paid(c)) + '.' + apex
         : 'The creator cannot open this class yet. ' + (k.needs_text || '') + ' Some of what its door asks is not in the creator\u2019s lists, so your World Master writes it on the sheet. Tap another class to go on.';
       return out; }
+    if (st === 'base' && canBegin(c, name)) { out.state = 'begin'; out.missing = labelAsks(c, name);
+      out.text = 'You can begin it now: take its abilities one at a time, and ' + LABEL_WORDS + ' comes with the third' + (c.level < ml ? ', from level ' + ml : '') + '. The third asks ' + andList(out.missing) + '.'; return out; }
     if (c.level < ml) { out.state = 'blocked'; out.missing = shortfall(name, c.level, paid(c));
       out.text = 'Blocked at level ' + c.level + ': ' + LABEL_WORDS + ' can be held from level ' + ml + (mlc != null && mlc < ml ? ', or from level ' + mlc + ' with a curse of rank ' + rank + (CURSES ? ' named with your World Master' : '') : '') + '. ' +
         (out.missing.length ? 'It asks ' + out.missing.join('; ') + '.' : '') + apex + ' What to do: raise the level on page 2, or press Next. A class can wait.'; return out; }
@@ -559,7 +570,8 @@ function makeLogic(E, R, DATA, CAMP, F) {
     const i = c0.classAbilities.findIndex(x => x.cls === cls && x.name === abName);
     if (i >= 0) return attempt(c0, c => { c.classAbilities.splice(i, 1); });
     const st = classState(c0, cls);
-    if (st.state !== 'in' && st.state !== 'open') return no(st.text);
+    if (st.state !== 'in' && st.state !== 'open' && st.state !== 'begin') return no(st.text);
+    if (k.step === 'base' && own(c0, cls) >= LABEL_AT - 1 && !E.labelEarned(c0, cls)) { const asks = labelAsks(c0, cls); if (asks.length) return no('The third ability earns ' + LABEL_WORDS + ': it asks ' + andList(asks) + '.'); }
     const r = E.canClassAbility(c0, cls, ab); if (!r.ok) return no(plain(r.why) + '.');
     return attempt(c0, c => { c.classes[k.step] = cls; c.classAbilities.push({ cls, name: ab.name, kind: ab.kind == null ? '' : ab.kind }); });
   }
@@ -569,6 +581,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
     if (st.state === 'blocked') return { have: false, ok: false, why: st.min == null ? 'out of reach' : 'from level ' + st.min, tell: st.text };
     if (st.state === 'notyet') return { have: false, ok: false, why: st.missing[0] || 'not yet', tell: st.text };
     if (st.state === 'other') return { have: false, ok: false, why: 'you follow the ' + st.other, tell: st.text };
+    if (CLASS[cls].step === 'base' && own(c, cls) >= LABEL_AT - 1 && !E.labelEarned(c, cls)) { const asks = labelAsks(c, cls); if (asks.length) return { have: false, ok: false, why: 'earns the label: asks ' + andList(asks), tell: 'The third ability earns ' + LABEL_WORDS + ': it asks ' + andList(asks) + '.' }; }
     const r = E.canClassAbility(c, cls, ab); return { have: false, ok: r.ok, why: r.ok ? '' : plain(r.why) };
   }
   function leave(c0, st) { if (!c0.classes[st]) return no('No ' + st + ' class to leave.'); return attempt(c0, c => dropClass(c, st)); }
@@ -702,7 +715,7 @@ function makeLogic(E, R, DATA, CAMP, F) {
       if (!b) return no('Nothing could be filled at level ' + lv + '. Place your points by hand on page 2.');
       const why = shut && ml != null && lv >= ml ? 'The ' + name + ' waits on its door: it is met in play, and the World Master judges it. Tap "Door not met yet" when that is done, then Choose for me again.'
         : ml == null ? 'The ' + name + ' is out of reach of the creator.' : 'The ' + name + ' can be held from level ' + ml + ', and your level is ' + lv + '.';
-      note = why + ' Filled for level ' + lv + ' instead: ' + (reached ? 'a ' + reached + ', its points turned toward the ' + name + '. ' : 'no class yet, your points set on its road. ') + summary(b);
+      note = why + ' Filled for level ' + lv + ' instead: ' + (reached ? 'a ' + reached + ', its points turned toward the ' + name + '. ' : b.classes.base ? 'the ' + b.classes.base + ' begun, ' + own(b, b.classes.base) + ' of its ' + LABEL_AT + ' abilities, your points set on its road. ' : 'no class yet, your points set on its road. ') + summary(b);
     }
     b.aim = name; if (c0.giftPick) b.giftPick = c0.giftPick; b.curse = c0.curse; b.curseId = c0.curseId || 0; tidy(b);
     return yes(b, note + ' Your level did not change. Everything stays editable, and Undo takes it back.');
@@ -938,7 +951,7 @@ function panel(key, k, st) {
   return h + '</div>';
 }
 function chip(key, k) {
-  const st = L.classState(c, k.name), isOpen = open[key] === k.name, tag = st.min == null ? 'out of reach' : 'from level ' + st.min;
+  const st = L.classState(c, k.name), isOpen = open[key] === k.name, tag = st.min == null ? 'out of reach' : st.state === 'begin' ? 'begin now' : 'from level ' + st.min;
   return '<button type="button" class="cr-b cr-chip st-' + st.state + (isOpen ? ' cr-look' : '') + '" data-class="' + esc(k.name) + '" data-state="' + st.state + '" aria-expanded="' + isOpen + '" data-h="' +
     on(() => { open[key] = isOpen ? null : k.name; if (!isOpen) c.aim = k.name; note = ''; draw(); }) + '">' + esc(k.name) + ' <small>' + (st.state === 'in' ? 'yours \u00B7 ' : '') + tag + '</small></button>' + (isOpen ? panel(key, k, st) : '');
 }
@@ -994,7 +1007,7 @@ function pageClass() {
 function noClassYet() {
   const b = E.budgets(c.level); let first = null, openNow = 0;
   for (const k of R.classes) { const m = L.minLevel(k.name, L.paid(c)); if (m != null) { if (first == null || m < first) first = m; if (m <= c.level) openNow++; } }
-  return !openNow && first != null ? '<p class="cr-card" id="cr-noclass">At level ' + c.level + ' no class can be held yet: the first ones come at level ' + first + '. Read them now, or press Next: your Ability ' + (b.ap === 1 ? 'Point buys' : 'Points buy') + ' a build type, a perk or a spell on the page after this one.</p>' : '';
+  return !openNow && first != null ? '<p class="cr-card" id="cr-noclass">At level ' + c.level + ' no label can be held yet: the first ones come at level ' + first + '. A class to begin with can be begun now: open one and take its first ability. Your Ability ' + (b.ap === 1 ? 'Point also buys' : 'Points also buy') + ' a build type or a spell on the page after this one.</p>' : '';
 }
 function pageClassSimple() {
   const mine = [c.classes.base, c.classes.advanced, c.classes.apex].filter(Boolean), of = {}; for (const f of FACES) of[f.id] = { base: [], advanced: [], apex: [] }; for (const k of R.classes) of[faceOf(k)][k.step].push(k);
@@ -1008,14 +1021,14 @@ function pageClassSimple() {
   return h + '<div class="cr-blown" id="cr-face-open">' + head(f.face + ' and its kin', 'In order: the plain ones first.') + level(1, 'To begin with', STEP_WHAT.base, first, was(1) != null ? was(1) : true) + level(2, 'Further along', STEP_WHAT.advanced, g.advanced, was(2) != null ? was(2) : holds(g.advanced)) + level(3, 'The far end', STEP_WHAT.apex, g.apex, was(3) != null ? was(3) : holds(g.apex)) + '</div>';
 }
 function pageClassFull() {
-  const b = E.budgets(c.level), state = new Map(R.classes.map(k => [k.name, L.classState(c, k.name).state])), now = R.classes.filter(k => ['in', 'open', 'other'].includes(state.get(k.name))), near = R.classes.filter(k => state.get(k.name) === 'notyet' && k.step === 'base');
+  const b = E.budgets(c.level), state = new Map(R.classes.map(k => [k.name, L.classState(c, k.name).state])), now = R.classes.filter(k => ['in', 'open', 'other'].includes(state.get(k.name))), near = R.classes.filter(k => state.get(k.name) === 'notyet' && k.step === 'base'), begin = R.classes.filter(k => state.get(k.name) === 'begin');
   let h = '<p class="cr-small">A class is a list of abilities you may take. Hold three of them and you earn its label: the name of that class on your sheet. Tap a class to read it and to see its abilities.</p>', first = null, openNow = 0;
   for (const k of R.classes) { const m = L.minLevel(k.name, L.paid(c)); if (m != null) { if (first == null || m < first) first = m; if (m <= c.level) openNow++; } }
-  if (!openNow && first != null) h += '<p class="cr-card" id="cr-noclass">At level ' + c.level + ' no class can be held yet: the first ones come at level ' + first + '. Read them now, or press Next: your Ability ' + (b.ap === 1 ? 'Point buys' : 'Points buy') + ' a build type, a perk or a spell on the page after this one.</p>';
+  if (!openNow && first != null) h += '<p class="cr-card" id="cr-noclass">At level ' + c.level + ' no label can be held yet: the first ones come at level ' + first + '. A class to begin with can be begun now: open one and take its first ability. Your Ability ' + (b.ap === 1 ? 'Point also buys' : 'Points also buy') + ' a build type or a spell on the page after this one.</p>';
   const group = (id, title, what, list) => { if (!list.length) return ''; const gid = 'now' + id, isOpen = groups[gid] != null ? groups[gid] : true;
     return '<details class="cr-group" data-g="' + gid + '"' + (isOpen ? ' open' : '') + '><summary>' + title + ' <small>' + list.length + '</small></summary><p class="cr-what">' + what + '</p><div class="cr-chips">' + list.map(k => chip('a', k)).join('') + '</div></details>'; };
-  h += group('open', 'Open to you now', 'Your level, your Aspects and your scores hold them.', now) + group('near', 'With other points', 'Your level allows them, but your points stand elsewhere. Each says what it misses.', near);
-  return h + browser('a', new Set(now.concat(near).map(k => k.name)));
+  h += group('open', 'Open to you now', 'Your level, your Aspects and your scores hold them.', now) + group('begin', 'To begin now', 'Their first abilities can be taken at your level. The label comes with the third.', begin) + group('near', 'With other points', 'Your level allows them, but your points stand elsewhere. Each says what it misses.', near);
+  return h + browser('a', new Set(now.concat(begin, near).map(k => k.name)));
 }
 
 // ---------------------------------------------------------------- step 2: the level, the Aspects, the scores

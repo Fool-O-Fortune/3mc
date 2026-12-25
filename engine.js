@@ -308,7 +308,8 @@ function make(R, ABIL) {
       if (u.length) out.push(p + ': ' + u.join(', ')); }
     for (const st of ['base', 'advanced', 'apex']) { const nm = c.classes[st]; if (!nm) continue;
       if (!CLASS[nm] || CLASS[nm].step !== st) { out.push(nm + ' is not a ' + st + ' class'); continue; }
-      const u = unmet(c, CLASS[nm].needs); if (u.length) out.push(nm + ': ' + u.join(', ')); }
+      /* a base class is followed from level 1: what it asks is asked with its label, the third ability */
+      const u = st === 'base' && !labelEarned(c, nm) ? [] : unmet(c, CLASS[nm].needs); if (u.length) out.push(nm + ': ' + u.join(', ')); }
     if (c.classes.advanced && !labelEarned(c, c.classes.base)) out.push(c.classes.advanced + ' needs the base label');
     if (c.classes.apex && !labelEarned(c, c.classes.advanced)) out.push(c.classes.apex + ' needs the advanced label');
     if (c.weapon) { const w = WEAPONS.find(x => x.class === c.weapon); if (!w) out.push('unknown weapon class'); else { const r = canWeapon(c, w); if (!r.ok) out.push(c.weapon + ' weapon: ' + r.why); } }
