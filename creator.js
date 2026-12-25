@@ -813,7 +813,12 @@ try { const q = new URLSearchParams(root.location.search), seed = q.get('seed'),
 const soloLine = () => (solo.seed ? 'The campaign of the seed \u201C' + solo.seed + '\u201D is in the ' : 'This campaign is in the ') + solo.era + ': your character is made for it, so the era is set.';
 
 let c = L.fresh(), step = 0, lastStep = 0, undo = [], note = '', open = { a: null, b: null }, groups = {}, asking = null, loadOpen = false, loadMsg = '', pasteDraft = '';
-let lineSel = '', named = null;      // a grouped line open before its kind is chosen; the last random name with its meaning
+let lineSel = '', named = null;
+// the class step has two views: the simple one (four faces, each with its kin in three levels) and the full list
+const KEYV = '3mc.creator.classview.v1'; let classView = store.get(KEYV) === 'full' ? 'full' : 'simple', face = null;
+const ROGUES = ['Rogue', 'Hunter', 'Ranger', 'Bowmaster', 'Gunslinger', 'Assassin', 'Shadow Walker', 'Turnskin'];
+const FACES = [{ id: 'warrior', face: 'Warrior', line: 'Body \u00B7 the front line' }, { id: 'rogue', face: 'Rogue', line: 'Body \u00B7 the quick and the unseen' }, { id: 'wizard', face: 'Wizard', line: 'Mind' }, { id: 'cleric', face: 'Cleric', line: 'Spirit' }];
+const faceOf = k => { if (k.aspect === 'Mind') return 'wizard'; if (k.aspect === 'Spirit') return 'cleric'; const roots = k.step === 'apex' ? E.treeOf(k.name).map(t => t.advanced) : [k.name]; return roots.some(n => ROGUES.indexOf(n) >= 0) ? 'rogue' : 'warrior'; };      // a grouped line open before its kind is chosen; the last random name with its meaning
 // a tale of the open world that sent its hero here for new points: what is chosen goes back into it
 const taleOf = () => { try { const a = JSON.parse(store.get('adventure3mc.away.v1') || 'null'); return a && a.id ? a : null; } catch (e) { return null; } };
 const inTale = () => { const a = taleOf(); return a && c.level === a.level && (c.name === a.name || c.name === a.now) ? a : null; };
@@ -983,6 +988,26 @@ function cursePart() {
 
 // ---------------------------------------------------------------- step 3: the class, on the Aspects and scores that stand now
 function pageClass() {
+  const pick = v => () => { classView = v; store.set(KEYV, v); note = ''; draw(); };
+  return '<div class="cr-chips cr-views" role="group" aria-label="How the classes are shown">' + btn('Simple view', OK, pick('simple'), classView === 'simple' ? 'cr-on' : '', ' id="cr-view-simple" aria-pressed="' + (classView === 'simple') + '"') + btn('Full view', OK, pick('full'), classView === 'full' ? 'cr-on' : '', ' id="cr-view-full" aria-pressed="' + (classView === 'full') + '"') + '</div>' + (classView === 'full' ? pageClassFull() : pageClassSimple());
+}
+function noClassYet() {
+  const b = E.budgets(c.level); let first = null, openNow = 0;
+  for (const k of R.classes) { const m = L.minLevel(k.name, L.paid(c)); if (m != null) { if (first == null || m < first) first = m; if (m <= c.level) openNow++; } }
+  return !openNow && first != null ? '<p class="cr-card" id="cr-noclass">At level ' + c.level + ' no class can be held yet: the first ones come at level ' + first + '. Read them now, or press Next: your Ability ' + (b.ap === 1 ? 'Point buys' : 'Points buy') + ' a build type, a perk or a spell on the page after this one.</p>' : '';
+}
+function pageClassSimple() {
+  const mine = [c.classes.base, c.classes.advanced, c.classes.apex].filter(Boolean), of = {}; for (const f of FACES) of[f.id] = { base: [], advanced: [], apex: [] }; for (const k of R.classes) of[faceOf(k)][k.step].push(k);
+  if (face == null) { const k0 = R.classes.find(k => k.name === (open.a || mine[0])); face = k0 ? faceOf(k0) : ''; }          // the first time: the road of the class in hand, if there is one
+  let h = '<p class="cr-small">Four roads into the classes. Tap one to open it: the plain classes come first, the far ones last. A class is a list of abilities you may take; hold three of them and you earn its label.</p>' + noClassYet();
+  h += '<div class="cr-faces">' + FACES.map(f => { const g = of[f.id], all = g.base.concat(g.advanced, g.apex), own = mine.filter(n => all.some(k => k.name === n));
+    return '<button type="button" class="cr-b cr-face' + (face === f.id ? ' cr-on' : '') + '" data-face="' + f.id + '" aria-expanded="' + (face === f.id) + '" data-h="' + on(() => { face = face === f.id ? '' : f.id; note = ''; draw(); }) + '"><b>' + esc(f.face) + '</b><small>' + esc(f.line) + '</small><small>' + g.base.length + ' to begin with \u00B7 ' + g.advanced.length + ' further \u00B7 ' + g.apex.length + ' at the far end' + (own.length ? ' \u00B7 yours: ' + esc(own.join(', ')) : '') + '</small></button>'; }).join('') + '</div>';
+  const f = FACES.find(x => x.id === face); if (!f) return h;
+  const g = of[f.id], first = g.base.slice().sort((x, y) => (y.name === f.face) - (x.name === f.face)), holds = list => list.some(k => k.name === open.a || mine.indexOf(k.name) >= 0), was = n => groups['face' + f.id + n];
+  const level = (n, title, what, list, openIt) => !list.length ? '' : '<details class="cr-group" data-g="face' + f.id + n + '"' + (openIt ? ' open' : '') + '><summary>' + n + ' \u00B7 ' + title + ' <small>' + list.length + '</small></summary><p class="cr-what">' + esc(what) + '</p><div class="cr-chips">' + list.map(k => chip('a', k)).join('') + '</div></details>';
+  return h + '<div class="cr-blown" id="cr-face-open">' + head(f.face + ' and its kin', 'In order: the plain ones first.') + level(1, 'To begin with', STEP_WHAT.base, first, was(1) != null ? was(1) : true) + level(2, 'Further along', STEP_WHAT.advanced, g.advanced, was(2) != null ? was(2) : holds(g.advanced)) + level(3, 'The far end', STEP_WHAT.apex, g.apex, was(3) != null ? was(3) : holds(g.apex)) + '</div>';
+}
+function pageClassFull() {
   const b = E.budgets(c.level), state = new Map(R.classes.map(k => [k.name, L.classState(c, k.name).state])), now = R.classes.filter(k => ['in', 'open', 'other'].includes(state.get(k.name))), near = R.classes.filter(k => state.get(k.name) === 'notyet' && k.step === 'base');
   let h = '<p class="cr-small">A class is a list of abilities you may take. Hold three of them and you earn its label: the name of that class on your sheet. Tap a class to read it and to see its abilities.</p>', first = null, openNow = 0;
   for (const k of R.classes) { const m = L.minLevel(k.name, L.paid(c)); if (m != null) { if (first == null || m < first) first = m; if (m <= c.level) openNow++; } }
