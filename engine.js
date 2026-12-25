@@ -301,7 +301,7 @@ function make(R, ABIL) {
     if (l.ap < 0) out.push('Ability Points over budget by ' + (-l.ap));
     for (const s of SCORES) if (c.scores[s] > scoreCap(c, s)) out.push(s + ' ' + c.scores[s] + ' is above its cap ' + scoreCap(c, s));
     const n = negInfo(c); if (n.total < -2 || n.count > 2) out.push('negative scores: at most −2 across two scores');
-    if (n.count && c.level !== 1) out.push('negative scores only at level 1');
+    /* a score below 0 is chosen at level 1 (canScore sees to it) and is carried from then on */
     for (const t of BT_LIST) { if (c.buildTypes[t] > c.scores[BT[t]]) out.push(t + ' ' + c.buildTypes[t] + ' is above ' + BT[t]); if (c.buildTypes[t] > BT_MAX) out.push(t + ' above ' + BT_MAX); }
     for (const p of c.perks) { const k = PERK[p]; if (!k) { out.push('unknown perk ' + p); continue; }
       const u = unmet(c, k.needs); if (k.needs_perk && !c.perks.includes(k.needs_perk)) u.push('needs ' + k.needs_perk);

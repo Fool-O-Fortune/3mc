@@ -814,6 +814,10 @@ const soloLine = () => (solo.seed ? 'The campaign of the seed \u201C' + solo.see
 
 let c = L.fresh(), step = 0, lastStep = 0, undo = [], note = '', open = { a: null, b: null }, groups = {}, asking = null, loadOpen = false, loadMsg = '', pasteDraft = '';
 let lineSel = '', named = null;      // a grouped line open before its kind is chosen; the last random name with its meaning
+// a tale of the open world that sent its hero here for new points: what is chosen goes back into it
+const taleOf = () => { try { const a = JSON.parse(store.get('adventure3mc.away.v1') || 'null'); return a && a.id ? a : null; } catch (e) { return null; } };
+const inTale = () => { const a = taleOf(); return a && c.name === a.name && c.level === a.level ? a : null; };
+const LOCKED = { ok: false, why: 'Your level is earned in your tale. Spend the points it gave you, then go back.' };
 let handlers = {}, hid = 0;
 const on = f => { const id = 'h' + (hid++); handlers[id] = f; return id; };
 const snap = () => { undo.push(L.toText(c)); if (undo.length > 50) undo.shift(); lineSel = ''; };
@@ -961,8 +965,8 @@ function whichCurse() {
 function levelPart() {
   const b = E.budgets(c.level);
   let h = head('Level', 'How far along your character is. A new character is level 1; your World Master says if you start higher.');
-  h += '<div class="cr-row" data-row="level"><div class="cr-name">Level</div>' + btn('\u2212', c.level > L.LEVELS[0] ? OK : { ok: false, why: 'Level ' + L.LEVELS[0] + ' is the lowest.' }, () => apply(L.setLevel(c, c.level - 1)), 'cr-sq', ' id="cr-lv-down" aria-label="One level down"') +
-    '<span class="cr-val" id="cr-level">' + c.level + '</span>' + btn('+', c.level < L.TOP ? OK : { ok: false, why: 'Level ' + L.TOP + ' is the highest.' }, () => apply(L.setLevel(c, c.level + 1)), 'cr-sq', ' id="cr-lv-up" aria-label="One level up"') +
+  h += '<div class="cr-row" data-row="level"><div class="cr-name">Level</div>' + btn('\u2212', inTale() ? LOCKED : c.level > L.LEVELS[0] ? OK : { ok: false, why: 'Level ' + L.LEVELS[0] + ' is the lowest.' }, () => apply(L.setLevel(c, c.level - 1)), 'cr-sq', ' id="cr-lv-down" aria-label="One level down"') +
+    '<span class="cr-val" id="cr-level">' + c.level + '</span>' + btn('+', inTale() ? LOCKED : c.level < L.TOP ? OK : { ok: false, why: 'Level ' + L.TOP + ' is the highest.' }, () => apply(L.setLevel(c, c.level + 1)), 'cr-sq', ' id="cr-lv-up" aria-label="One level up"') +
     '<div class="cr-line1">Level ' + c.level + ' gives ' + pl(b.aspects, 'Aspect point') + ', ' + pl(b.scores, 'score point') + ' and ' + pl(b.ap, 'Ability Point') + '.</div></div>';
   return h;
 }
@@ -1190,7 +1194,7 @@ function pageKeep() {
   h += head('Keep it', 'Nothing is sent anywhere. Your character is kept in this browser only, until you remove it; a downloaded file is yours to move.');
   h += '<div class="cr-chips">' + btn('See it on the sheet', OK, () => { if (root.onCharacterReady) root.onCharacterReady(L.sheet(c)); }, 'cr-go', ' id="cr-sheet"') +
     btn('Save as a new character', OK, saveNew, '', ' id="cr-save"') + btn('Download my character', OK, download, '', ' id="cr-download"') +
-    '<a class="cr-b cr-a cr-go" id="cr-world" href="adventure.html#as=now">Walk into the world</a><a class="cr-b cr-a" id="cr-play" href="play.html">Play a campaign from a seed</a>' +
+    (inTale() ? '<a class="cr-b cr-a cr-go" id="cr-world" href="adventure.html">Back to your tale</a>' : '<a class="cr-b cr-a cr-go" id="cr-world" href="adventure.html#as=now">Walk into the world</a>') + '<a class="cr-b cr-a" id="cr-play" href="play.html">Play a campaign from a seed</a>' +
     '<a class="cr-b cr-a" id="cr-coop" href="coop.html">Play with friends</a>' +
     (solo && solo.seed ? (v.length ? btn('Play this campaign', { ok: false, why: 'Fix what the check lists first: then your character is done, and the campaign opens.' }, () => {}, '', ' id="cr-campaign"')
       : '<a class="cr-b cr-a cr-on" id="cr-campaign" href="play.html?seed=' + encodeURIComponent(solo.seed) + '">Play this campaign</a>') : '') + '</div>';
@@ -1205,7 +1209,9 @@ function go(i) { step = Math.max(0, Math.min(STEPS.length - 1, i)); note = ''; a
 function topBar() {
   const l = E.left(c), b = E.budgets(c.level);
   const cell = (t, v, of, id) => '<span class="' + (v < 0 ? 'cr-over' : v === 0 ? 'cr-zero' : '') + '" id="' + id + '">' + t + ' <b>' + v + '</b> of ' + of + '</span>';
-  return '<div class="cr-top"><div class="cr-budget" aria-live="polite"><span class="cr-lbl">Left to spend</span>' + cell('Aspect', l.aspects, b.aspects, 'cr-left-a') + cell('Scores', l.scores, b.scores, 'cr-left-s') + cell('Ability Points', l.ap, E.apBudget(c), 'cr-left-p') + '</div>' +
+  const a = taleOf(), same = !!inTale(), leftNow = l.aspects > 0 || l.scores > 0 || l.ap > 0;
+  const back = !a ? '' : '<div class="cr-card" id="cr-tale"><b class="cr-ct">' + esc(a.name) + '\u2019s tale waits' + (a.level ? ', level ' + esc(a.level) : '') + '</b><p class="cr-small">' + (same ? leftNow ? 'Spend what is left to spend, here below. Your tale goes on where you left it.' : 'Everything is spent. Your tale goes on where you left it.' : 'The hero on this page is somebody else, so nothing here changes that tale.') + '</p><a class="cr-b cr-a cr-go" href="adventure.html">Back to the tale</a></div>';
+  return '<div class="cr-top">' + back + '<div class="cr-budget" aria-live="polite"><span class="cr-lbl">Left to spend</span>' + cell('Aspect', l.aspects, b.aspects, 'cr-left-a') + cell('Scores', l.scores, b.scores, 'cr-left-s') + cell('Ability Points', l.ap, E.apBudget(c), 'cr-left-p') + '</div>' +
     '<ol class="cr-steps">' + STEPS.map((s, i) => '<li><button type="button" class="cr-dot' + (i === step ? ' cr-on' : '') + '" data-step="' + i + '" aria-label="Step ' + (i + 1) + ': ' + esc(s.t) + '"' + (i === step ? ' aria-current="step"' : '') + '>' + (i + 1) + '</button></li>').join('') + '</ol>' +
     (note ? '<p class="cr-note" id="cr-note" role="status">' + esc(note) + '</p>' : '') + '</div>';
 }
@@ -1279,6 +1285,7 @@ function draw() {
       if (kept) { note = '\u201C' + (c.name || 'Unnamed') + '\u201D is of another era: it waits in My characters, and here is a new one for this campaign.'; c = L.fresh(); } }
   }
   c = forEra(c);
+  if (inTale()) { const l = E.left(c); step = l.aspects > 0 || l.scores > 0 ? 1 : l.ap > 0 ? 3 : 0; lastStep = step; note = ''; }          // sent here for new points: straight to where they are spent
   const tb = document.getElementById('tLoad'); if (tb) tb.onclick = () => { loadOpen = !loadOpen; loadMsg = ''; asking = null; drawLoad(); if (loadOpen) { try { root.scrollTo(0, 0); } catch (e) { /* nothing */ } } };
   draw();
 })();

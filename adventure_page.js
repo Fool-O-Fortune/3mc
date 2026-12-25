@@ -626,7 +626,8 @@
   // ---- for the first page: end
   const openNow = tab.get('adventure3mc.open'); beginScreen(); const back = read(KEY.away, null), here = back && back.id ? back.id : openNow;
   // the same tab comes back (a reload, or the way home from the creator): straight on, without a tap
-  if (wish && !(back && back.id === wished && wish[1] === 'go')) wait(goesOn && shelf().order.length ? $('goOn') : $('walk'), grant);
+  const hero1 = back && wish && wish[1] === 'as' && wished === 'now' ? readChar(get(KEY.char)) : null, home1 = !!hero1 && !!shelf().games[back.id] && hero1.name === back.name && hero1.level === back.level;
+  if (wish && !home1 && !(back && back.id === wished && wish[1] === 'go')) wait(goesOn && shelf().order.length ? $('goOn') : $('walk'), grant);
   else if (here && shelf().games[here] && (!gift || gift === shelf().games[here].seed)) { $('begin').classList.add('coming'); fetchAll().then(() => { if (!fromCreator()) goOn(here); }, () => {}).then(() => $('begin').classList.remove('coming')); }
   else { const later = () => fetchAll().catch(() => {}); if (root.requestIdleCallback) root.requestIdleCallback(later, { timeout: 900 }); else root.setTimeout(later, 300); }
 })();

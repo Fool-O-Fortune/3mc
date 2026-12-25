@@ -28,7 +28,7 @@
     }
     if (which) {
       var h = find(which), same = h && L.toText(h.c) === L.toText(K.get()); if (h && !same && park(h.c)) K.loadText(L.toText(h.c), h.from);
-      if (h && what === 'change') { var left = K.engine.left(K.get()); K.go(left.aspects > 0 || left.scores > 0 ? 2 : left.ap > 0 ? 3 : 0); if (h.world) set(AWAY, JSON.stringify(h.world)); }          // what is changed here goes back into the tale: the open world asks for it when it opens
+      if (h && what === 'change') { var left = K.engine.left(K.get()); K.go(left.aspects > 0 || left.scores > 0 ? 1 : left.ap > 0 ? 3 : 0); if (h.world) { set(AWAY, JSON.stringify(h.world)); K.go(left.aspects > 0 || left.scores > 0 ? 1 : left.ap > 0 ? 3 : 0); } }          // what is changed here goes back into the tale: the open world asks for it when it opens
     }
     var tab = { sheet: 'tSheet', roll: 'tRoll', load: 'tLoad' }[what]; if (tab && $(tab)) $(tab).click(); try { history.replaceState(null, '', location.pathname + location.search + (tab ? '#' + what : '')); } catch (e) { /* the address stays */ }
   }
