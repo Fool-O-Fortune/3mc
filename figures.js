@@ -611,7 +611,7 @@ const SOFT = { jaw: 0.87, nose: 0.82, noseW: 0.84, brow: 0.45, lips: 1.35, chin:
 const FOLKS = {
   human: { cm: 176 }, 
   highelf: { cm: 186, x: { sh: 0.95, ww: 0.92, cw: 0.94, la: 0.88, ll: 0.9, neck: 1.12, head: 0.98 }, F: { w: 0.93, jaw: 0.86, cheek: 1.6, brow: 0.6, tip: 0.012, chin: 0.85, eyeX: 1.03 }, ears: 'point', skin: 'pale', hairs: ['long', 'long', 'half'], band: 1, beard: 0 },
-  woodelf: { cm: 174, x: { sh: 0.96, ww: 0.93, cw: 0.94, la: 0.9, ll: 0.92, neck: 1.06 }, F: { w: 0.94, jaw: 0.86, cheek: 1.5, brow: 0.7, tip: 0.008 }, ears: 'point', hairs: ['braids', 'tail', 'long'], leaf: 1, beard: 0 },
+  woodelf: { cm: 124, headK: 1.1, x: { sh: 0.96, ww: 0.93, cw: 0.94, la: 0.9, ll: 0.92, neck: 1.06 }, F: { w: 0.94, jaw: 0.86, cheek: 1.5, brow: 0.7, tip: 0.008 }, ears: 'point', hairs: ['braids', 'tail', 'long'], leaf: 1, beard: 0 },
   starelf: { cm: 184, x: { sh: 0.94, ww: 0.9, cw: 0.93, la: 0.86, ll: 0.88, neck: 1.14 }, F: { w: 0.92, jaw: 0.85, cheek: 1.5, brow: 0.5, tip: 0.012 }, ears: 'point', skin: 'blue', hairs: ['long', 'long', 'half'], hairMat: 'pale', star: 1, beard: 0 },
   stonehammer: { dwarf: 1, cm: 138, skin: 'stone', hairs: ['tail', 'bald', 'long'], beardy: [0.62, 1.15] }, ironfoot: { dwarf: 1, cm: 134, hairs: ['bald', 'crop', 'knot'], beardy: [0.5, 1.0], braided: 1, irons: 1 }, crystalson: { dwarf: 1, cm: 136, skin: 'pale', hairs: ['long', 'tail'], beardy: [0.55, 1.1], crystal: 1 },
   goblin: { cm: 118, imp: 1, F: { w: 1.1, jaw: 0.82, nose: 1.9, noseW: 1.05, tip: 0.035, brow: 1.4, mouth: 1.4, lips: 0.7, chin: 1.1, eye: 1.3, eyeX: 1.06, cheek: 1.4 }, ears: 'long', skin: 'green', hairs: ['bald', 'bald', 'tuft'], grin: 1, x: { hunch: 1 }, hunch: 0.34, beard: 0 },

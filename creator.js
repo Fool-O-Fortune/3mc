@@ -89,8 +89,8 @@ function makeLogic(E, R, DATA, CAMP, F) {
   // a people that is evil by nature carries a label; a Mutant or a Variant carries the one of its race
   const sinsOf = x => { const S = DATA.SINS || {}, k = String((x && x.race) || '').split('|')[1]; return (x && S[x.kind]) || S[k] || []; };
   const sinOf = x => { const a = sinsOf(x); return a.includes(x && x.sin) ? x.sin : a[0] || ''; };
-  const evilLine = id => { const f = FAMS.find(x => (x.row || 'group:' + x.line) === id); return !!((DATA.TRUNKS || {})[f && f.trunk] || {}).evil; };
-  const evil = x => { const f = x && famOf(x.people, x.kind), r = String((x && x.race) || '').split('|'); return !!((DATA.TRUNKS || {})[f && f.trunk] || {}).evil || !!(r[0] && ((DATA.TRUNKS || {})[(famOf(r[0], r[1]) || {}).trunk] || {}).evil); };
+  const evilLine = id => { const f = FAMS.find(x => (x.row || 'group:' + x.line) === id); return ((DATA.TRUNKS || {})[f && f.trunk] || {}).evil === true; };
+  const evil = x => { const f = x && famOf(x.people, x.kind), r = String((x && x.race) || '').split('|'); const bad = (g, k) => { const e = ((DATA.TRUNKS || {})[g && g.trunk] || {}).evil; return Array.isArray(e) ? e.includes(k) : !!e; }; return bad(f, x && x.kind) || !!(r[0] && bad(famOf(r[0], r[1]), r[1])); };
   // the first list: one line for each family the era has, then any people no family names
   function peopleLines(era) {
     const rows = peoplesOf(era), out = [], named = {};

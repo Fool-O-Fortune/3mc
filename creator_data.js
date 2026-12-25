@@ -247,7 +247,7 @@ var VOICES = {
 // "form" is how a kind reads on the sheet; without it the kind stands alone. A people no family names still shows, on a line of its own.
 var DW = 'Dwarves (Stonehammer, Ironfoot, Crystalson)', BE = 'Beastfolk, Half-Beasts (Satyrs, Centaurs, Minotaurs and so on)', EL = 'Elementals (solid, liquid, gas, plasma)',
   SP = 'Spectre (undying accursed), Legendary Soul', EN = 'Engineered (droids, clones)';
-// The tree of the peoples: eight trunks. A trunk that is evil by nature carries the label.
+// The tree of the peoples: eight trunks. A trunk that is evil by nature carries the label; a list names the only kinds of it that do.
 var TRUNKS = {
   'Homelanders': { text: 'Homelanders' },
   'Far Travelers': { text: 'Far Travelers, from other stars' },
@@ -255,7 +255,7 @@ var TRUNKS = {
   'Ælfs': { text: 'Ælfs, the lawful' },
   'Fæ': { text: 'Fæ, the chaotic' },
   'Dark Ælfs': { text: 'Dark Ælfs, evil by nature', evil: true },
-  'Demi-Fæ': { text: 'Demi-Fæ, evil by nature', evil: true },
+  'Demi-Fæ': { text: 'Demi-Fæ, what outlived its body', evil: ['Ghoul'] },
   'Æsars': { text: 'Æsars, the greater spirits' }
 };
 // each kind of Dark Ælf serves one sin: the usual one first, then those the old tales give it
