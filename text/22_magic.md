@@ -317,6 +317,22 @@ Any character, whatever their Conviction, has one plea in their life, against a 
 
 ### Ritual Magic, Glyph Magic & Runes
 
+**The Black Rite** lays a curse on somebody who is not there. It has five parts, one for each point of the star.
+
+- **The Link:** something of theirs. A hair, a tooth, a shirt, their true name.
+- **The Likeness:** a thing that stands for them. A figure, a sheet of lead, a closed jar.
+- **The Fastening:** what shuts it. A nail, a knot, a lid.
+- **The Servant:** who carries it there. One of the dead, a spirit, something hungry.
+- **The Price:** what the one who lays it gives up, and does not get back while the rite holds.
+
+Anybody can lay one. Not everybody knows how: a black rite is taught, bought or read, one kind at a time.
+
+- **To lay it:** one night for each rank. On the last night, d20 + Conviction against the target’s d20 + Conviction, wherever they are. Win, and they bear the bane of one curse of that rank (Annex, The Sixty-Four Curses). Lose, and you bear it yourself.
+- **Passion:** whoever was truly wronged by the target rolls with an advantage die.
+- **A practised hand:** a Witch, a Necromancer, a Shaman or a Ritualist needs one hour for each rank, not one night.
+- **To break it:** find one of the five parts and undo it. The curse ends at once.
+- **The other hand:** asked for by the one it is laid on, the same rite protects. While its five parts are whole, they roll against curses, spirits and possession with an advantage die.
+
 A rune is a mark that keeps working after its maker has turned away. Runed items are weapons, armour and trinkets.
 
 - **Bound Rune \~ Summon Weapon** (/1): the character inscribes runes that are linked to their unique Spirit. The runed item becomes bound to them, and they may summon it at will: it comes to find their main hand, wherever it is.
