@@ -141,13 +141,13 @@ A character has three Aspects that cover everything they can do, say or think. T
 
 - **Age:** determine an age for the player character.
 - **People:** determine an appropriate people for the player character according to the World Master’s vision. The peoples and their gifts are in 1.2.1. A gift of birth is paid for at birth: its pluses and minuses cancel, or the people has a price, paid at creation out of score points and Ability Points. A gift may stand above its Aspect, but never above the ceiling on a d20. An ability held by birth stacks with the same ability earned from a class, and it stands one degree above what the level allows: where a tier gates an ability, its born owner passes that gate one tier early.
-- **Size:** determine a size for the player character.
+- **Size:** determine a size for the player character. It goes by weight.
 
-| Size | Height | Change |
+| Size | Weight | Change |
 | --- | --- | --- |
-| Small | 2 to 5 ft | Agility +1. Weapon dice one Die Power step smaller |
-| Medium | 5 to 7 ft | None |
-| Large | 7 to 10 ft | Agility −1, Absorb +2. Weapon dice one Die Power step bigger |
+| Small | Under 80 lb | Agility +1. Weapon dice one Die Power step smaller |
+| Medium | 80 to 320 lb | None |
+| Large | 320 to 1,280 lb | Agility −1, Absorb +2. Weapon dice one Die Power step bigger |
 
 - **Background:** select the character’s background. It usually explains the aim or goal you would like to see your character achieve: discuss it with your World Master. A background gives three things and no number: a trade (advantage on rolls of that trade outside a fight), one person who remembers you, and one aim. Alternatively, roll a d100 and let the fates decide.
 

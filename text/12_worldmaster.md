@@ -140,13 +140,13 @@ First, decide the entity’s Size and Type.
 
 **Bipedal sizes** (humanoids; a tile is 5 ft)
 
-| Size | Height | Space | Change |
+| Size | Weight | Space | Change |
 | --- | --- | --- | --- |
-| Small | 2 to 5 ft | A quarter-tile upright, in formation and moving; half a tile prone; a full tile in melee | Agility +1. Weapon dice one Die Power step smaller |
-| Medium | 5 to 7 ft | Half a tile upright, in formation and moving; a full tile in melee and prone | None |
-| Large | 7 to 10 ft | A full tile upright, in formation, moving and in melee; 2 tiles prone | Agility −1, Absorb +2. Weapon dice one Die Power step bigger |
-| Colossal | 10 to 20 ft | 4 tiles upright; 2 by 4 tiles prone | As a Colossal creature |
-| Gargantuan | Over 20 ft | 9 tiles upright | As a Gargantuan creature |
+| Small | Under 80 lb | A quarter-tile upright, in formation and moving; half a tile prone; a full tile in melee | Agility +1. Weapon dice one Die Power step smaller |
+| Medium | 80 to 320 lb | Half a tile upright, in formation and moving; a full tile in melee and prone | None |
+| Large | 320 to 1,280 lb | A full tile upright, in formation, moving and in melee; 2 tiles prone | Agility −1, Absorb +2. Weapon dice one Die Power step bigger |
+| Colossal | 1,280 to 5,120 lb | 4 tiles upright; 2 by 4 tiles prone | As a Colossal creature |
+| Gargantuan | Over 5,120 lb | 9 tiles upright | As a Gargantuan creature |
 
 **Types**
 
@@ -223,7 +223,7 @@ A Variant may be born with an unusual build in place of an unusual size:
 | Ælfs | Of the Æther, and lawful. They were perfect enough to roam it beyond time, and they fight the hunger that comes with it | High Elves, Wood Elves, Star Elves, Dwarves |
 | Fæ | Of the Æther, and chaotic: fateful and eerie | Gnomes, Tall gnomes, Leprechauns, Fairies, all Beastfolk |
 | Dark Ælfs | Ælfs who gave in to the hunger. Evil by nature | Goblins, Kobolds, Orcs, Hobgoblins, Trolls, Ogres, Bugbears, Trows |
-| Demi-Fæ | The hunger that outlived its body. Evil by nature | Spectres, Skeletons, Ghouls, Revenants, the Stitched |
+| Demi-Fæ | The hunger that outlived its body. Only the ghoul is evil by nature | Spectres, Skeletons, Ghouls, Revenants, the Stitched |
 | Æsars | The greater spirits, and what they make of the world | Greater Avatars, Spirits, Legendary Souls, Elementals |
 
 **Homelanders:** Humans, Mutants and Variants, as above.
@@ -232,16 +232,16 @@ A Variant may be born with an unusual build in place of an unusual size:
 
 | People | Size | Gift |
 | --- | --- | --- |
-| Dwarves (Stonehammer, Ironfoot, Crystalson) | — | +3 and −3, placed at Session 0 |
+| Dwarves (Stonehammer, Ironfoot, Crystalson) | Medium | +3 and −3, placed at Session 0 |
 | High Elf | — | Insight +2, Agility +1, Conviction −2, Strength −1 |
-| Wood Elf | — | Conviction +2, Accuracy 2, Calisthenics 1, Insight −2, Powerlift −2, Resilience −1 |
+| Wood Elf | Small | Conviction +2, Accuracy 2, Calisthenics 1, Insight −2, Powerlift −2, Resilience −1 |
 | Star Elf | — | +3 and −3, placed at Session 0 |
 | Goblins, Kobolds | Small | Awareness +2, Insight +2, Agility −2, Strength −2. One tier of rage |
 | Orcs, Hobgoblins | Medium | Strength +2, Agility +2, Awareness −2, Insight −1, Resilience −1. One tier of rage |
 | Trolls, Ogres, Bugbears | Large | Strength +4, Resilience −2, Insight −2. One tier of rage |
-| Gnomes | — | Destiny 1, Resilience +2, Powerlift −3 |
+| Gnomes | Small | Destiny 1, Resilience +2, Powerlift −3 |
 | Tall gnomes | — | +3 and −3, placed at Session 0 |
-| Leprechauns | — | Luck 3, Powerlift −2, Stamina −1 |
+| Leprechauns | Small | Luck 3, Powerlift −2, Stamina −1 |
 | Fairies | Any humanoid-ish form | None. The budgets of the level, in any shape |
 | Beastfolk, Half-Beasts (Satyrs, Centaurs, Minotaurs and so on) | By the beast | Trade 2 score points for 1 ability, at creation only, twice at most |
 | Turtle-folk, naturally armoured | — | Natural heavy armour, irremovable and silent: Absorb 5 on the body, 2 on the arms, 2 on the legs, 1 on the head. Needs 2 Stamina and 1 Strength. Price: 4 Ability Points |
@@ -263,7 +263,7 @@ The goblinkin are the Dark Ælfs. The Trows are of their stock too: Medium, Char
 | What you see | Ælf | Dark Ælf |
 | --- | --- | --- |
 | Skin | Light green to pale purple | Dark green, red, deep purple |
-| Hands | Three fingers | Three fingers |
+| Hands | Four fingers. The ring finger holds their word | Three fingers, and a fourth that is not theirs |
 | Nature | Lawful, reasonable, alluring | Self-serving, insatiable, hollow |
 | Face | Gives nothing away | Hides nothing |
 | Eyes | On something far behind you | On what you are carrying |
@@ -284,7 +284,7 @@ The goblinkin are the Dark Ælfs. The Trows are of their stock too: Medium, Char
 
 When the sin has eaten all the rest, what is left is called a demon. Some demons serve a chief. Others follow no one. A great demon and a devil stand on the same step, and came to it by different roads: the demon climbed, the devil fell.
 
-**Warning: evil by nature.** This goes for every goblinkin and for the undead. Born hungry, never got better. You may play one against its nature. Tell your World Master before your party finds out.
+**Warning: evil by nature.** This goes for every goblinkin and for the ghoul. Born hungry, never got better. You may play one against its nature. Tell your World Master before your party finds out.
 
 **Fae** (Gnomes, Tall gnomes, Leprechauns, Fairies, and all Beastfolk). Enigmatic and unpredictable.
 
