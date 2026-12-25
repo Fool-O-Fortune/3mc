@@ -749,11 +749,14 @@
       "{up:thing} {t:has|have} changed owners, and only the new one knows.",
       "[thing] In your sleeve {thing} {t:is|are} still warm from another pocket.",
       "You go on talking about the harvest, and {thing} {t:is|are} already yours.",
-      "[nothing] You have it, whatever it is, and you have it quietly.",
       "[nothing] Your purse is a little fuller, and nobody has seen it happen.",
       "[nothing] It was money, and it was easy, and you do not look back.",
       "[nothing] The hand goes in poor and comes out richer.",
-      "[town] You let the crowd carry you off, with {thing} under your arm."
+      "[town] You let the crowd carry you off, with {thing} under your arm.",
+      "[nothing] It changes pockets, and neither pocket makes a sound.",
+      "[nothing] Three steps later you remember to breathe.",
+      "[nothing] Your fingers say thank you, and you keep your mouth shut.",
+      "[nothing] You scratch your ear with the same hand, as if it had never been anywhere else."
     ],
     "try.run.win10": [
       "You run, and after two corners nobody is running but you.",
@@ -1741,7 +1744,9 @@
       "[=help] You help, and it all falls down. {who} had been nearly done with it.",
       "You make it worse with every word, and you cannot stop.",
       "What you meant and what arrives have never met.",
-      "After that there is a silence, and it has an edge."
+      "After that there is a silence, and it has an edge.",
+      "[=joke] You tell the end first, by mistake. {who} {waits|wait} politely for the rest.",
+      "[=joke] {who} {asks|ask} you to explain it. You explain it, and now there are two people who do not laugh."
     ],
     "try.threat.win10": [
       "{who} {goes|go} pale, and {says|say} yes to things you have not asked for.",
@@ -2716,7 +2721,6 @@
     "done.gear": [
       "[=use] You use {thing}, and {it} {t:does|do} what {it} {t:is|are} for.",
       "[=use] {up:thing} {t:does|do} {its} work, and {t:does|do} not ask for thanks.",
-      "[=use] You put it to use at last, and it seems to have waited for that.",
       "[=wear] It fits as if somebody had measured you in your sleep.",
       "[=wear] It is a little wide in the shoulders. You will have to live up to it.",
       "[=wear] You put {them} on, and stand differently at once.",
@@ -2732,7 +2736,9 @@
       "It is soon done, and nobody had to help you.",
       "There is a right way to do it, and you hit on it at once.",
       "You do it, and it feels like a decision.",
-      "It takes a moment, and you are ready."
+      "It takes a moment, and you are ready.",
+      "[=use] Your hands try it one way, and then the other way, and the other way is right.",
+      "[=use] It goes so easily that somebody must have done it here before you."
     ],
     "done.body": [
       "[=eat] You eat it to the last crumb, and then the crumb.",
@@ -3152,7 +3158,19 @@
       "[night] Quietly, because of the hour, you ask about {topic}.",
       "[town] You wait until a cart has gone by, and ask about {topic}.",
       "[kind] As one asks a friend, you ask {whom} about {topic}.",
-      "[sour] Politely, which is the expensive way, you ask about {topic}."
+      "[sour] Politely, which is the expensive way, you ask about {topic}.",
+      "“Somebody told me to ask you about {topic},” you say. Nobody did.",
+      "You let {topic} fall into the talk, and watch where it rolls.",
+      "You say “{topic}”, and count how long it stays quiet.",
+      "There are questions that one can ask in passing. You try it with {topic}.",
+      "[kind] With {whom} you can leave out the weather, and you ask about {topic} at once.",
+      "[kind] “You would tell me, would you not?” you say to {whom}, and ask about {topic}.",
+      "You talk about your feet for a while, and then, all by itself, {topic} comes up.",
+      "You begin with something else, and {topic} comes after it, as if by accident.",
+      "“I know all about {topic},” you say. That usually brings out somebody who knows better.",
+      "“I have heard two stories about {topic},” you say. “Which one is yours?”",
+      "There is time for the long answer, you tell {whom}, and you ask about {topic}.",
+      "“Whom would one ask about {topic}?” you say, and look at {whom}."
     ],
     "ask.way": [
       "You ask {whom} for the way.",
@@ -3256,7 +3274,9 @@
       "{who} {pushes|push} the bread toward you before {she} {says|say} anything.",
       "[kind] {who} would ask nobody else, {she} {says|say}, and you believe it.",
       "[sour] It costs {whom} something to ask you, of all people.",
-      "[morning] {who} {has|have} been up since before the light, waiting for somebody like you."
+      "[morning] {who} {has|have} been up since before the light, waiting for somebody like you.",
+      "“{text}” It sounds as if {who} had said it to the wall first, for practice.",
+      "“{text}” {who} {stops|stop} there, and {lets|let} you walk into the rest of it."
     ],
     "told.tell": [
       "{who} {knows|know} this much.",
@@ -4008,7 +4028,21 @@
       "[=share] You share, and {who} had already been looking for a reason to be angry.",
       "[=back] {who} {has|have} calmed down again, as people do when one lets them.",
       "[=saved] {who} would not be here without you, and {knows|know} it, and {says|say} it.",
-      "[=show] It was for everybody, and {who} {thinks|think} that it was mostly for {hm}."
+      "[=show] It was for everybody, and {who} {thinks|think} that it was mostly for {hm}.",
+      "[loves] {who} {keeps|keep} the good half of the bread for you, and {says|say} that it was the smaller one.",
+      "[loves] If you fell into a well, {who} would jump first, and think of a rope afterwards.",
+      "[loves] {who} {speaks|speak} of you when you are not there, and it is all good, and rather long.",
+      "[loves] For you {who} would get up in the night, and not even sigh.",
+      "[kind] When you say something now, {who} {nods|nod} a little too early.",
+      "[kind] {who} {has|have} begun to use your name, and {uses|use} it more often than {she} {needs|need} to.",
+      "{who} had one foot turned to go. Now both of them point at you.",
+      "{who} {was|were} going to tell a story about you tonight. It has just got a better end.",
+      "{who} {lets|let} out a breath that {she} {has|have} been keeping since you came.",
+      "The crease between {whose} eyes goes away. There is still a mark where it was.",
+      "[=gift] {who} {looks|look} for the catch, on both sides, and {finds|find} none.",
+      "[=gift] {who} {asks|ask} whose it was. Yours, you say, up to a moment ago.",
+      "[=gift] “Is it my birthday?” {asks}. It is not. It is now.",
+      "[=gift] {who} {says|say} that it is too much, and {holds|hold} it a little tighter."
     ],
     "mood.down": [
       "{who} {thinks|think} a little worse of you.",
@@ -4061,7 +4095,19 @@
       "[=kept] {who} had been counting on it. You have kept it.",
       "[=show] {who} {puts|put} both hands over {her} ears, and {means|mean} you.",
       "[=news] What people tell about you has got to {whom}, and it was not the good part.",
-      "[=ruined] {who} {has|have} lost almost everything, and {looks|look} at the one who still has something."
+      "[=ruined] {who} {has|have} lost almost everything, and {looks|look} at the one who still has something.",
+      "{who} {goes|go} on smiling for a moment, as a wheel goes on turning.",
+      "{who} {folds|fold} {her} arms, and you are standing outside them.",
+      "[hates] If you were on fire, {who} would first go and fetch a chair.",
+      "[hates] {who} would sell {her} best boots to see you walk barefoot.",
+      "[hates] {who} {says|say} your name as one spits out a cherry stone.",
+      "[hates] {who} {wishes|wish} you a long journey, and {does|do} not mention the way back.",
+      "[=theft] {who} {moves|move} all that is loose out of your reach, one piece at a time.",
+      "[=theft] {who} will sew up {her} pockets tonight, and think of you at every stitch.",
+      "[=theft] {who} {asks|ask} you to turn out your sleeves, and {does|do} not say please.",
+      "[=theft] {who} {keeps|keep} one hand on {her} purse now, and {talks|talk} to you with the other.",
+      "[=theft] {who} {pats|pat} one pocket, then the other, and then {stops|stop} patting.",
+      "[=theft] It was only a small thing. {who} {looks|look} at you as if it had been the roof."
     ],
     "fear.touched": [
       "You have said the one thing that {who} {does|do} not want to hear.",
@@ -4631,7 +4677,9 @@
       "[minus poor] {coins}, and you had not many more. {who} {knows|know} it.",
       "[minus kind] You give {whom} {coins}, and {she} {tries|try} to give one back.",
       "[minus nobody] You leave {coins} there, and nobody is there to thank you. It is better so.",
-      "[minus nobody] {coins}, set down where they will be found."
+      "[minus nobody] {coins}, set down where they will be found.",
+      "[minus] {coins}, one after another, into {whose} open hand. {she} {counts|count} along, and {her} lips move.",
+      "[minus] You hold out {coins}, and {who} {is|are} quicker than your second thoughts."
     ],
     "coin.stolen": [
       "{coins} are in your pocket now, and were in another one a moment ago.",
@@ -4646,7 +4694,9 @@
       "{who} {is|are} {coins} lighter, and {has|have} a surprise coming.",
       "That was {coins}. Somebody had plans for them.",
       "Nobody has counted yet. You have: {coins}.",
-      "{coins} richer, and with one more reason to walk quickly."
+      "{coins} richer, and with one more reason to walk quickly.",
+      "[nobody] {coins}, and you keep your thumb on top, so that nothing rattles.",
+      "[nobody] {coins}. You walk a little differently afterwards, and try not to."
     ],
     "coin.silence": [
       "{who} {pays|pay} you {coins}, and you have seen nothing.",
@@ -5481,7 +5531,9 @@
       "[tired] {up:place}. You would have been glad of any place, and this is one.",
       "[poor] You arrive in {place} with nothing in your purse but room.",
       "[with] You both stop at the same moment. This is {place}.",
-      "[=road/=off] You step off the road, and into {place}."
+      "[=road/=off] You step off the road, and into {place}.",
+      "You had expected {place} further on, and nearly walk past {p:it|them}.",
+      "People describe {place} in three words, and leave out everything that you see now."
     ],
     "arrive.again": [
       "You are back at {place}.",
@@ -5650,7 +5702,9 @@
       "[pathless] There is no road to {to}. You make one, about one boot wide.",
       "[pathless] No path goes to {to}, and so you go without one.",
       "[pathless] You leave on the side where nobody ever leaves, and go {dir}.",
-      "[pathless] Nobody has ever thought {to} worth a path. It lies {dir}."
+      "[pathless] Nobody has ever thought {to} worth a path. It lies {dir}.",
+      "[wild] Behind you it gets as quiet as it was before you came. You go {dir}, toward {to}.",
+      "[wild] A bird gives notice that you are leaving. You go {dir}, toward {to}."
     ],
     "leave.off": [
       "You leave the road, and the road goes on without you.",
@@ -6146,7 +6200,6 @@
       "You would bet your hat on that corner, and sleep under the hat."
     ],
     "detail.thing": [
-      "You bend down to {thing}.",
       "You go up to {thing} and take a good look.",
       "You look at {thing} from close by.",
       "{up:thing} {t:deserves|deserve} a second look, and {t:gets|get} one.",
@@ -6163,7 +6216,6 @@
       "You give {thing} the time that nobody else has given {them}.",
       "You run your eyes over {thing}, slowly, like a hand.",
       "There {t:is|are} {thing}, and there is what one sees at the second look.",
-      "You crouch down until you are as high as {thing}.",
       "What {t:is|are} {thing} doing here? You go and see.",
       "You tip your head to one side, and then {thing} {t:makes|make} more sense.",
       "[town] People walk round you while you look at {thing}.",
@@ -6180,7 +6232,21 @@
       "[again] A second visit to {thing} does no harm.",
       "[night] In the light that you have, you go over {thing} piece by piece.",
       "[wild] There is nobody to laugh at you, and so you put your whole face close to {thing}.",
-      "[wind] You hold on to your hat with one hand, and look at {thing}."
+      "[wind] You hold on to your hat with one hand, and look at {thing}.",
+      "As one looks at a cheap horse, so you look at {thing}.",
+      "Before you do anything with {thing}, you look at {them} for three slow breaths.",
+      "From over there {thing} looked smaller, and less sure.",
+      "You come so close that nobody else could get a look at {thing}.",
+      "[day] You turn your head until the light falls on {thing} from the side, where it tells more.",
+      "[day] There is light enough to see {thing} by, and you do not waste it.",
+      "You look first at {thing}, and then at the ground round {them}. The ground often says more.",
+      "You let your eyes go past {thing}, and then look back quickly, in case {it} {t:has|have} moved.",
+      "Somebody had a reason for {thing}. You go closer, to see whether it is still there.",
+      "You had nearly gone past {thing}. Two steps back, and you are in front of {them}.",
+      "[wild] A bird watches you looking at {thing}, and seems to have seen it done better.",
+      "[wild] It is so quiet out here that you look at {thing} on tiptoe.",
+      "You look for the side of {thing} that was not meant to be seen.",
+      "One thing at a time, and this time it is {thing}."
     ],
     "detail.person": [
       "You look at {whom} a little longer than is polite.",
@@ -6214,12 +6280,13 @@
       "{weather} The birds knew it before you did.",
       "You smell it before you see it. {weather}",
       "Somebody has changed the sky while you were busy. {weather}",
-      "Everybody looks up at the same time. {weather}",
       "The day puts on another coat. {weather}",
       "{weather} It was not like that an hour ago.",
       "You hold out your hand, and look at it. {weather}",
       "The sky has thought again. {weather}",
-      "{weather} You had left the house for something else."
+      "{weather} You had left the house for something else.",
+      "You feel it on the back of your hands first. {weather}",
+      "{weather} Somewhere a door that was open is shut."
     ],
     "weather.dawn": [
       "The dark gets thin at one edge. It is dawn.",
@@ -6321,7 +6388,9 @@
       "The ground is colder than you are now. It is night.",
       "The stars are out, more of them than anybody needs.",
       "Doors are bolted, dogs are let out. It is night.",
-      "There is a moon, or there will be, once it has got over that hill."
+      "There is a moon, or there will be, once it has got over that hill.",
+      "Far off somebody calls somebody home, and then it is night.",
+      "You look down, and your hands have gone grey. You look again, and they have gone."
     ],
     "wait.short": [
       "You wait.",
@@ -6389,7 +6458,7 @@
     "seen.noticed": [
       "{who} {has|have} seen you, and {is|are} thinking about it.",
       "{who} {turns|turn} {her} head, and there you are, in the middle of the picture.",
-      "Two eyes have found you, and they are {whose}.",
+      "Two eyes have found you, and both of them belong to {whom}.",
       "{who} {looks|look} at you, then at what you are doing, and then at you again.",
       "You feel it on your skin before you see it: {who} {is|are} looking at you.",
       "{who} {stops|stop} chewing.",
@@ -7303,7 +7372,11 @@
       "{who} {says|say} that it is nothing, and {closes|close} the door.",
       "“It is like this,” {says}, and it is like this:",
       "{who} {has|have} a trouble, and the trouble is looking for a pair of legs.",
-      "You ask one question too many, and here is the answer."
+      "You ask one question too many, and here is the answer.",
+      "{who} {takes|take} you by the sleeve, and a sleeve is seldom all that people want.",
+      "You had nearly got away. {who} {remembers|remember} one small thing, and it is not small.",
+      "[kind] “You may say no,” {says}, and {smiles|smile}, and now you cannot.",
+      "[kind] “I would do it for you,” {says}, and so you learn that there is something to do."
     ],
     "thread_heard.rumour": [
       "People speak of a job that nobody wants.",
@@ -7364,7 +7437,11 @@
       "[kind] “You shall not go away with nothing,” {says}. {reward}",
       "[sour] The reward comes out last, and through the teeth. {reward}",
       "[poor] You try not to look at your empty purse. {reward}",
-      "[rich] A price is best heard by somebody who does not need it. {reward}"
+      "[rich] A price is best heard by somebody who does not need it. {reward}",
+      "“I can pay,” {says}, and {looks|look} round to see with what. {reward}",
+      "“And what does it pay?” You try to make it sound like an afterthought. {reward}",
+      "There is a silence where the price belongs, and then there is the price. {reward}",
+      "{who} {has|have} saved the best part for the end, or {thinks|think} so. {reward}"
     ],
     "frame.days": [
       "You have {days} for it.",
@@ -7408,7 +7485,9 @@
       "You had meant to think it over. You hear yourself say yes.",
       "{who} {wants|want} to explain it all once more. You say that you have got it.",
       "It is a yes. {who} {puts|put} it in {her} pocket and {does|do} up the button.",
-      "[night] In the dark you say yes, and it seems a smaller word there."
+      "[night] In the dark you say yes, and it seems a smaller word there.",
+      "{who} {has|have} not finished the sentence when you say yes, and {finishes|finish} it all the same.",
+      "“You?” {says}, and then, quickly: “You. Good.”"
     ],
     "thread_step.lead": [
       "{who} may know more about it.",
@@ -7425,7 +7504,9 @@
       "One person at {place} could make this easier: {who}.",
       "At {place} there is somebody called {who}, and {she} {knows|know} the way in.",
       "You could go straight there. Or you could first ask {whom}, at {place}.",
-      "[again] It is {who} again. Some people sit in the middle of everything."
+      "[again] It is {who} again. Some people sit in the middle of everything.",
+      "Ask {whom} first, and you will save yourself a walk.",
+      "Whoever you ask, they all send you to {whom} in the end."
     ],
     "thread_step.helped": [
       "{who} {has|have} told you what you needed, and it did not even cost much.",
@@ -7575,7 +7656,9 @@
       "[=yield] Your arm is still raised. {who} {waits|wait} to see where it will go.",
       "[=blamed] You could say one word, and {who} would be free, and you would not.",
       "[=blamed] {who} {is|are} paying for what you did. Nobody knows it but you.",
-      "[=blamed] You can go on, and nobody will ever ask. That is one of the ways."
+      "[=blamed] You can go on, and nobody will ever ask. That is one of the ways.",
+      "[=blamed] It was you, and they have {whom}. It is surprising how quiet one can be.",
+      "[=blamed] {who} {has|have} said three times that it was somebody else. {she} {is|are} right, and you are the somebody."
     ],
     "thread_done.brought": [
       "You bring it to {whom}, and it is over.",
@@ -7927,7 +8010,17 @@
       "The moment was there. You can still see it, going away.",
       "{who} {bends|bend} back further than you would have thought possible.",
       "[person] It lands on {her} sleeve, and only the sleeve will need a needle.",
-      "[person] {who} {turns|turn} it away with one hand, and {looks|look} almost sorry."
+      "[person] {who} {turns|turn} it away with one hand, and {looks|look} almost sorry.",
+      "You were sure of that one. So {was|were} {who}, and {she} {was|were} right.",
+      "You swing too early, and have to wait for the rest of it to go by.",
+      "{who} {was|were} still there when you began.",
+      "Between {whom} and your blow there is room for a second one.",
+      "[person] “Too high,” {says}, and {is|are} right.",
+      "[person] {who} {does|do} not even put down what {she} {has|have} in the other hand.",
+      "[person] You cut a button off {whom}. It rolls away, and nobody goes after it.",
+      "[person] {whose} hat comes off, and the rest of {hm} stays on.",
+      "The stone that you hit sings, and your whole arm sings with it.",
+      "It was a good blow, with nobody at the other end of it."
     ],
     "blow.answer": [
       "{who} {stops|stop} your blow.",
@@ -8294,7 +8387,11 @@
       "[=owned] “It was me,” you said here, {ago}. It got very quiet, and you can still hear how quiet.",
       "[=silent] You kept your mouth shut here, {ago}, and you hear it still.",
       "[=killed] Somebody lay here, {ago}, and had already given up. You do not stay long on that spot.",
-      "[=mended] Two people sit together here who did not, before you came by {ago}."
+      "[=mended] Two people sit together here who did not, before you came by {ago}.",
+      "This corner and you know each other, from {ago}.",
+      "What you did here {ago} has left no mark on {place}. You look for one all the same.",
+      "You could draw {place} with your eyes shut, and leave out the part with you in it.",
+      "The stones of {place} have seen you before, and have kept it to themselves."
     ],
     "recall.thing": [
       "You know {thing} from before.",
@@ -9419,7 +9516,13 @@
       "[#mountain] You lie behind a rock, and the wind looks for you until morning.",
       "[#coast] You sleep above the line where the water turns round, by about an arm.",
       "[#plain] There is nothing to sleep behind, so you lie down flat, like everything else here.",
-      "[#hills] You camp in a dip between two hills, and the wind goes by upstairs."
+      "[#hills] You camp in a dip between two hills, and the wind goes by upstairs.",
+      "Your boots stay on, and you dream all night of taking them off.",
+      "You wake up three times, and twice it was you who snored.",
+      "Something rustles all night on the other side of the fire. It turns out to be your own bag.",
+      "You dream of a bed, and in the dream somebody else is lying in it.",
+      "The ground is hard, and you are tired, and you are more tired than it is hard.",
+      "You roll up in what you have, and the night goes by without stopping."
     ],
     "seen.thief": [
       "Somebody has been at your things while you were looking the other way.",
@@ -9738,7 +9841,9 @@
       "It all happens at {place}, {dir} of here.",
       "Your way goes {dir} now, as far as {place}.",
       "You look {dir}. Somewhere there {p:is|are} {place}.",
-      "[night] You cannot see it from here, but {place} {p:lies|lie} to the {dir}."
+      "[night] You cannot see it from here, but {place} {p:lies|lie} to the {dir}.",
+      "{who} {turns|turn} you by the shoulders until you face {dir}. Somewhere in front of you {p:is|are} {place}.",
+      "“Go {dir},” {says}, “and stop when you come to {place}.”"
     ],
     "frame.warned": [
       "And now somebody knows that you are coming.",
@@ -10167,7 +10272,9 @@
       "[=freed/=captured] They tell here how you got out of {place}, and {who} {looks|look} at your wrists.",
       "[=owned] “You said that it was you,” {says}. “People do not do that.”",
       "[=gift] It is said that you give things away, and {who} {stands|stand} a little nearer.",
-      "[=lie/=covered] {who} already {knows|know} one of your stories. It was not a true one."
+      "[=lie/=covered] {who} already {knows|know} one of your stories. It was not a true one.",
+      "[=did] You are the one who had to {did}. {who} {has|have} it from a cousin's cousin.",
+      "[=did] “And then you had to {did},” {says}, and {shakes|shake} {her} head, and {wants|want} to hear it again."
     ],
     "recall.song": [
       "There is a song about it now. {who} {hums|hum} it, and {stops|stop} when {she} {sees|see} you.",

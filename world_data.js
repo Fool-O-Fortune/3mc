@@ -4108,6 +4108,10 @@ track|a trodden trail|a cart track|a service road|10
 path|a footpath|a footpath|a footpath|12
 wild|no path at all|no path at all|no path at all|15
 boat|by {boat}|by {boat}|by {boat}|10`);
+  D.DANGER_NONE = L(`
+None worth telling.
+Nothing has ever happened on it, and people are a little ashamed of that.
+The worst thing on it is the walking.`);
   D.DANGER = L(`
 None worth telling.
 Loose stones and long shadows.
@@ -4115,7 +4119,13 @@ Something has been following the last {num} travellers.
 {Raiders} ask for a toll, and are proud of being polite.
 {ten} keeps to this way.
 People go in pairs here, and even so.
-Whoever took this road last week is still on it.`);
+Whoever took this road last week is still on it.
+Some of the stones here turn under your foot, and they do not say which.
+The edge of the road has been falling off, a little every year.
+Whoever walks here alone sings loudly, to sound like two.
+The people who live near it go the long way round.
+Three went in at this end, and at the other end somebody is still waiting.
+There are more boots lying along it than feet would explain.`);
   D.BLOCKED = C(`
 The bridge is out, and the rest of it is in {Q}.|repair
 A landslide covers the way, still warm.|dig
