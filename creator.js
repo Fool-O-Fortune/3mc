@@ -1033,8 +1033,26 @@ function pagePoints() {
   h += head('Score points', 'The nine scores: what you add to a d20.' + (c.level === L.LEVELS[0] ? ' At creation two scores may go below 0, \u22122 in all, and each point below 0 gives one back.' : ''));
   h += E.ASPECTS.map(a => '<div class="cr-sub">' + a + ' ' + c.aspects[a] + (c.main === a ? ' (main)' : '') + '</div>' + E.BY_ASPECT[a].map(s =>
     stepper(s, c.scores[s], L.can(L.score(c, s, -1)), L.can(L.score(c, s, 1)), () => apply(L.score(c, s, -1)), () => apply(L.score(c, s, 1)),
-      ((DATA.SCORE_LINES && DATA.SCORE_LINES[s]) ? DATA.SCORE_LINES[s] + ' \u00B7 ' : '') + 'cap ' + E.scoreCap(c, s), s)).join('')).join('');
+      ((DATA.SCORE_LINES && DATA.SCORE_LINES[s]) ? DATA.SCORE_LINES[s] + ' \u00B7 ' : '') + 'cap ' + E.scoreCap(c, s), s, gives(s))).join('')).join('');
   return h + cursePart();
+}
+
+// what the points of one score have opened, and what its next point opens: build types, weapon classes, perks, as the rules' data has them
+let WEAPON_ASKS = null;
+function gives(s) {
+  const v = c.scores[s] || 0, and = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '', got = [], at = {}, put = (n, t) => { (at[n] = at[n] || []).push(t); };
+  const bt = ((R.core.build_types.by_score || {})[s] || {}).types || [];
+  if (bt.length) { if (v >= 1) got.push('holds ' + and(bt) + ' (build types, step 4)'); else put(1, and(bt) + ' (build types)'); }
+  if (!WEAPON_ASKS) { try { WEAPON_ASKS = L.weaponAsks(L.fresh()).map(x => ({ w: x.w, asks: x.asks.map(a => { const m = /^([A-Z][a-z]+) (\d+)$/.exec(a); return m ? { k: m[1], n: +m[2] } : null; }) })).filter(x => x.asks.every(Boolean)); } catch (e) { WEAPON_ASKS = []; } }
+  const has = a => (c.scores[a.k] !== undefined ? c.scores[a.k] || 0 : (c.aspects || {})[a.k] || 0) >= a.n;
+  for (const x of WEAPON_ASKS) { const mine = x.asks.find(a => a.k === s); if (!mine) continue; const rest = x.asks.filter(a => a !== mine && !has(a)).map(a => a.k + ' ' + a.n);
+    if (v >= mine.n) { if (!rest.length) got.push(x.w + ' weapons open'); } else put(mine.n, x.w + ' weapons' + (rest.length ? ' (with ' + and(rest) + ')' : '')); }
+  const reach = [];
+  for (const l of (R.core.perk_lines.lines || [])) for (const p of l.perks) { const n = p.needs && p.needs[s]; if (!n || Object.keys(p.needs).length !== 1) continue; if (v >= n) { if (!c.perks.some(q => (q.name || q) === p.name)) reach.push(p.name); } else put(n, 'the perk ' + p.name); }
+  if (reach.length) got.push((reach.length === 1 ? 'a perk in reach: ' : 'perks in reach: ') + and(reach.slice(0, 3)) + (reach.length > 3 ? ' and more' : ''));
+  const next = Object.keys(at).map(Number).filter(n => n > v).sort((a, b) => a - b)[0];
+  const line = got.concat(next ? ['at ' + next + ': ' + and(at[next].slice(0, 4))] : []).join(' \u00B7 ');
+  return line ? line.charAt(0).toUpperCase() + line.slice(1) + '.' : '';
 }
 
 // ---------------------------------------------------------------- step 4: abilities (build types, perks, magic)
