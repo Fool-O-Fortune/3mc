@@ -816,7 +816,9 @@ let c = L.fresh(), step = 0, lastStep = 0, undo = [], note = '', open = { a: nul
 let lineSel = '', named = null;      // a grouped line open before its kind is chosen; the last random name with its meaning
 // a tale of the open world that sent its hero here for new points: what is chosen goes back into it
 const taleOf = () => { try { const a = JSON.parse(store.get('adventure3mc.away.v1') || 'null'); return a && a.id ? a : null; } catch (e) { return null; } };
-const inTale = () => { const a = taleOf(); return a && c.name === a.name && c.level === a.level ? a : null; };
+const inTale = () => { const a = taleOf(); return a && c.level === a.level && (c.name === a.name || c.name === a.now) ? a : null; };
+// the hero of a tale may take another name here: the tale is told which one, so that it still knows its own
+const taleName = a => { if (a) store.set('adventure3mc.away.v1', JSON.stringify(Object.assign({}, a, { now: c.name }))); };
 const LOCKED = { ok: false, why: 'Your level is earned in your tale. Spend the points it gave you, then go back.' };
 let handlers = {}, hid = 0;
 const on = f => { const id = 'h' + (hid++); handlers[id] = f; return id; };
@@ -829,7 +831,7 @@ function apply(r, msg) {
 function say(why) { note = why || ''; draw(); }
 // a grouped line holds no people until its kind is chosen: the first list keeps showing it
 function applyLine(r, id) { if (apply(r) && !c.people && id) { lineSel = id; draw(); } }
-function randomName() { const r = L.randomName(c.name); if (!r.ok) { say(r.why); return; } snap(); c.name = r.name; named = r; note = ''; draw(); }
+function randomName() { const r = L.randomName(c.name); if (!r.ok) { say(r.why); return; } const a0 = inTale(); snap(); c.name = r.name; taleName(a0); named = r; note = ''; draw(); }
 function btn(label, r, f, cls, attrs) {
   return '<button type="button" class="cr-b ' + (cls || '') + '" data-h="' + on(f) + '"' + (r && !r.ok ? ' aria-disabled="true" data-why="' + esc(r.why || '') + '"' : '') + (attrs || '') + '>' + label + '</button>';
 }
@@ -1194,7 +1196,7 @@ function pageKeep() {
   h += head('Keep it', 'Nothing is sent anywhere. Your character is kept in this browser only, until you remove it; a downloaded file is yours to move.');
   h += '<div class="cr-chips">' + btn('See it on the sheet', OK, () => { if (root.onCharacterReady) root.onCharacterReady(L.sheet(c)); }, 'cr-go', ' id="cr-sheet"') +
     btn('Save as a new character', OK, saveNew, '', ' id="cr-save"') + btn('Download my character', OK, download, '', ' id="cr-download"') +
-    (inTale() ? '<a class="cr-b cr-a cr-go" id="cr-world" href="adventure.html">Back to your tale</a>' : '<a class="cr-b cr-a cr-go" id="cr-world" href="adventure.html#as=now">Walk into the world</a>') + '<a class="cr-b cr-a" id="cr-play" href="play.html">Play a campaign from a seed</a>' +
+    (inTale() ? (v.length ? btn('Back to your tale', { ok: false, why: 'Fix what the check lists first. Your tale waits.' }, () => {}, 'cr-go', ' id="cr-world"') : '<a class="cr-b cr-a cr-go" id="cr-world" href="adventure.html">Back to your tale</a>') : '<a class="cr-b cr-a cr-go" id="cr-world" href="adventure.html#as=now">Walk into the world</a>') + '<a class="cr-b cr-a" id="cr-play" href="play.html">Play a campaign from a seed</a>' +
     '<a class="cr-b cr-a" id="cr-coop" href="coop.html">Play with friends</a>' +
     (solo && solo.seed ? (v.length ? btn('Play this campaign', { ok: false, why: 'Fix what the check lists first: then your character is done, and the campaign opens.' }, () => {}, '', ' id="cr-campaign"')
       : '<a class="cr-b cr-a cr-on" id="cr-campaign" href="play.html?seed=' + encodeURIComponent(solo.seed) + '">Play this campaign</a>') : '') + '</div>';
@@ -1210,21 +1212,22 @@ function topBar() {
   const l = E.left(c), b = E.budgets(c.level);
   const cell = (t, v, of, id) => '<span class="' + (v < 0 ? 'cr-over' : v === 0 ? 'cr-zero' : '') + '" id="' + id + '">' + t + ' <b>' + v + '</b> of ' + of + '</span>';
   const a = taleOf(), same = !!inTale(), leftNow = l.aspects > 0 || l.scores > 0 || l.ap > 0;
-  const back = !a ? '' : '<div class="cr-card" id="cr-tale"><b class="cr-ct">' + esc(a.name) + '\u2019s tale waits' + (a.level ? ', level ' + esc(a.level) : '') + '</b><p class="cr-small">' + (same ? leftNow ? 'Spend what is left to spend, here below. Your tale goes on where you left it.' : 'Everything is spent. Your tale goes on where you left it.' : 'The hero on this page is somebody else, so nothing here changes that tale.') + '</p><a class="cr-b cr-a cr-go" href="adventure.html">Back to the tale</a></div>';
+  if (same) { const n = Math.max(0, l.aspects) + Math.max(0, l.scores) + Math.max(0, l.ap), bad = L.audit(c).length ? 1 : 0; if (a.left !== n || (a.bad || 0) !== bad) { a.left = n; a.bad = bad; store.set('adventure3mc.away.v1', JSON.stringify(a)); } }
+  const back = !a ? '' : '<div class="cr-card" id="cr-tale"><b class="cr-ct">' + esc(a.name) + '\u2019s tale waits' + (a.level ? ', level ' + esc(a.level) : '') + '</b><p class="cr-small">' + (same ? leftNow ? 'Spend what is left, here below, and change anything else you like. Your level stays what your tale earned. Your tale goes on where you left it.' : 'Change anything you like: scores, class, abilities, weapon, name. Your level stays what your tale earned. Your tale goes on where you left it.' : 'The hero on this page is somebody else, so nothing here changes that tale.') + '</p><a class="cr-b cr-a cr-go" href="adventure.html">Back to the tale</a></div>';
   return '<div class="cr-top">' + back + '<div class="cr-budget" aria-live="polite"><span class="cr-lbl">Left to spend</span>' + cell('Aspect', l.aspects, b.aspects, 'cr-left-a') + cell('Scores', l.scores, b.scores, 'cr-left-s') + cell('Ability Points', l.ap, E.apBudget(c), 'cr-left-p') + '</div>' +
     '<ol class="cr-steps">' + STEPS.map((s, i) => '<li><button type="button" class="cr-dot' + (i === step ? ' cr-on' : '') + '" data-step="' + i + '" aria-label="Step ' + (i + 1) + ': ' + esc(s.t) + '"' + (i === step ? ' aria-current="step"' : '') + '>' + (i + 1) + '</button></li>').join('') + '</ol>' +
     (note ? '<p class="cr-note" id="cr-note" role="status">' + esc(note) + '</p>' : '') + '</div>';
 }
 function navBar() {
   return '<div class="cr-nav">' + btn('Back', step > 0 ? OK : { ok: false, why: 'This is the first step.' }, () => go(step - 1), '', ' id="cr-back"') +
-    btn('Undo', undo.length ? OK : { ok: false, why: 'Nothing to undo yet.' }, () => { try { c = L.fromText(undo.pop()); note = 'Undone.'; } catch (e) { note = 'Nothing to undo.'; } lineSel = ''; draw(); }, '', ' id="cr-undo"') +
+    btn('Undo', undo.length ? OK : { ok: false, why: 'Nothing to undo yet.' }, () => { try { const a0 = inTale(), was = L.toText(Object.assign({}, c, { name: '' })); c = L.fromText(undo.pop()); note = 'Undone.'; if (a0 && L.toText(Object.assign({}, c, { name: '' })) === was) taleName(a0); } catch (e) { note = 'Nothing to undo.'; } lineSel = ''; draw(); }, '', ' id="cr-undo"') +
     btn('New', OK, () => { snap(); c = forEra(L.fresh()); open = { a: null, b: null }; step = 0; note = 'A new, empty character. Undo brings the last one back.'; draw(); }, '', ' id="cr-new"') +
     btn('Next', step < STEPS.length - 1 ? OK : { ok: false, why: 'This is the last step: keep your character here.' }, () => go(step + 1), 'cr-on', ' id="cr-next"') + '</div>';
 }
 function wire(el) {
   el.querySelectorAll('[data-h]').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') { say(b.getAttribute('data-why') || 'Not possible right now.'); return; } const f = handlers[b.dataset.h]; if (f) f(); }; });
   el.querySelectorAll('select[data-c],input[data-c]').forEach(x => { x.onchange = () => { const f = handlers[x.dataset.c]; if (f) f(x.value); }; });
-  el.querySelectorAll('input[data-k]').forEach(i => { i.oninput = () => { if (/[<>]/.test(i.value)) i.value = i.value.replace(/[<>]/g, ''); c[i.dataset.k] = i.value; keep(); mirror();
+  el.querySelectorAll('input[data-k]').forEach(i => { i.oninput = () => { if (/[<>]/.test(i.value)) i.value = i.value.replace(/[<>]/g, ''); { const a0 = i.dataset.k === 'name' ? inTale() : null; c[i.dataset.k] = i.value; taleName(a0); } keep(); mirror();
     if (i.dataset.k === 'name') { const m = document.getElementById('cr-name-means'); if (m) m.remove(); } }; });
   el.querySelectorAll('[data-step]').forEach(b => { b.onclick = () => go(+b.dataset.step); });
   el.querySelectorAll('details[data-g]').forEach(d => { d.addEventListener('toggle', () => { groups[d.dataset.g] = d.open; }); });

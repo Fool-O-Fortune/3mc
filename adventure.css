@@ -177,3 +177,6 @@ input { font: inherit; min-width: 0; }
 #now small { display: block; font-size: .78em; opacity: .75; letter-spacing: .02em; } #now b { font-weight: 600; }
 .tone-chapter { border-top: 1px solid rgba(216,180,92,.45); border-bottom: 1px solid rgba(216,180,92,.45); padding: .7em 0; margin: 1.2em 0; text-align: center; font-style: italic; }
 .tone-guide { border-left: 3px solid rgba(216,180,92,.6); padding-left: .8em; opacity: .92; }
+
+/* the marks for the next level: the words, then the bar, empty at none */
+#dBody .grow { height: auto; margin: .7em 0; border-radius: 0; background: none; overflow: visible; } #dBody .grow i.life { display: inline-block; flex: 1; max-width: 200px; width: auto; height: 9px; background: rgba(5, 3, 2, .8); transition: none; }
