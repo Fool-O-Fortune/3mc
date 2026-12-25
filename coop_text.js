@@ -15,8 +15,8 @@
     ],
     start_other: ["You arrive as strangers."],
     together: ["You are in this together: {names}.", "This is the tale of {names}.", "The road belongs to {names} today."],
-    plays: "{name} plays {who}, level {level}, with {hp} Hit Points.",
-    plain: "{name} is level {level}, with {hp} Hit Points.",
+    plays: "{name} plays {who}, level {level}, with {hp} Health Points.",
+    plain: "{name} is level {level}, with {hp} Health Points.",
     // ---- the ways of play_text.js as acts of one player: first as told when it works, then as told after "tries to"
     act: {
       Recovery: {
@@ -80,28 +80,28 @@
       own: ["{prev} is behind you, won by a move of {name}: {own}", "You left {prev} as winners, by a move of {name}: {own}", "In {prev} one move of {name} did it: {own}"],
       own_plain: ["{prev} is behind you, won by a move of {name}.", "In {prev} one move of {name} did it."],
       lost: ["In {prev} you failed, and the task there stays undone.", "{prev} is behind you, and you failed there.", "You left {prev} with nothing: you failed there."],
-      badly: ["{name} is badly hurt.", "{name} has lost more than half of all Hit Points.", "The wounds of {name} are deep."],
+      badly: ["{name} is badly hurt.", "{name} has lost more than half of all Health Points.", "The wounds of {name} are deep."],
       down: ["{name} is still down and must be carried.", "{name} cannot stand yet and only watches."]
     },
     // ---- a fight of the whole party against one beast
     fight: {
       start: ["{name} goes for the {beast}, and the fight is on for all of you.", "{name} attacks. The {beast} turns to face you all.", "There is no more hiding: {name} runs at the {beast}, and you follow."],
-      hit: ["The blow of {name} lands. The {beast} loses {dmg} Hit Points.", "{name} hits the {beast} for {dmg}.", "{name} strikes true: {dmg} to the {beast}."],
+      hit: ["The blow of {name} lands. The {beast} loses {dmg} Health Points.", "{name} hits the {beast} for {dmg}.", "{name} strikes true: {dmg} to the {beast}."],
       miss: ["The blow of {name} misses the {beast}.", "The {beast} turns the blow of {name} aside.", "{name} strikes, and the {beast} is not there."],
       guard: ["{name} holds a steady guard and watches the {beast}.", "{name} does not strike, but waits behind a raised guard.", "{name} stands firm and waits for the blow."],
       flee: ["{name} runs from the {beast} and is out of this fight.", "{name} breaks off and gets clear of the {beast}.", "{name} turns and runs. The {beast} does not follow far."],
       aim_last: ["The {beast} goes for {name}, who hit it last.", "The {beast} has not forgotten the blow of {name}.", "Now the {beast} turns on {name}, who hurt it."],
       aim_any: ["Nobody has hurt the {beast} yet. It picks {name}.", "The {beast} looks from one to the next, and goes for {name}.", "The {beast} chooses, and it chooses {name}."],
-      foe_hit: ["Its blow lands: {name} loses {dmg} Hit Points.", "{name} is hit for {dmg}.", "It strikes {name} for {dmg}."],
+      foe_hit: ["Its blow lands: {name} loses {dmg} Health Points.", "{name} is hit for {dmg}.", "It strikes {name} for {dmg}."],
       foe_miss: ["It strikes at {name} and misses.", "{name} avoids the blow.", "It attacks, and {name} is not there."],
-      down: ["{name} has no Hit Points left, and falls.", "The last blow was too much: {name} goes down.", "{name} falls, and can only watch now."],
+      down: ["{name} has no Health Points left, and falls.", "The last blow was too much: {name} goes down.", "{name} falls, and can only watch now."],
       last: ["{name} lands the last blow.", "It is {name} who ends it.", "One more blow from {name}, and it is over."],
       own_win: ["It works. The {beast} does not strike this round.", "The {beast} did not see that coming from {name}. It will not strike this round.", "It works, and the {beast} hesitates. No blow falls this round."],
       own_clean: ["It works better than {name} hoped. The {beast} is lost for a moment.", "The {beast} has no idea what to do about that. It will not strike this round.", "For a moment the fight belongs to {name}. No blow falls this round."],
       own_loss: ["The {beast} is not fooled by {name}.", "It does not work, and the {beast} comes on.", "The {beast} shrugs it off."],
       own_open: ["The next blow of {name} takes the higher of two dice.", "That is an opening: {name} rolls two dice for the next blow, and the higher counts."],
       over: ["Nobody is left in the fight. The {beast} holds its ground.", "The fight is over, and the {beast} is still there."],
-      up: ["{name} stands up again, with 1 Hit Point.", "You help {name} to stand: 1 Hit Point, but standing."],
+      up: ["{name} stands up again, with 1 Health Point.", "You help {name} to stand: 1 Health Point, but standing."],
       round: "Round {round} of {rounds}. Everyone in the fight has one move, then the {beast} strikes one of you."
     },
     all_down: ["Nobody is left standing.", "The last of you is down.", "There is no one left to stand up."],
@@ -132,7 +132,7 @@
       force: ["{name} will be remembered for {zone}, won by force.", "In {zone} it was {name} who beat the {beast}."],
       wits: ["{name} will be remembered for {zone}, won by wits.", "In {zone} it was {name} who saw the way through."],
       words: ["{name} will be remembered for {zone}, won by words.", "In {zone} it was {name} who found the right words."],
-      dealt: ["{name} struck the {beast} of {zone} for {dmg} Hit Points.", "Nobody will forget how {name} hurt the {beast} of {zone}."],
+      dealt: ["{name} struck the {beast} of {zone} for {dmg} Health Points.", "Nobody will forget how {name} hurt the {beast} of {zone}."],
       admired: ["{name} made {zone} smile at first sight.", "They still talk in {zone} of the day {name} walked in."],
       cowed: ["The {beast} of {zone} knelt or ran at one look from {name}.", "One look from {name} was enough for the {beast} of {zone}."],
       look: ["{name} saw what the others missed in {zone}.", "It was {name} who learned the ground of {zone}."],

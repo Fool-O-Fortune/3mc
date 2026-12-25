@@ -193,7 +193,7 @@
   }
   function strip() {
     var s = C.status(st), box = $('strip'), l = el('div', 'players'), w = el('div', 'where'), dots = '', i; box.textContent = '';
-    s.players.forEach(function (p) { var d = el('div', 'pl' + (p.turn ? ' now' : '') + (p.down ? ' down' : '')); d.append(el('b', '', (p.turn ? '\u25b8 ' : '') + p.name), el('small', '', p.down ? 'down' : p.hp + ' of ' + p.max + ' Hit Points')); l.append(d); });
+    s.players.forEach(function (p) { var d = el('div', 'pl' + (p.turn ? ' now' : '') + (p.down ? ' down' : '')); d.append(el('b', '', (p.turn ? '\u25b8 ' : '') + p.name), el('small', '', p.down ? 'down' : p.hp + ' of ' + p.max + ' Health Points')); l.append(d); });
     for (i = 0; i < s.ticks; i++) dots += i < s.clock ? '\u25cf' : '\u25cb';
     var add = function (a, b) { var x = el('span'); x.append(el('b', '', a), ' ' + b); w.append(x); }; add('Encounter', s.encounter + ' of ' + s.of); add('Clock', dots); if (s.beast) add(s.beast.kind, s.beast.hp + ' of ' + s.beast.max); box.append(l, w);
   }

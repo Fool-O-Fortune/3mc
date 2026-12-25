@@ -48,7 +48,7 @@
   };
   const count = (l, from) => { const o = {}; l.split(' ').forEach((w, i) => { o[w.replace(/_/g, ' ')] = from + i; }); return o; };
   const NUM = { en: Object.assign(count('two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty', 2), { thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 }), fr: Object.assign(count('deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf vingt', 2), { trente: 30, quarante: 40, cinquante: 50, soixante: 60, cent: 100 }) };
-  const OK = new Set('I You The A An And But Or It Its He She They His Her Their Your In On At Of To For From With As By If So No Not There This That Then When While Where What Who One Two Now Still Only Even Just Behind Above Below Under Over Hit Points HP Point Tu Le La Les Un Une Des Il Elle Ils Ton Ta Tes Son Sa Ses Et Mais Ou Dans De Du Sur Sous Au Aux Ce Cette Ces Vie PV Difficulty Fortune Die Dice Down'.split(' '));
+  const OK = new Set('I You The A An And But Or It Its He She They His Her Their Your In On At Of To For From With As By If So No Not There This That Then When While Where What Who One Two Now Still Only Even Just Behind Above Below Under Over Health Points HP Point Tu Le La Les Un Une Des Il Elle Ils Ton Ta Tes Son Sa Ses Et Mais Ou Dans De Du Sur Sous Au Aux Ce Cette Ces Vie PV Difficulty Fortune Die Dice Down'.split(' '));
   const lit = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   function numbers(text, lang) {
     let s = String(text).toLowerCase(); const out = new Set((s.match(/\d+/g) || []).map(Number)), N = NUM[lang] || NUM.en;

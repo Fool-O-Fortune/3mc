@@ -20,7 +20,7 @@ const SIMPLIFIES = [
   'The repeat rule goes by player: a score you used here costs you 5, not your friends.',
   'A loss adds a tick to the clock of the place, whoever lost. While the clock is full, everybody rolls two dice and keeps the lower.',
   'Look around: once an encounter for each player. It does not end your turn. A win gives the higher of two dice to your own next roll.',
-  'A fight is one fight for all who can stand. The Hit Points of the beast are counted once for each of them.',
+  'A fight is one fight for all who can stand. The Health Points of the beast are counted once for each of them.',
   'The one who chose force strikes first, in the same turn. A round is one move for each player in the fight.',
   'A blow rolls d20 + Agility with every weapon. An Ultra weapon rolls with Strength, and a Mechanical one adds Mind to Agility.',
   'Damage adds Agility for a Fast weapon, and Strength for a Strong or Ultra one. A Mid weapon adds the higher of the two.',
@@ -31,9 +31,9 @@ const SIMPLIFIES = [
   'Guard helps only you. If the beast strikes you this round, it rolls two dice and keeps the lower.',
   'Your own move in a fight: if it wins, the beast strikes nobody this round. Your next blow then has the higher of two dice.',
   'Flee: you are out of this fight, and it costs a tick. The others fight on. When nobody is left in it, the fight is lost.',
-  'A fight stops after five rounds. The side that lost the larger share of its Hit Points gives ground. On equal shares it is you.',
+  'A fight stops after five rounds. The side that lost the larger share of its Health Points gives ground. On equal shares it is you.',
   'A won fight counts for the one who hurt the beast most in it.',
-  'At 0 Hit Points you are down and only watch. When an encounter is won, you stand up again with 1 Hit Point. All down: the tale ends.',
+  'At 0 Health Points you are down and only watch. When an encounter is won, you stand up again with 1 Health Point. All down: the tale ends.',
   'How a new place sees you: each player rolls once. The place rolls once for all of you. That roll is made when all have chosen.',
   'The best result of the party gives the welcome. If the worst is an affront, it adds one tick, never more. A helper gives the next roll of anyone two dice, the higher kept.',
   'The level of the places is the average level of the party, rounded up. Each player keeps the ceiling of their own level.',
@@ -45,7 +45,7 @@ const ENDING_RULES = [
   'Someone standing, with fewer than two tasks held: escape if anyone ever fled, otherwise defeat.',
   'The last encounter lost: escape if anyone fled in it, otherwise uncertain survival.',
   'The last encounter won, and a clock filled along the way: transformation.',
-  'The last encounter won, and the party has less than half of its Hit Points: sacrifice.',
+  'The last encounter won, and the party has less than half of its Health Points: sacrifice.',
   'Three or more tasks held: the way that won the most decides. Force is triumph, wits is revelation, words is negotiation. A tie goes to the latest.',
   'Otherwise: uncertain survival.'
 ];
@@ -318,7 +318,7 @@ function make(dep) {
     put(st, 'text', join2([pk('start', K.start[si] || K.start_other), c.start_name ? fill(pk('start name', T.start_name), { start: c.start_name.name, startmeaning: firstPart(c.start_name.meaning) }) : '']));
     put(st, 'text', join2([pk('hook event', w.hook.event), fill(pk('hook close', T.hook_close), w), pk('tone', T.tone[ti])]), { part: 'hook' });
   }
-  const beastLine = (b, hp) => b.kind + ', level ' + b.level + ': Attack ' + b.Attack + ', damage ' + b.damage + ', Absorb ' + b.Absorb + ', Evade ' + b.Evade + ', ' + hp + ' Hit Points against all of you.';
+  const beastLine = (b, hp) => b.kind + ', level ' + b.level + ': Attack ' + b.Attack + ', damage ' + b.damage + ', Absorb ' + b.Absorb + ', Evade ' + b.Evade + ', ' + hp + ' Health Points against all of you.';
   function thread(st) {
     const c = camp(st), r = st.results[st.results.length - 1], pz = c.zones[r.zone], pb = beastOf(pz), k = st.at, v = { prev: pz && pz.name ? pz.name.name : 'the last place', pbeast: pb ? pb.kind : 'beast', name: r.p != null ? st.names[r.p] : '' };
     const short = r.own && fits(r.own.t), kind = !r.won ? 'lost' : r.own ? (short ? 'own' : 'own_plain') : r.way, out = []; if (r.own) v.own = quoted(r.own.t, true);
@@ -472,7 +472,7 @@ function make(dep) {
         if (r.win === 'attack') {
           const wd = P.weaponDice(st.ch[p].weapon), d = rollExpr(st, rng, wd), dmg = Math.min(st.beast.hp, Math.max(0, d.total + more.value)); st.beast.hp -= dmg; f.dealt[p] += dmg; st.best[p].dealt += dmg; f.hits = f.hits.filter(x => x !== p).concat(p);
           if (dmg > st.best[p].hit) { st.best[p].hit = dmg; st.best[p].hitZone = zoneIx(st); }
-          put(st, 'text', tell('hit', { dmg: dmg })); put(st, 'num', 'Damage: ' + hurtText(st.ch[p]) + (d.dice.length ? ' (dice: ' + d.dice.join(', ') + ')' : '') + '. The ' + b.kind + ': ' + st.beast.hp + ' of ' + st.beast.max + ' Hit Points.');
+          put(st, 'text', tell('hit', { dmg: dmg })); put(st, 'num', 'Damage: ' + hurtText(st.ch[p]) + (d.dice.length ? ' (dice: ' + d.dice.join(', ') + ')' : '') + '. The ' + b.kind + ': ' + st.beast.hp + ' of ' + st.beast.max + ' Health Points.');
           if (st.beast.hp <= 0) { put(st, 'text', tell('last') + ' ' + say(st, 'fight foe_down', T.fight.foe_down) + ' ' + doneLine(st), { part: 'win' }); const h = hero(f, p); st.fight = null; rumourCheck(st); wonIt(st, h, 'force', clean(r)); return; }
         } else put(st, 'text', tell('miss'));
       }
@@ -489,7 +489,7 @@ function make(dep) {
       if (st.names.length > 1 && f.all.filter(Boolean).length > 1) put(st, 'text', tell(last != null ? 'aim_last' : 'aim_any'), { part: 'aim', aim: t });
       const r = rollOff(st, rng, foeSpec(st, t, f.guard[t], takeEdge(st, t))); putRoll(st, r, 'The ' + b.kind, 'Attack', st.names[t], answerOf(st.ch[t]).name); st.best[t].faced.push(zoneIx(st));
       if (r.win === 'attack') {
-        const d = rollExpr(st, rng, b.damage), dmg = Math.max(0, d.total); st.hp[t] = Math.max(0, st.hp[t] - dmg); put(st, 'text', tell('foe_hit', { dmg: dmg })); put(st, 'num', 'Damage: ' + b.damage + (d.dice.length ? ' (dice: ' + d.dice.join(', ') + ')' : '') + '. ' + st.names[t] + ': ' + st.hp[t] + ' of ' + st.max[t] + ' Hit Points.');
+        const d = rollExpr(st, rng, b.damage), dmg = Math.max(0, d.total); st.hp[t] = Math.max(0, st.hp[t] - dmg); put(st, 'text', tell('foe_hit', { dmg: dmg })); put(st, 'num', 'Damage: ' + b.damage + (d.dice.length ? ' (dice: ' + d.dice.join(', ') + ')' : '') + '. ' + st.names[t] + ': ' + st.hp[t] + ' of ' + st.max[t] + ' Health Points.');
         if (!up(st, t)) { f.in[t] = false; put(st, 'text', tell('down')); }
       } else put(st, 'text', tell('foe_miss'));
       if (!standing(st).length) { put(st, 'text', pick(st, 'all down', K.all_down, st.at)); st.results.push({ won: false, way: null, clean: false, p: null, zone: zoneIx(st), at: st.at, fled: st.fledHere, fell: true }); st.fight = null; finish(st); return; }
@@ -500,7 +500,7 @@ function make(dep) {
     if (f.round > ROUNDS) {
       const foeLost = f.foe0 - st.beast.hp, max = st.max.reduce((s, m, i) => s + (f.all[i] ? m : 0), 0), lost = f.hp0.reduce((s, h, i) => s + (f.all[i] ? h - st.hp[i] : 0), 0), yields = foeLost * max > lost * st.beast.max;
       put(st, 'text', fill(pick(st, 'fight yield', yields ? T.fight.foe_yields : T.fight.you_yield, st.steps.length), words(st, { rounds: ROUNDS })) + (yields ? ' ' + doneLine(st) : ''), { part: yields ? 'win' : 'loss' });
-      put(st, 'num', 'After ' + ROUNDS + ' rounds: the ' + b.kind + ' lost ' + foeLost + ' of ' + st.beast.max + ' Hit Points, you lost ' + lost + ' of ' + max + '.'); st.fight = null;
+      put(st, 'num', 'After ' + ROUNDS + ' rounds: the ' + b.kind + ' lost ' + foeLost + ' of ' + st.beast.max + ' Health Points, you lost ' + lost + ' of ' + max + '.'); st.fight = null;
       if (yields) wonIt(st, hero(f, p), 'force', false); else { tick(st, 'tick'); lostTry(st, p); } return;
     }
     f.acted = f.acted.map(() => false); f.guard = f.guard.map(() => false); f.calm = false; st.turn = next(st, p, x => f.in[x] && up(st, x)); put(st, 'ask', fill(K.fight.round, { round: f.round, rounds: ROUNDS, beast: b.kind }));
@@ -585,7 +585,7 @@ function make(dep) {
     put(st, 'head', 'The ending: ' + kind);
     put(st, 'end', fill(pick(st, 'end ' + kind, T.end[kind], 0), v) + ' ' + fill(pick(st, 'tally', T.tally, 0), v), { kind: kind });
     st.names.forEach((n, p) => { const b = bestOf(st, p, c); put(st, 'best', b.t, Object.assign({ who: p }, b.own ? { own: [b.own] } : {})); });
-    put(st, 'num', res.map((r, i) => (i + 1) + '. ' + c.chain[i].objective + ' in ' + scene(st, i).zone + ': ' + (r.won ? 'held ' + WAY_NAME[r.way].toLowerCase() + ', by ' + st.names[r.p] + (r.clean ? ', clean' : '') : r.fell ? 'everybody fell' : 'lost') + (r.fled ? ' (fled ' + times(r.fled) + ')' : '') + '.').join(' ') + ' Hit Points at the end: ' + st.names.map((n, p) => n + ' ' + st.hp[p] + ' of ' + st.max[p]).join(', ') + '.');
+    put(st, 'num', res.map((r, i) => (i + 1) + '. ' + c.chain[i].objective + ' in ' + scene(st, i).zone + ': ' + (r.won ? 'held ' + WAY_NAME[r.way].toLowerCase() + ', by ' + st.names[r.p] + (r.clean ? ', clean' : '') : r.fell ? 'everybody fell' : 'lost') + (r.fled ? ' (fled ' + times(r.fled) + ')' : '') + '.').join(' ') + ' Health Points at the end: ' + st.names.map((n, p) => n + ' ' + st.hp[p] + ' of ' + st.max[p]).join(', ') + '.');
     put(st, 'num', 'Why this ending (rule ' + rule + ' of ' + ENDING_RULES.length + '): ' + ENDING_RULES[rule - 1]);
   }
   function bestOf(st, p, c) {                     // what this player did best: a win (a clean one first), a hard blow, a look, a first impression, standing in front, trying

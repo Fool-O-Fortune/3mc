@@ -266,9 +266,9 @@
   function go(Z) { const ev = []; if (!canGo(Z)) return { no: 'hot', ev }; const c = Z.notch <= EASY ? null : Z.clear && Z.clear.why, how = c ? { eats: 'gave', takes: 'gave', held: 'tricked', lie: 'tricked', blind: 'tricked', away: 'tricked' }[c] || 'left' : Z.by ? howOf(Z.by) : 'left'; finish(Z, how === 'captive' ? 'left' : how, Z.by || 'go', ev, { how2: c || 'easy' }); return { out: 'done', ev, end: Z.end, was: Z.notch, now: Z.notch }; }
   // somebody strikes first: blows, and what it costs to have broken the peace
   function strike(Z) { const ev = [], at = Z.notch, innocent = !(Z.want === 'Hungry' || Z.want === 'Mad') && at <= WARY && !(Z.p && Z.ask); if (at < BLOWS) { ev.push({ e: 'notch', from: at, to: BLOWS, why: 'strike' }); Z.notch = BLOWS; } Z.due = 0; Z.run = null; Z.begins = Z.want === 'Unaware' ? 'unseen' : at <= WARY ? 'you' : Z.begins === 'point' ? 'point' : null; if (Z.want === 'Unaware') Z.want = Z.base; return { ev, was: at, now: BLOWS, innocent }; }
-  // a shock opens its ears once: first blood, half its Hit Points, the fall of the leader, what its kind names, a loud thing
+  // a shock opens its ears once: first blood, half its Health Points, the fall of the leader, what its kind names, a loud thing
   function shock(Z, why) { if (Z.sh[why] || Z.want === 'Mad') return false; Z.sh[why] = 1; Z.free = why; return true; }
-  // at half its Hit Points it wants one thing: to live
+  // at half its Health Points it wants one thing: to live
   function half(Z) { const ev = []; if (Z.halved) return ev; Z.halved = 1; if (Z.want === 'Mad' || Z.bond || !Z.way) { ev.push({ e: 'stays', why: Z.want === 'Mad' ? 'mad' : Z.bond ? 'bond' : 'noway' }); if (!Z.way && Z.want !== 'Mad') Z.want = 'Cornered'; return ev; } Z.want = 'Hurt'; Z.leaving = 1; ev.push({ e: 'want', to: 'Hurt', why: 'half' }, { e: 'leaving' }); return ev; }
   function bar(Z) { const ev = []; Z.leaving = 0; Z.way = 0; Z.want = 'Cornered'; ev.push({ e: 'want', to: 'Cornered', why: 'bar' }); return ev; }
 
@@ -279,7 +279,7 @@
   }
 
   /* what to offer: what it wants, what stands around, what is in the pack, the weather, the scores; never two of a family where it can be helped,
-     nothing that was passed over again and again, and in no telling order. need: how many Hit Points are left decides whether a way out must be there */
+     nothing that was passed over again and again, and in no telling order. need: how many Health Points are left decides whether a way out must be there */
   const ENDS = { back: 1, low: 1, listen: 1, feed: 1, drop: 1, pay: 1, pride: 1, weapon: 1, tall: 1, share: 1, live: 1, own: 1, swear: 1, wayout: 1, yield: 1, coin: 1, laugh: 1, order: 1, heal: 1, dead_ask: 1, outwait: 1, stand: 1 }, LEAVES = { run: 1, wind: 1, rain: 1, door: 1, cut: 1, cannot: 1, back: 1, above: 1, behind: 1, wayout: 1 };
   const GOODBY = { wayout: 9, feed: 7, drop: 6, pay: 5, heal: 8, pride: 6, share: 6, live: 8, order: 7, own: 8, dead_ask: 9, stand: 6, outwait: 9, jaws: 4, point: 5, past: 5, cut: 5, coin: 3 };
   function weigh(Z, id, io) {

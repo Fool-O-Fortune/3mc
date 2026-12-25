@@ -26,8 +26,8 @@
     ],
     first_fight: [
       "A fight goes by rounds, {rounds} at most. Attack: your blow, then its blow. Guard: no blow from you, and its blow takes the lower of two dice. Flee always works, for one tick.",
-      "In a fight you choose each round: Attack, Guard or Flee. It ends when one side has no Hit Points, when you flee, or after {rounds} rounds, when the side that lost the larger share of its Hit Points gives ground.",
-      "Fights last {rounds} rounds at most. If nobody falls, the side that lost the larger share of its Hit Points backs off. At 0 Hit Points the game is over, so keep an eye on yours."
+      "In a fight you choose each round: Attack, Guard or Flee. It ends when one side has no Health Points, when you flee, or after {rounds} rounds, when the side that lost the larger share of its Health Points gives ground.",
+      "Fights last {rounds} rounds at most. If nobody falls, the side that lost the larger share of its Health Points backs off. At 0 Health Points the game is over, so keep an eye on yours."
     ],
     first_nat1: [
       "A natural 1: the die shows 1, and whoever acts fails, whatever the numbers add up to.",
@@ -70,7 +70,7 @@
       "Luck comes after the dice: spend a Fortune Die, and your d20 is thrown again with advantage. Used dice come back slowly, at night."
     ],
     first_rest: [
-      "A night gives back half your full Hit Points and every pool, and it adds a tick to the clock of the next zone. A breather gives back less, and costs nothing.",
+      "A night gives back half your full Health Points and every pool, and it adds a tick to the clock of the next zone. A breather gives back less, and costs nothing.",
       "Sleep heals and fills your pools, but the next zone stirs while you sleep: one tick. Ten minutes of rest cost no tick, once between two nights.",
       "Three choices on the road: go on, ten minutes, or a night. Only the night costs a tick, and only the night brings back your casts and miracles."
     ],
@@ -188,9 +188,9 @@
       "It is a second use here, at 5 less. The number shown knows."
     ],
     adv_force_deadly: [
-      "Not force: the hardest blow of the {beast} is {maxdmg}, and you have {hp} Hit Points.",
-      "Leave force alone here. One good blow of the {beast} ({maxdmg}) is all the Hit Points you have ({hp}).",
-      "Force could end the game: the {beast} can strike for {maxdmg}, you hold {hp} Hit Points."
+      "Not force: the hardest blow of the {beast} is {maxdmg}, and you have {hp} Health Points.",
+      "Leave force alone here. One good blow of the {beast} ({maxdmg}) is all the Health Points you have ({hp}).",
+      "Force could end the game: the {beast} can strike for {maxdmg}, you hold {hp} Health Points."
     ],
     adv_force_tick: [
       "Mind that force adds a tick, and the clock is already at {ticks} of {max}.",
@@ -198,9 +198,9 @@
       "The clock stands at {ticks} of {max}, and a fight would push it one further."
     ],
     adv_fight_flee: [
-      "Flee. The hardest blow of the {beast} ({maxdmg}) would take the {hp} Hit Points you have left. One tick is cheaper than the game.",
-      "Time to go: it can strike for {maxdmg} and you hold {hp} Hit Points. Fleeing costs a tick; staying could cost everything.",
-      "Get out. Another good blow ({maxdmg}) ends it, and you have {hp} Hit Points. Flee always works."
+      "Flee. The hardest blow of the {beast} ({maxdmg}) would take the {hp} Health Points you have left. One tick is cheaper than the game.",
+      "Time to go: it can strike for {maxdmg} and you hold {hp} Health Points. Fleeing costs a tick; staying could cost everything.",
+      "Get out. Another good blow ({maxdmg}) ends it, and you have {hp} Health Points. Flee always works."
     ],
     adv_fight_guard: [
       "Last round, and you are ahead. Guard: its blow takes the lower of two dice, and you keep your lead.",
@@ -213,8 +213,8 @@
       "No dice needed: use {ability}."
     ],
     adv_heal: [
-      "You have {hp} of {hpmax} Hit Points, and {ability} can give some back.",
-      "Before anything else, think of {ability}: you stand at {hp} of {hpmax} Hit Points.",
+      "You have {hp} of {hpmax} Health Points, and {ability} can give some back.",
+      "Before anything else, think of {ability}: you stand at {hp} of {hpmax} Health Points.",
       "You are badly hurt ({hp} of {hpmax}). {Ability} would help."
     ],
     adv_spell: [
@@ -228,14 +228,14 @@
       "The other side keeps its die, so the count is simple: {pct} with a Fortune Die."
     ],
     adv_rest_night: [
-      "Sleep. You have {hp} of {hpmax} Hit Points, and the night gives back half of the full number for one tick.",
-      "Take the night: {hp} of {hpmax} Hit Points is too few to walk on with. It costs one tick.",
-      "The night is worth its tick: you hold {hp} of {hpmax} Hit Points."
+      "Sleep. You have {hp} of {hpmax} Health Points, and the night gives back half of the full number for one tick.",
+      "Take the night: {hp} of {hpmax} Health Points is too few to walk on with. It costs one tick.",
+      "The night is worth its tick: you hold {hp} of {hpmax} Health Points."
     ],
     adv_rest_breather: [
-      "Take the ten minutes. They cost no tick, and you have {hp} of {hpmax} Hit Points.",
-      "A breather is free, and you are hurt: {hp} of {hpmax} Hit Points.",
-      "Sit down for ten minutes: some Hit Points back, and no tick."
+      "Take the ten minutes. They cost no tick, and you have {hp} of {hpmax} Health Points.",
+      "A breather is free, and you are hurt: {hp} of {hpmax} Health Points.",
+      "Sit down for ten minutes: some Health Points back, and no tick."
     ],
     adv_rest_go: [
       "Go on. You need nothing that a night would give you, and a night costs a tick.",
@@ -251,7 +251,7 @@
     first_full_turn: ["The three marks at the top are your actions. End your turn whenever you like: up to two actions you did not use are held for later.", "Three marks, three actions. What you do not use is held: a reaction, or +5 on your next roll."],
     first_full_kind_Charger: ["A Charger runs in, strikes once and runs past. When its charge misses, its nerve is tested. Something hard behind you helps."],
     first_full_kind_Prowler: ["A Prowler creeps in and strikes unseen. It only Evades, and that tires: a second and a third blow in one turn find it slower."],
-    first_full_kind_Juggernaut: ["A Juggernaut Absorbs, and that never tires. Its nerve is tested at half its Hit Points, and at the first blow to a leg."],
+    first_full_kind_Juggernaut: ["A Juggernaut Absorbs, and that never tires. Its nerve is tested at half its Health Points, and at the first blow to a leg."],
     first_full_kind_Herbivore: ["A Herbivore wants to run. It stays for its young. Leave it a way out, or keep away without striking, and it goes."],
     first_full_kind_Ambusher: ["An Ambusher waits for you to come close, bites, and tries to hold you. If its first strike misses, its nerve is tested."],
     first_full_kind_Scavenger: ["A Scavenger bites once and jumps back. It Evades, always with a way out. It would rather leave than bleed."],
@@ -267,7 +267,7 @@
     first_level_die: ["From level 10 the dice of every weapon are rolled once more, for you and for them. What is added stays the same."],
     first_tech: ["A technique of your weapon stands under Use an ability. Some of them go with every blow, without a button."],
     full_adv_tech: ["{Ability} fits here: {pct}.", "This is a moment for {ability}: {pct}."],
-    first_full_nerve: ["Its nerve is tested for free at first blood, at half its Hit Points, and when things go wrong for its kind. Charisma against its Nerve. Lost by {open}, it runs."],
+    first_full_nerve: ["Its nerve is tested for free at first blood, at half its Health Points, and when things go wrong for its kind. Charisma against its Nerve. Lost by {open}, it runs."],
     first_full_two: ["Two beasts: each has its own turn, and your Evade and your Deflect tire faster. Turn to the other one for no action."],
     first_full_hidden: ["A hidden beast cannot be struck. Look for it: Awareness, two dice, the higher kept. From hiding its blow is hard to stop."],
     first_full_talk: ["Talking costs one action: your Charisma against its Nerve. One win makes it unsure, two wins or a win by {open} end the fight in peace."],
@@ -275,7 +275,7 @@
     first_full_grapple: ["A beast that you hold cannot Evade and cannot move. It must spend an action on every try to break free."],
     first_full_hide: ["Hidden, you cannot be struck, and your next blow rolls two dice. The beast must spend an action to look for you."],
     first_full_own: ["Your own move costs one action, two if it is big. The score you pick decides, and the same score again in this turn rolls at 5 less."],
-    first_full_rage: ["A rage adds damage for the Hit Points you miss. It feeds on blood: too many rounds without a wound, and it leaves you Spent."],
+    first_full_rage: ["A rage adds damage for the Health Points you miss. It feeds on blood: too many rounds without a wound, and it leaves you Spent."],
     first_cond_Bleeding: ["Bleeding: 1d4 for each level, at the start of every turn. Bind the wound for two actions, or heal; either ends it."],
     first_cond_Held: ["Held: no Move and no Evade until the hold is broken. Breaking free is one action, Strength or Agility against its Strength."],
     first_cond_Stunned: ["Stunned: two of the next three actions are lost, nothing can be held, and attacks roll two dice, the higher kept."],
@@ -285,9 +285,9 @@
     first_cond_Crippled: ["A broken leg: down on the ground, and hardly able to move."],
     first_cond_Dismembered: ["A limb is gone: it falls, it bleeds, and it cannot follow you."],
     first_cond_Burning: ["Burning: 1d6 for each Spell Level at the start of its turn. Then it spends an action to put the fire out."],
-    first_cond_Freezing: ["Freezing: it loses Hit Points at the start of each of its turns."],
+    first_cond_Freezing: ["Freezing: it loses Health Points at the start of each of its turns."],
     first_cond_Bound: ["Bound: no Move, no Evade, and its blows roll the lower of two dice. It takes two actions to get loose."],
-    first_cond_Choking: ["Choking: it loses Hit Points each turn, and after as many turns as its Stamina it goes limp. Breaking a choke takes two won rolls."],
+    first_cond_Choking: ["Choking: it loses Health Points each turn, and after as many turns as its Stamina it goes limp. Breaking a choke takes two won rolls."],
     first_cond_Paralysed: ["Paralysed: no action, and no answer but Absorb."],
     // ---- one plain advice a turn in a full fight
     full_adv_attack: ["Attack. It lands {pct}.", "Strike now: {pct} to land.", "A clean blow first: {pct}."],
@@ -299,9 +299,9 @@
     full_adv_scare: ["Frighten it: {pct}. A beast is easy to scare.", "A threat has {pct}, and fear ends fights.", "Shout. {pct} to break its nerve."],
     full_adv_wait: ["It is listening. Strike now, and you lose what you won. Wait for its turn.", "Do not strike a beast that hesitates. Let it think.", "One word has reached it. Hold still until its turn is over."],
     full_adv_letgo: ["It is afraid, and it wants to go. Let it.", "Give it room now: a frightened beast runs by itself.", "Do not corner it. Let it run."],
-    full_adv_flee: ["Flee. It can take {maxdmg}, and you have {hp} Hit Points.", "Get out while you can: {hp} Hit Points against a blow of up to {maxdmg}.", "This one goes against you. A tick is cheaper than your life."],
+    full_adv_flee: ["Flee. It can take {maxdmg}, and you have {hp} Health Points.", "Get out while you can: {hp} Health Points against a blow of up to {maxdmg}.", "This one goes against you. A tick is cheaper than your life."],
     full_adv_bind: ["Bind the wound first. You lose more each turn than you win.", "Two actions, and the bleeding stops. Do it now."],
-    full_adv_heal: ["Use {ability}: you have {hp} of {hpmax} Hit Points.", "Heal now. {Ability} gives some of it back."],
+    full_adv_heal: ["Use {ability}: you have {hp} of {hpmax} Health Points.", "Heal now. {Ability} gives some of it back."],
     full_adv_stand: ["Stand up. On the ground every blow finds you.", "Get up first: one action."],
     full_adv_free: ["Break free: {pct}. Held, you cannot Evade.", "Get out of its hold first, {pct}."],
     full_adv_sense: ["Look for it: {pct}. You cannot strike what you do not see.", "Find it first: {pct}."],
@@ -328,7 +328,7 @@
     first_folk_disarm: ["You strike at the arm, at 5 less. If it lands, it does no harm and the weapon falls; {he} needs an action to pick it up."],
     first_folk_flat: ["With the flat, your last blow leaves a person alive. It changes no number."],
     first_folk_deal: ["This one thinks for {himself}, and bargains when the nerve goes. Take it, and the fight is over. What was promised comes after."],
-    first_folk_full_nerve: ["A person's nerve is tested for free at first blood and at half the Hit Points. Lost by {open}, {he} yields or runs."],
+    first_folk_full_nerve: ["A person's nerve is tested for free at first blood and at half the Health Points. Lost by {open}, {he} yields or runs."],
     first_folk_full_guard: ["Guard: the next attack against you rolls two dice and keeps the lower. It lasts until your next turn."],
     first_folk_full_two: ["Two at once: each has a turn, and your Evade and your Deflect tire faster. Turn to the other one for no action."],
     first_folk_full_hidden: ["You cannot strike somebody you do not see. Look: Awareness, two dice, the higher kept. A blow from hiding is hard to stop."],
@@ -337,9 +337,9 @@
     first_folk_cond_Frightened: ["Frightened: the lower of two dice on everything, and no step closer. At the end of the turn courage may come back."],
     first_folk_cond_Bleeding: ["Bleeding: 1d4 for each level, at the start of every turn. Binding the wound takes two actions; healing ends it too."],
     first_folk_cond_Burning: ["Burning: 1d6 for each Spell Level at the start of the turn. Then an action goes into putting the fire out."],
-    first_folk_cond_Freezing: ["Freezing: Hit Points are lost at the start of each turn."],
+    first_folk_cond_Freezing: ["Freezing: Health Points are lost at the start of each turn."],
     first_folk_cond_Bound: ["Bound: no Move, no Evade, and blows that roll the lower of two dice. It takes two actions to get loose."],
-    first_folk_cond_Choking: ["Choking: Hit Points lost each turn, and after a few turns no strength at all. Breaking a choke takes two won rolls."],
+    first_folk_cond_Choking: ["Choking: Health Points lost each turn, and after a few turns no strength at all. Breaking a choke takes two won rolls."],
     first_folk_cond_Weakened: ["Weakened: 5 less on every roll of the body."],
     first_folk_cond_Dismembered: ["A limb is gone. Nobody goes on fighting well after that."],
     first_folk_cond_Crippled: ["A broken limb: down on the ground, and hardly able to move."],
@@ -355,7 +355,7 @@
     folk_adv_guard: ["Guard now. Another blow would hardly land.", "Raise your guard: the next blow takes the lower of two dice."],
     folk_adv_free: ["Break free: {pct}. Held, you cannot Evade."],
     folk_adv_sense: ["Look for {him}: {pct}. You cannot strike what you do not see."],
-    folk_adv_flee: ["Flee. {Who} can take {maxdmg}, and you have {hp} Hit Points.", "This one goes against you. Leave, or give up: people take prisoners."],
+    folk_adv_flee: ["Flee. {Who} can take {maxdmg}, and you have {hp} Health Points.", "This one goes against you. Leave, or give up: people take prisoners."],
     folk_adv_disarm: ["Strike at the weapon: {pct}. Empty hands hit half as hard."],
     folk_adv_deal: ["Take the bargain. The fight is won, and you may hear something.", "A bargain ends it at once. Refuse only if you want more than that."],
     adv_fight_attack: [

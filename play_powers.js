@@ -1,7 +1,7 @@
 /* 3MC - play solo: what each ability does in the solo game. One line for each ability of the rulebook's lists:
    the magic and the weapons of abilities_data.js, the perks and the class abilities of rules.js.
    A line is: name | effect and marks | the short name for the tale (only when the name is long).
-   The effects: a = a strike or a spell with its own dice; b = gives back Hit Points; c = a shield, a stance or a bonus in a fight;
+   The effects: a = a strike or a spell with its own dice; b = gives back Health Points; c = a shield, a stance or a bonus in a fight;
    d = a sure thing, by its own text, at the tasks named; e = an edge, one advantage die, the call of a World Master; f = not played here, and why.
    Marks: @x = what it costs or how often (cast, m3 = 3 miracle levels, mv = as many levels as Conviction, day, day2, fight, game, enc, a pool and its number, hp5, burn, luck1, luckall).
    Scores: A Agility, T Stamina, S Strength, W Awareness, I Insight, R Resilience, C Charisma, V Conviction, F Fortune, * any.
@@ -970,7 +970,7 @@ Brand of the House|auto|your Brand marks both foes
 Slippery|auto|your Evade never tires
 Slip Away|auto|leaving the reach of a beast never lets it strike
 Long Fight|auto|you are Winded from round 9, not from round 6
-Last Legs|auto|at 0 Hit Points you stay on your feet with one action a turn, until you are healed or hit again
+Last Legs|auto|at 0 Health Points you stay on your feet with one action a turn, until you are healed or hit again
 First Blood|auto|your first attack on each foe may name an arm or a leg without the 5, or the head without the disadvantage die
 The Rage Obeys|auto|you may Guard in any rage
 Last One Standing|auto|once a day, a rage that would starve does not
@@ -1010,17 +1010,17 @@ const ELEMENT = { 'Heat Substance': 'Fire', 'Super-Heat Substance': 'Fire', 'Fre
 /* THE SIXTY-FOUR CURSES: what this game can play of each, where the text gives a number or a die that it rolls. boon and bane: what is played, in plain words ('' = not played, and no says why). */
 const CURSES = {
   1: { boon: '+1 on every roll with Conviction', bane: 'you never Give ground: this game never asks you to' }, 3: { boon: 'in a full fight you are Winded two rounds later', bane: 'the first win by 10 in each encounter is a plain win' },
-  4: { boon: 'twice a day, a lost roll may be rolled again', bane: 'in a full fight any two rolled actions of a turn count as the same one' }, 5: { boon: 'a night gives back all your Hit Points, not half', bane: '', no: 'every night here is a full night' },
+  4: { boon: 'twice a day, a lost roll may be rolled again', bane: 'in a full fight any two rolled actions of a turn count as the same one' }, 5: { boon: 'a night gives back all your Health Points, not half', bane: '', no: 'every night here is a full night' },
   7: { boon: '', bane: 'in a full fight, 1 less on your attacks: no ally is near', no: 'you have no ally here' }, 9: { boon: 'once a day no beast can hold you for the rest of the fight', bane: '', no: 'distances in feet are not played' },
   10: { boon: 'your answers roll two dice and keep the higher against the most dangerous foe', bane: '', no: 'you walk alone, so it aims at you anyway' }, 11: { boon: '', bane: 'after a day with no fight you lose one action of your first turn in a full fight', no: 'nobody here can be named so' },
-  13: { boon: '', bane: 'a night with no ally near gives you nothing', no: 'you have no ally here' }, 23: { boon: 'in a full fight, twice a day, a blow that would drop you leaves you at 1 Hit Point', bane: 'in a full fight a blow that wins by 10 also breaks a leg' },
-  26: { boon: 'in a full fight your first attack each turn does 2 more; once a fight, holding two actions gives the third one step of Die Power', bane: 'in the first round of a full fight you may not attack' }, 28: { boon: '', bane: 'in a full fight a blow for a quarter of your Hit Points costs you an action next turn', no: 'you have no ally here' },
-  31: { boon: '+3 on Charisma rolls to persuade', bane: '', no: 'nobody here hears what you feel' }, 32: { boon: 'once a day you end one condition on you', bane: '1 Hit Point less for each level' }, 33: { boon: 'once a day, in a full fight, you move away from every foe for no action', bane: 'in a full fight the beast always begins' },
+  13: { boon: '', bane: 'a night with no ally near gives you nothing', no: 'you have no ally here' }, 23: { boon: 'in a full fight, twice a day, a blow that would drop you leaves you at 1 Health Point', bane: 'in a full fight a blow that wins by 10 also breaks a leg' },
+  26: { boon: 'in a full fight your first attack each turn does 2 more; once a fight, holding two actions gives the third one step of Die Power', bane: 'in the first round of a full fight you may not attack' }, 28: { boon: '', bane: 'in a full fight a blow for a quarter of your Health Points costs you an action next turn', no: 'you have no ally here' },
+  31: { boon: '+3 on Charisma rolls to persuade', bane: '', no: 'nobody here hears what you feel' }, 32: { boon: 'once a day you end one condition on you', bane: '1 Health Point less for each level' }, 33: { boon: 'once a day, in a full fight, you move away from every foe for no action', bane: 'in a full fight the beast always begins' },
   34: { boon: '+4 on your own moves with Strength that break something', bane: 'Medium armour costs 1 more Agility, Heavy armour 2 more' }, 35: { boon: 'the first roll after a night gets +2', bane: '', no: 'no hour of the day is kept here' }, 39: { boon: '', bane: 'in a full fight the first Move of each turn costs 2 actions', no: 'no wall or river stands alone here' },
-  40: { boon: 'once a day no beast can hold you for the rest of the fight', bane: 'in a full fight breaking free takes 2 actions' }, 43: { boon: 'three times a day, in a full fight, a beast can only Evade your next attack', bane: 'in a full fight, after a blow for a quarter of your Hit Points, your next turn holds only attacks' },
+  40: { boon: 'once a day no beast can hold you for the rest of the fight', bane: 'in a full fight breaking free takes 2 actions' }, 43: { boon: 'three times a day, in a full fight, a beast can only Evade your next attack', bane: 'in a full fight, after a blow for a quarter of your Health Points, your next turn holds only attacks' },
   46: { boon: '+2 on your own moves that climb', bane: 'your own moves that go down roll the lower of two dice' }, 47: { boon: 'twice a day, in a full fight, you shake off Winded for no action and your next roll gets +2', bane: 'after each fight you are Winded until a rest' },
   51: { boon: 'three times a day, in a full fight, your roar takes one action from the next turn of every foe', bane: 'the first time you are surprised in a full fight you are Stunned' }, 52: { boon: 'in a full fight nothing holds you once a day, and you Absorb 2 better after a turn without a Move', bane: 'in a full fight you never Move twice in a turn' },
-  55: { boon: 'in a full fight, 2 more damage at full Hit Points; twice a day a win by 10 gives your next roll +2', bane: 'in a full fight, after each win by 10 your next answer takes 2 less' }, 58: { boon: '', bane: 'in a full fight, at the first lost roll of the beast, Resilience rolls against a plain die, or you lose an action laughing', no: 'you have no ally here' },
+  55: { boon: 'in a full fight, 2 more damage at full Health Points; twice a day a win by 10 gives your next roll +2', bane: 'in a full fight, after each win by 10 your next answer takes 2 less' }, 58: { boon: '', bane: 'in a full fight, at the first lost roll of the beast, Resilience rolls against a plain die, or you lose an action laughing', no: 'you have no ally here' },
   60: { boon: 'twice a day, in a full fight, a repeated attack rolls without the penalty', bane: 'each ability works once an encounter' }, 63: { boon: 'your last try at a task gets +2', bane: '', no: 'the wounds healed by magic are not counted apart' },
   64: { boon: 'twice a day, a last try that fails succeeds instead', bane: 'your last try at a task rolls the lower of two dice' }
 };

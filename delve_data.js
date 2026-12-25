@@ -3695,7 +3695,7 @@ Slip Away~3~a~Leaving a foe's reach never lets it react.~eel
 Clamber~3~a~You climb and swim at full range.~gecko
 Bull Rush~3~a~After a straight Move, a push is part of the same action.~ram
 Carry Through~3~a~After a kill, your next attack on another foe ignores the repeat rule.~wolf
-Second Wind~3~c~For 1 action, regain one level's worth of Hit Points: 10 + Stamina.~second breath
+Second Wind~3~c~For 1 action, regain one level's worth of Health Points: 10 + Stamina.~second breath
 Pack Mule~3~a~You carry twice the load.~mule
 Shake It Off~3~a~At the end of your turn, roll again against one effect on your body.~willow
 Bite Down~3~c~Ignore one effect that would cost you an action.~badger
@@ -3724,8 +3724,8 @@ Danger Instinct~12~a~While you concentrate, every answer you make takes a step o
   X.trinkets = { F: ["bone ring", "tooth necklace", "carved stone", "feather charm", "amber bead", "horn bracelet"], A: ["ring", "amulet", "brooch", "talisman", "buckle", "earring"], C: ["implant patch", "wrist band", "ear clip", "pendant drive", "lens", "ring"] };
   // potions and scrolls hold one spell of the rulebook: name ~ least Spell Level ~ what it does at Spell Level {n} ~ p potion, s scroll ~ words
   X.spells = `
-Heal~1~Gives back {2n}d4 Hit Points.~ps~red;mending
-Restore Flesh~1~Knits torn flesh: {n}d6 Hit Points by touch.~ps~pink;flesh
+Heal~1~Gives back {2n}d4 Health Points.~ps~red;mending
+Restore Flesh~1~Knits torn flesh: {n}d6 Health Points by touch.~ps~pink;flesh
 Haste~3~For two rounds, one Move each turn costs no action.~ps~orange;fast
 Photon Distortion~2~Nobody sees you for two rounds, until you attack.~ps~clear;unseen
 Shrink~2~You are one size smaller for two rounds.~p~blue;small

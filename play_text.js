@@ -243,7 +243,7 @@
     },
     // ---- an ability used: {ability} is its name (or a short name for it), {Ability} the same at the start of a sentence
     use: {
-      a_win: ["{Ability} strikes home. The {beast} loses {dmg} Hit Points.", "{Ability} catches the {beast} {at}: {dmg} to it.", "You aim {ability} at the {beast}, and it lands for {dmg}.", "The {beast} meets {ability} head on and loses {dmg}.", "{Ability} does its work. The {beast} staggers, {dmg} the worse.", "No cover {at} is enough: {ability} costs the {beast} {dmg}.", "The {beast} sees {ability} too late. It loses {dmg}.", "{zone} lights up for a moment. {Ability} takes {dmg} from the {beast}."],
+      a_win: ["{Ability} strikes home. The {beast} loses {dmg} Health Points.", "{Ability} catches the {beast} {at}: {dmg} to it.", "You aim {ability} at the {beast}, and it lands for {dmg}.", "The {beast} meets {ability} head on and loses {dmg}.", "{Ability} does its work. The {beast} staggers, {dmg} the worse.", "No cover {at} is enough: {ability} costs the {beast} {dmg}.", "The {beast} sees {ability} too late. It loses {dmg}.", "{zone} lights up for a moment. {Ability} takes {dmg} from the {beast}."],
       a_loss: ["{Ability} goes wide of the {beast}.", "The {beast} is quicker than {ability}.", "{Ability} breaks on the {beast} and leaves no mark.", "You send {ability} at the {beast}. It hits only {noun}.", "The {beast} shakes off {ability}.", "{Ability} comes a moment late, and the {beast} is gone from there.", "{zone} swallows {ability} without a sound.", "The {beast} turns, and {ability} passes it by."],
       b: ["{Ability} closes the worst of it. You stand easier {at}.", "You feel {ability} work. The pain lets go.", "{Ability} gives back what {zone} took from you.", "Breath by breath, {ability} puts you back together.", "The bleeding stops. {Ability} has done that.", "{Ability} is warm, then quick, then done. You are better.", "You use {ability}, and your hands stop shaking.", "The {beast} hurt you. {Ability} takes some of that back."],
       c_set: ["{Ability} is ready, and the {beast} does not like it.", "You set {ability} between yourself and the {beast}.", "With {ability}, you stand differently {at}.", "{Ability} changes the shape of this fight.", "The {beast} slows for a moment. It has noticed {ability}.", "You trust {ability}, and turn to the {beast}.", "{Ability} takes hold. Now let the {beast} come.", "{zone} feels smaller to the {beast} now. {Ability} does that."],
@@ -320,7 +320,7 @@
       affront: ["Word of it runs through {zone}.", "The insult stirs the whole place.", "All of {zone} is a little more awake for it."],
       calm: ["Your clean work calms {zone} a little.", "{zone} settles: you were too neat to notice.", "The place grows quieter after that."]
     },
-    // ---- the full fight, turn by turn: who did what with what, and what came of it. {arm} = what you strike with, {part} = the limb named, {dmg} = Hit Points
+    // ---- the full fight, turn by turn: who did what with what, and what came of it. {arm} = what you strike with, {part} = the limb named, {dmg} = Health Points
     full: {
       arm: { none: "your bare fist", Unarmed: "your bare fist", Fast: "your light weapon", Mid: "your weapon", Strong: "your heavy weapon", Ultra: "your great weapon", Mechanical: "your shot", Arcane: "your arcane weapon", Divine: "your bright weapon" },
       with_arm: { none: "its claws", Charger: "its horns", Prowler: "its claws", Juggernaut: "its full weight", Herbivore: "one kick", Ambusher: "its jaws", Scavenger: "a quick bite" },
@@ -457,7 +457,7 @@
       other: ["The {beast} is out of it. The {other} is still here.", "One less {at}. The {other} is not done with you."],
       turn_to: ["You turn to the {beast}.", "Your eyes go to the {beast} now.", "Now it is the turn of the {beast}."],
       flee: ["You run from the {beast}, and it lets you go.", "You get clear {at}, and nothing follows you.", "You turn and run until you cannot hear the {beast}."],
-      down: ["You have no Hit Points left, and nobody is near to bind your wounds.", "You go down {at}, alone, and the light goes with you.", "You fall, and there is no hand to pull you up."],
+      down: ["You have no Health Points left, and nobody is near to bind your wounds.", "You go down {at}, alone, and the light goes with you.", "You fall, and there is no hand to pull you up."],
       stay_up: ["You ought to fall {at}. You do not, not yet.", "Nothing is left in you, and still you stand."],
       rage: ["The rage comes up in you, red and loud.", "You let the rage in {at}, and the pain turns to strength."],
       rage_end: ["The rage is hungry and finds no blood. It leaves you empty.", "The rage burns out {at}, and your legs shake."],
@@ -618,7 +618,7 @@
       lays_down: ["{Who} puts {blade} down. No order is worth this.", "{Who} is done obeying, and steps out of the fight."],
       give: ["You drop your hands. {Who} does not strike.", "You give up {at}. {Who} keeps an eye on you.", "You say the word, and the fight stops."],
       gone: ["Nobody here stands in your way.", "It is over {at}.", "You stand alone {at}."],
-      down: ["You have no Hit Points left, and nobody here will bind your wounds.", "You go down {at}, and the light goes with you.", "You fall, and {who} looks down at you."]
+      down: ["You have no Health Points left, and nobody here will bind your wounds.", "You go down {at}, and the light goes with you.", "You fall, and {who} looks down at you."]
     },
     // ---- what people say in a fight: one short line a round at most. The first list is for anyone, the others by the trait of the person
     speech: {
@@ -637,7 +637,7 @@
     },
     // the lines of an ability where the foe is a person
     useFolk: {
-      a_win: ["{Ability} strikes home. {Who} loses {dmg} Hit Points.", "{Ability} catches {who} {at}: {dmg} lost.", "You aim {ability} at {who}, and it lands for {dmg}.", "{Who} meets {ability} head on and loses {dmg}.", "{Ability} does its work. {Who} staggers, {dmg} the worse.", "No cover {at} is enough: {ability} costs {who} {dmg}.", "{Who} sees {ability} too late. {He} loses {dmg}."],
+      a_win: ["{Ability} strikes home. {Who} loses {dmg} Health Points.", "{Ability} catches {who} {at}: {dmg} lost.", "You aim {ability} at {who}, and it lands for {dmg}.", "{Who} meets {ability} head on and loses {dmg}.", "{Ability} does its work. {Who} staggers, {dmg} the worse.", "No cover {at} is enough: {ability} costs {who} {dmg}.", "{Who} sees {ability} too late. {He} loses {dmg}."],
       a_loss: ["{Ability} goes wide of {who}.", "{Who} is quicker than {ability}.", "{Ability} breaks on {who} and leaves no mark.", "You send {ability} at {who}. It finds nobody.", "{Who} shakes off {ability}.", "{Ability} comes a moment late, and {who} is gone from there.", "{Who} turns, and {ability} goes by."],
       b: ["{Ability} closes the worst of it. You stand easier {at}.", "You feel {ability} work. The pain lets go.", "Breath by breath, {ability} puts you back together.", "The bleeding stops. {Ability} has done that.", "{Ability} is warm, then quick, then done. You are better.", "You use {ability}, and your hands stop shaking.", "{Who} hurt you. {Ability} takes some of that back."],
       c_set: ["{Ability} is ready, and {who} does not like it.", "You set {ability} between yourself and {who}.", "With {ability}, you stand differently {at}.", "{Ability} changes the shape of this fight.", "{Who} slows for a moment. {He} has noticed {ability}.", "You trust {ability}, and turn to {who}.", "{Ability} takes hold. Now let {who} come."],
@@ -666,16 +666,16 @@
     // ---- a fight
     fight: {
       start: ["You close with the {beast}. The fight begins.", "The {beast} turns to face you. There is no more hiding.", "You attack. The {beast} meets you."],
-      hit: ["Your blow lands. The {beast} loses {dmg} Hit Points.", "You hit the {beast} for {dmg}.", "You strike true: {dmg} to the {beast}."],
+      hit: ["Your blow lands. The {beast} loses {dmg} Health Points.", "You hit the {beast} for {dmg}.", "You strike true: {dmg} to the {beast}."],
       miss: ["Your blow misses the {beast}.", "The {beast} turns your blow aside.", "You strike, and the {beast} is not there."],
-      foe_hit: ["The {beast} hits you. You lose {dmg} Hit Points.", "The blow of the {beast} lands: {dmg} to you.", "The {beast} strikes you for {dmg}."],
+      foe_hit: ["The {beast} hits you. You lose {dmg} Health Points.", "The blow of the {beast} lands: {dmg} to you.", "The {beast} strikes you for {dmg}."],
       foe_miss: ["The {beast} strikes and misses you.", "You avoid the blow of the {beast}.", "The {beast} attacks, and you are not there."],
       guard: ["You hold your guard and watch the {beast}.", "You do not strike; you defend.", "You keep your guard up and wait."],
       flee: ["You run from the {beast}. It lets you go.", "You break off the fight and get clear.", "You turn and run; the {beast} does not follow far."],
       foe_down: ["The {beast} falls and does not rise.", "The {beast} is beaten.", "That was the last blow: the {beast} is down."],
       foe_yields: ["After {rounds} rounds the {beast} is worse hurt than you. It backs away.", "The {beast} has had enough and gives ground.", "The {beast} breaks off first, bleeding more than you."],
       you_yield: ["After {rounds} rounds you are worse hurt than the {beast}. You back away.", "You cannot win this fight today, and you give ground.", "You break off first; the {beast} has hurt you more."],
-      down: ["You have no Hit Points left. You fall.", "The last blow takes all you had. You go down.", "You fall, and you do not get up."],
+      down: ["You have no Health Points left. You fall.", "The last blow takes all you had. You go down.", "You fall, and you do not get up."],
       own_win: ["It works. The {beast} does not strike this round.", "The {beast} did not see that coming. No blow falls on you.", "It works, and the {beast} hesitates. It does not strike.", "The {beast} gives you the moment you wanted. It does not strike.", "For once the {beast} has no answer {at}. Its blow never comes.", "It goes the way you meant. The {beast} holds back."],
       own_clean: ["It works better than you hoped. The {beast} is lost for a moment.", "The {beast} has no idea what to do about that. It does not strike.", "All at once the fight {at} is yours. The {beast} does not strike.", "It is perfect. The {beast} stands there and does nothing.", "Nothing could have gone better. The {beast} forgets to strike.", "The {beast} reels, and for one round it does nothing at all."],
       own_loss: ["The {beast} is not fooled, and it comes on.", "It does not work, and the {beast} comes at you.", "The {beast} shrugs it off and moves in.", "It fails, and now the {beast} has its chance.", "You lose the moment {at}. The {beast} does not.", "It was worth a try. The {beast} attacks anyway."],

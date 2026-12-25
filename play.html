@@ -375,7 +375,7 @@
         f.foes.filter(function (e) { return !e.out || f.foes.length < 2; }).map(function (e) { return '<div class="line foe' + (e.tgt ? '' : ' off') + '"><span><b>' + esc(e.kind) + '</b>' + (e.size ? ', ' + esc(e.size.toLowerCase()) : '') + '</span><span class="bar"><i style="width:' + Math.round(100 * e.hp / e.max) + '%"></i></span><span>' + e.hp + ' of ' + e.max + '</span><span class="small">' + (e.near ? 'near' : 'far') + '</span>' + (e.c.length ? '<span class="cond">' + esc(e.c.join(', ')) + '</span>' : '') + '</div>'; }).join('') + (pool ? '<div class="line small">' + pool + '</div>' : '') + '</div>';
       return;
     }
-    $('status').innerHTML = '<span><b>Hit Points</b> ' + s.hp + ' of ' + s.hpMax + '</span><span><b>Clock</b> ' + dots + ' ' + s.clock + ' of ' + s.ticks + '</span><span><b>Encounter</b> ' + s.encounter + ' of ' + s.of + '</span>' +
+    $('status').innerHTML = '<span><b>Health Points</b> ' + s.hp + ' of ' + s.hpMax + '</span><span><b>Clock</b> ' + dots + ' ' + s.clock + ' of ' + s.ticks + '</span><span><b>Encounter</b> ' + s.encounter + ' of ' + s.of + '</span>' +
       (s.zone ? '<span>' + esc(s.zone) + '</span>' : '') + (s.beast ? '<span><b>' + esc(s.beast.kind) + '</b> ' + s.beast.hp + ' of ' + s.beast.max + '</span>' : '') + (s.phase === 'end' ? '<span><b>Ended</b></span>' : '') +
       (P.pools(st).length ? '<span class="pools">' + P.pools(st).map(function (p) { return '<span><b>' + esc(p.name) + '</b> ' + p.left + ' of ' + p.max + (p.note ? ' (' + esc(p.note) + ')' : '') + '</span>'; }).join('') + '</span>' : '');
   }

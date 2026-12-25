@@ -42,7 +42,7 @@ const SIMPLIFIES = [
   'At home, an advantage die on that roll: when the people of your character are the people of the campaign. A character without a people has no home and is no wonder. Out of place, a disadvantage die, is the call of a World Master and is not played.',
   'A wonder: when your people are not among the peoples of the era of the campaign. In an era where every people lives, nobody is a wonder. There is no middle result: you are admired, or your nerve is tested first, d20 + Charisma (held to your ceiling) against d20 + the Nerve of the tenant, and a tie is a loss. Won, the tenant flees, hides or kneels and no tick comes; it is back for the encounter. Lost, it is an affront. A natural 1, and a natural 20 in the nerve test, have no rule of their own here.',
   'The outfit: what your armour, your shield and their material add to Allure, 5 at most, read from the data of your character. A closed helm is taken off at the door, so it does not count; that is told, and it changes nothing in a fight. A quick character, the plain default, and a character kept without that data add 0.',
-  'The sizes of the beasts are shown on the campaign page and played in a full fight only: in a quick one a beast has the damage and the Hit Points of its kind and level.',
+  'The sizes of the beasts are shown on the campaign page and played in a full fight only: in a quick one a beast has the damage and the Health Points of its kind and level.',
   'The clock: a loss adds a tick, choosing force adds a tick, fleeing adds a tick; a clean win (by 10 or more) by wits, by words or by a move of your own takes one off. While a clock is full, your rolls in that zone use a disadvantage die. "The zone moves one step worse" is told, not played.',
   'By force means a fight with the first beast on the card of the zone, with its numbers as the campaign gives them. In a quick fight one beast at a time: "in number", the second tenant and the trick of the beast are not played.',
   'In a quick fight a round is one choice, not three actions: Attack, Guard or Flee. Guard: the blow of the beast that round rolls with a disadvantage die. The beast answers with the better of its Absorb and Evade. You answer with the better of Evade (Agility, your main Aspect, Reflex, your shield, your weapon) and Absorb (the armour on your body, your shield, your weapon). Deflect and aimed blows are not played, so Firm Guard, Wall of Steel and Turn the Blade are not either.',
@@ -54,16 +54,16 @@ const SIMPLIFIES = [
   'Your abilities: each one of the rulebook has one effect here, chosen by reading its text. A strike or a spell with its own dice is your round in a fight, or begins one. Healing gives back what its text says, to you, though many texts say an ally. A shield, a stance or a bonus holds for the next roll it serves or for the fight. A sure thing holds the task without a roll. An edge is an advantage die. The rest is grey in the list, with the reason.',
   'An edge is the call of a World Master: where a text helps but names no number that this game can play, it gives one advantage die on your next roll with a fitting score, one edge in each encounter.',
   'A sure thing is taken only where the text says that the thing simply happens, and only at the tasks it fits: to pass unseen or through a wall at a Recovery or an Escape, to be told what happened at an Investigation, to keep a door shut at a Protection. It counts with force, wits or words by its kind: spells with wits, miracles with words, a class ability by the Aspect of its class. It is never a clean win.',
-  'Costs: your casts a day are your Awareness, and a spell is always cast at the highest Spell Level you have, your Insight, never above 10, with both hands (in a full fight you may choose one hand). Your miracle levels a day are three times your Conviction; a word that takes any number of levels spends as many as your Conviction. An ability with a pool of its class spends that pool. \u201cOnce an hour\u201d is played as once an encounter. Concentration, distance, components and Standing are not counted; the price of an ability is played only where it is Hit Points, a pool or a die.',
+  'Costs: your casts a day are your Awareness, and a spell is always cast at the highest Spell Level you have, your Insight, never above 10, with both hands (in a full fight you may choose one hand). Your miracle levels a day are three times your Conviction; a word that takes any number of levels spends as many as your Conviction. An ability with a pool of its class spends that pool. \u201cOnce an hour\u201d is played as once an encounter. Concentration, distance, components and Standing are not counted; the price of an ability is played only where it is Health Points, a pool or a die.',
   'In a quick fight, an ability that takes one action, a reaction or none goes with your round, one a round; one that takes two actions or more is your round, and the beast strikes after it. A creature that loses an action or is bound strikes with a disadvantage die; one that is stunned, held or calmed does not strike. A step of +5 or \u22125 counts once on a roll.',
   'What a beast answers with: its Nerve stands for Resilience, Conviction and will, its Attack for Strength. An attack of the mind meets the better of its Nerve and its Sense. An attack with a miracle rolls your Conviction.',
   'A rage lasts the whole of a quick fight. Its tier is the number of rage abilities you hold. The limits on guarding, and the weariness after it, are not played.',
   'A Fortune Die: one for each point of Luck. After a lost roll of yours the game stops before it tells what came of it, and you may roll your d20 again with an advantage die; the other side keeps its die. One die a roll. Lucky Monkey, Loom of the World and All In are sure things, once each time they are paid for. Destiny uses are not played.',
-  'Rest: between two encounters you may go on, take a breather (10 + Stamina Hit Points, once between two nights) or sleep (half your full Hit Points, rounded up, and every pool). A night adds a tick to the clock of the zone ahead, because you sleep at its edge. Eight coins, one an hour, may bring spent Fortune Dice back. Nobody attacks you in the night.',
-  'A quick fight stops before fatigue would begin. If both still stand, the one that lost the larger share of its Hit Points gives ground; on equal shares it is you.',
+  'Rest: between two encounters you may go on, take a breather (10 + Stamina Health Points, once between two nights) or sleep (half your full Health Points, rounded up, and every pool). A night adds a tick to the clock of the zone ahead, because you sleep at its edge. Eight coins, one an hour, may bring spent Fortune Dice back. Nobody attacks you in the night.',
+  'A quick fight stops before fatigue would begin. If both still stand, the one that lost the larger share of its Health Points gives ground; on equal shares it is you.',
   'Fleeing always works and costs a tick. In a quick fight the beast takes no parting blow.',
   'A curse: its rank raises your ceiling by 1, 2 or 3. A curse named with a World Master gives its Ability Points, and what it takes is not played. One of the sixty-four has its boon and its bane played where the text gives a number or a die that this game rolls; the list of your abilities says which, and why not. What names a fight is played in a full fight only. Where a boon names no cost in actions it costs none.',
-  'At 0 Hit Points the game ends, unless an ability keeps you standing; the count of the dying is not played. A beast beaten in a zone is not remembered if the road comes back.',
+  'At 0 Health Points the game ends, unless an ability keeps you standing; the count of the dying is not played. A beast beaten in a zone is not remembered if the road comes back.',
   'The quick character: the score points of its level, from the budget table, shared between its three best scores. Aspects are not checked. It carries the strongest weapon those scores can hold by the weapon table, and no armour. It has no main Aspect, no build types and no abilities, and its weapon follows the same rules.',
   'The names of the places come from a list of old languages. A game keeps how long that list was when it began, so its places keep their names; a link with a seed begins a new game, with the list as it is now.',
   'The signs are told with the beast that leaves them. One rumour is told in a game, and shown false after the first try in its zone or by a look around that wins. The safe square is told when you are hurt, when the clock warns or when a look around finds it. None of them changes a roll.',
@@ -72,11 +72,11 @@ const SIMPLIFIES = [
   'The ending is one of eight, chosen by the stated rules below from what you did.'
 ];
 const ENDING_RULES = [
-  'Hit Points at 0: sacrifice if three or more objectives were held, otherwise defeat.',
+  'Health Points at 0: sacrifice if three or more objectives were held, otherwise defeat.',
   'Alive with fewer than two objectives held: escape if you ever fled, otherwise defeat.',
   'The last encounter lost: escape if you fled in it, otherwise uncertain survival.',
   'The last encounter won, and a clock filled along the way: transformation.',
-  'The last encounter won, and Hit Points below half: sacrifice.',
+  'The last encounter won, and Health Points below half: sacrifice.',
   'Three or more objectives held: triumph if force won the most, revelation if wits did, negotiation if words did (a move of your own counts with force, wits or words by its score). A tie goes to the latest of the tied ways.',
   'Otherwise: uncertain survival.'
 ];
@@ -84,11 +84,11 @@ const GUIDE_RULES = [
   'In a full fight it gives the exact chance of every attack, every answer, every word and every ability that rolls, and one advice at a time: heal below half, bind a wound, stand up, break free, talk or frighten when that looks shorter than killing, flee when you are nearly down and it is not, a way without blows where its kind has one, otherwise the spell or the blow that does the most, then Guard. On the small buttons a chance is rounded to two decimals.',
   'The Guide can be switched on and off at any moment. It never changes a roll or the game: the same seed, the same choices and the same dice give the same game with it or without it.',
   'Its chances are exact, not estimates: every pair of dice is counted with the rule of the roll itself (natural 1, natural 20, ties, the repeat rule, and the lower of two dice when the clock is full). A chance that two decimals cannot say exactly is followed by its count.',
-  'Past an obstacle it names the better chance between wits and words. Force is a fight, several rolls and several choices, so it has no single chance: the Guide gives the chance of each blow, warns when the hardest blow of the beast would take all your Hit Points, and reminds you of the tick when the clock is at two or more.',
+  'Past an obstacle it names the better chance between wits and words. Force is a fight, several rolls and several choices, so it has no single chance: the Guide gives the chance of each blow, warns when the hardest blow of the beast would take all your Health Points, and reminds you of the tick when the clock is at two or more.',
   'When a place first sees you, it gives for each of the two scores the exact chance to be welcome or better, to be admired and to give an affront; for a wonder the nerve test is counted in. It names the score with the better chance to be welcome (then the smaller chance of an affront), or says to slip in unseen when an affront is likelier than a welcome.',
-  'In a fight it says: Flee when the hardest blow of the beast would take all the Hit Points you have left; Guard in the last round when you are ahead; otherwise Attack.',
+  'In a fight it says: Flee when the hardest blow of the beast would take all the Health Points you have left; Guard in the last round when you are ahead; otherwise Attack.',
   'For a move of your own it gives the exact chance of the score chosen in the list, and names the score with the best chance. For a look around it gives the exact chance to win. An advantage die is counted in every chance it touches.',
-  'For an ability that rolls it gives the exact chance, with everything that is in force. It names a sure thing when you hold one that fits, healing when you are below half, and in a fight a spell or a strike that does more than your blow on the average, with the misses counted. After a lost roll it gives the exact chance of a Fortune Die. On the road it says: sleep below half your Hit Points, take a breather when you are hurt, otherwise go on.',
+  'For an ability that rolls it gives the exact chance, with everything that is in force. It names a sure thing when you hold one that fits, healing when you are below half, and in a fight a spell or a strike that does more than your blow on the average, with the misses counted. After a lost roll it gives the exact chance of a Fortune Die. On the road it says: sleep below half your Health Points, take a breather when you are hurt, otherwise go on.',
   'It explains a rule the first time it shows, once a game, and after each roll it says what you needed on the die.'
 ];
 
@@ -139,7 +139,7 @@ function make(dep) {
 
   // ---------- the campaign of a seed, at the level of the character
   let lastKey = null, lastCamp = null, draws = {};
-  // the sizes of the beasts are not played here: the campaign is made without them, so a beast keeps the damage and the Hit Points of its kind
+  // the sizes of the beasts are not played here: the campaign is made without them, so a beast keeps the damage and the Health Points of its kind
   const PLAIN = Object.assign({}, DATA);
   if (DATA.tables && DATA.tables.beasts && DATA.tables.beasts.sizes) { PLAIN.tables = Object.assign({}, DATA.tables, { beasts: Object.assign({}, DATA.tables.beasts) }); delete PLAIN.tables.beasts.sizes; }
   const TONGUES = (DATA.names && DATA.names.languages && DATA.names.languages.length) || 0, cutData = {};
@@ -595,7 +595,7 @@ function make(dep) {
   }
   function sheetLine(ch) {
     const f = scoreFor(ch, 'force'), w = scoreFor(ch, 'wits'), s = scoreFor(ch, 'words'), a = answerOf(ch);
-    return 'You play ' + ch.name + ', level ' + ch.level + ': ' + hpMaxOf(ch) + ' Hit Points, ceiling ' + plus(ceilingOf(ch)) +
+    return 'You play ' + ch.name + ', level ' + ch.level + ': ' + hpMaxOf(ch) + ' Health Points, ceiling ' + plus(ceilingOf(ch)) +
       '. By force: ' + f.name + ' ' + plus(f.bonus) + '. By wits: ' + w.name + ' ' + plus(w.bonus) + '. By words: ' + s.name + ' ' + plus(s.bonus) +
       '. Weapon: ' + (gear(ch) ? (ch.wname === EMPTY_HAND ? 'your empty hand' : (SHAPED.indexOf(ch.weapon) >= 0 ? ch.weapon + ' ' : '') + ch.wname) + ' (' + gearSay(ch).split('. ')[0].replace(/ \(better work [^)]*\)/, '') : (ch.weapon ? ch.weapon : 'none, unarmed') + ' (' + (ch.pw ? weaponDie(ch, ch.weapon) : weaponDice(ch.weapon))) + '). You answer a blow with ' + a.name + ' ' + plus(a.bonus) + '.' + (held(ch).length ? ' Abilities that play here: ' + held(ch).filter(h => h.x.e !== 'f').length + ' of ' + held(ch).length + '.' : '') + (ch.bare ? ' Your armour is worn without its Proficiency: in a fight 5 less on your attacks, your Evade and your hiding.' : '');
   }
@@ -723,7 +723,7 @@ function make(dep) {
     if (m) { if ((ch.scores.Conviction || 0) < m.need) return 'it needs Conviction ' + m.need; if (st.pool.mir < m.n) return 'not enough miracle levels left today'; }
     for (const c of h.x.cost) {
       if (ONCE.indexOf(c.p) >= 0) { if (countOf(st, h, c.p) >= limitOf(ch, h, c)) return { day: 'used today: a night brings it back', fight: 'used in this fight', game: 'used: once in a game', enc: 'used in this encounter' }[c.p]; }
-      else if (c.p === 'hp' || c.p === 'burn') { const n = c.p === 'hp' ? c.n : 2 * spellLevel(ch); if (st.hp <= n) return 'it costs ' + n + ' Hit Points'; }
+      else if (c.p === 'hp' || c.p === 'burn') { const n = c.p === 'hp' ? c.n : 2 * spellLevel(ch); if (st.hp <= n) return 'it costs ' + n + ' Health Points'; }
       else if (c.p === 'cast') { if (!free && !(st.pool.cast > 0)) return poolMax(ch, 'cast') ? 'no casts left today' : 'you hold no casts: they come from Awareness'; }
       else if (poolOf(c) !== 'mir') { const p = poolOf(c); if (h.x.k.vision && auto(ch).sight) continue; if (!((st.pool[p] || 0) >= c.n)) return poolMax(ch, p) ? 'nothing left of ' + (POOL_NAME[p] || p) : p === 'luck' ? 'you hold no Fortune Dice' : 'you do not hold its pool, ' + (POOL_NAME[p] || p); }
     }
@@ -745,7 +745,7 @@ function make(dep) {
     for (const c of h.x.cost) {
       const n = limitOf(ch, h, c);
       if (ONCE.indexOf(c.p) >= 0) o.push(times(n) + { day: ' a day', fight: ' a fight', game: ' a game', enc: ' an encounter' }[c.p]);
-      else if (c.p === 'cast') o.push(auto(ch).freecast && !st.here.freecast ? 'no cast this time' : 'one cast'); else if (c.p === 'hp') o.push(c.n + ' Hit Points'); else if (c.p === 'burn') o.push(2 * spellLevel(ch) + ' Hit Points');
+      else if (c.p === 'cast') o.push(auto(ch).freecast && !st.here.freecast ? 'no cast this time' : 'one cast'); else if (c.p === 'hp') o.push(c.n + ' Health Points'); else if (c.p === 'burn') o.push(2 * spellLevel(ch) + ' Health Points');
       else if (c.p === 'luckall') o.push('every Fortune Die left'); else if (c.p === 'luck') o.push('a Fortune Die'); else if (poolOf(c) !== 'mir') o.push(h.x.k.vision && auto(ch).sight ? 'no Vision' : c.n + ' of ' + (POOL_NAME[c.p] || c.p));
     }
     if ((h.x.e === 'd' || h.x.e === 'e') && !h.x.cost.some(c => c.p === 'day' || c.p === 'game')) o.push('once an encounter');
@@ -754,12 +754,12 @@ function make(dep) {
   // what a mark does, in plain words
   const SAYS = { ha: 'your next blow or spell rolls two dice and keeps the higher', h5: 'your roll to hit takes a step of +5', hd: 'its answer to your blow is the lower of two dice', ab: 'it cannot Evade', na: 'it cannot Absorb', wa: 'it must use its weaker answer', an: 'it answers your blows with its Nerve, when that is lower', dp: 'your blow does {n} more of Die Power', xd: 'your blow rolls one more damage die',
     best: 'its damage dice are rolled twice, the higher kept', crit: 'your damage dice are rolled twice and added', top: 'your blow rolls at your ceiling', mid: 'you strike with a Mid weapon', aw: 'you strike with a Mid weapon of force that adds Mind', sd: 'your next spell rolls bigger dice', burn: 'if your next spell lands, it does 1d6 more for each Spell Level', xsSpirit: 'your blows may add Spirit to the damage',
-    g5: 'your answers take a step of +5', ga: 'your answers roll two dice and keep the higher', ac: 'you answer its blow with your casting number', topa: 'your answers roll at your ceiling', arm: 'you wear armour of force', fd: 'its blow is the lower of two dice', fm: 'its blow is 5 lower', fa: 'its next blow is the higher of two dice', skip: 'its next blow does not come', half: 'its blows do half damage', back: 'it takes the other half itself', no1: 'nothing takes you below 1 Hit Point', w10: 'its blow lands only if it wins by 10', self: 'its next blow strikes itself',
-    fs: 'its damage dice are one step smaller', grow: 'you Absorb 2 more and Evade 1 less', rage: 'a rage: +2 damage for every 10 Hit Points you miss (every 5 at the second tier), and your Mind scores roll the lower of two dice' };
+    g5: 'your answers take a step of +5', ga: 'your answers roll two dice and keep the higher', ac: 'you answer its blow with your casting number', topa: 'your answers roll at your ceiling', arm: 'you wear armour of force', fd: 'its blow is the lower of two dice', fm: 'its blow is 5 lower', fa: 'its next blow is the higher of two dice', skip: 'its next blow does not come', half: 'its blows do half damage', back: 'it takes the other half itself', no1: 'nothing takes you below 1 Health Point', w10: 'its blow lands only if it wins by 10', self: 'its next blow strikes itself',
+    fs: 'its damage dice are one step smaller', grow: 'you Absorb 2 more and Evade 1 less', rage: 'a rage: +2 damage for every 10 Health Points you miss (every 5 at the second tier), and your Mind scores roll the lower of two dice' };
   const AUTO_SAYS = { addV: 'Conviction is added to your Insight rolls', xd: 'your blows roll one more damage die', prof: 'counted in your blow and in your answers', worn: 'counted in your answers when you wear it', flesh: 'counted in your Absorb, when it is better than what you wear', dual: 'a second blade: it lands too if the same roll would still win at 5 less', pair: 'the second blade lands without the 5', mast: 'counted in the die of your weapon', wind2: 'Second Wind works twice a fight', cast5: 'your spells of one cast take a step of +5', openspell: 'a spell that wins by 10 gives your next spell two dice',
-    dread: 'if your Menace wins by 10, it flees', onlyif: 'a Fortune Die that does not help is not spent', onedie: 'one more Fortune Die', save: 'when a blow would drop you, you stand at 1 Hit Point', regen: 'below half your Hit Points, each round gives back your Stamina', even: 'when the die of a spell shows an even number, its dice are one step bigger', freecast: 'one cast an encounter costs nothing', level1: 'your Spell Level is one higher, never above 10',
+    dread: 'if your Menace wins by 10, it flees', onlyif: 'a Fortune Die that does not help is not spent', onedie: 'one more Fortune Die', save: 'when a blow would drop you, you stand at 1 Health Point', regen: 'below half your Health Points, each round gives back your Stamina', even: 'when the die of a spell shows an even number, its dice are one step bigger', freecast: 'one cast an encounter costs nothing', level1: 'your Spell Level is one higher, never above 10',
     grace: 'one Minor miracle an encounter costs nothing', less: 'the miracles of a domain cost one level less', deep: 'your daily pool of miracles is twice as deep', edge5: 'a blow that wins by 5 gives your next one two dice', cause: 'your blows add Conviction to the damage', fist: 'unarmed, you strike like a Strong weapon with one rank of Mastery', absR: 'half your Resilience is added to Absorb', will: 'your blows add Resilience to the damage', real: 'your half-real illusions do full damage', collect: 'once an encounter, a spent Fortune Die comes back',
-    borne: 'a Fortune Die that saves a roll gives back your Stamina in Hit Points', harvest: 'a beast dropped in a rage gives back your Stamina in Hit Points', breath: 'one Breath comes back each round', pulse2: 'Entropic Pulse works twice a day', mirrors: 'Mirror Step turns three blows', sight: 'I Saw This costs no Vision', ear: 'once a day, a miracle up to Major costs nothing', voice: 'Speak With Its Voice works three times a day', fall: 'a natural 1 of yours gives back a spent Fortune Die' };
+    borne: 'a Fortune Die that saves a roll gives back your Stamina in Health Points', harvest: 'a beast dropped in a rage gives back your Stamina in Health Points', breath: 'one Breath comes back each round', pulse2: 'Entropic Pulse works twice a day', mirrors: 'Mirror Step turns three blows', sight: 'I Saw This costs no Vision', ear: 'once a day, a miracle up to Major costs nothing', voice: 'Speak With Its Voice works three times a day', fall: 'a natural 1 of yours gives back a spent Fortune Die' };
   const saysOf = (k, table) => Object.keys(k).map(y => (table[y] ? table[y].replace('{n}', k[y] === 1 ? 'one step' : k[y] + ' steps') : '')).filter(Boolean).join('; ');
   function doesOf(st, h) {                        // what an ability does in this game, in one or two plain sentences
     const x = h.x, ch = st.char, k = x.k, any = x.arg === '*';
@@ -767,7 +767,7 @@ function make(dep) {
     if (x.t === 'auto') return 'Always on: ' + ((k.prof || k.mast) && (LIST.arms[h.name] || {}).cls !== ch.weapon ? 'counted only with its own weapon in hand, and yours is another' : saysOf(k, AUTO_SAYS)) + '.';
     if (x.e === 'd') return 'A sure thing' + (any ? '' : ' at ' + listed(x.arg.split('').map(l => TASK[l]))) + ': the task is held without a roll.';
     if (x.e === 'e') return 'An edge: two dice, the higher kept, on your next roll' + (any ? '' : ' with ' + listed(x.arg.split('').map(l => LETTER[l]))) + '.';
-    if (x.e === 'b') { const p = x.arg.split('*'), m = mirOf(st, h); return 'Gives you back ' + (x.arg === 'wind' ? 10 + (ch.scores.Stamina || 0) : x.arg === 'lay' ? 'what you need, from a pool of ' + st.pool.lay : x.arg === 'half' ? 'up to a quarter of your full' : manyDice(p[0], Math.max(1, p[1] === 'SL' ? spellLevel(ch) : m.n))) + ' Hit Points.' + (x.t === 'round' ? ' In a fight it is your round.' : ' In a fight it goes with your round.'); }
+    if (x.e === 'b') { const p = x.arg.split('*'), m = mirOf(st, h); return 'Gives you back ' + (x.arg === 'wind' ? 10 + (ch.scores.Stamina || 0) : x.arg === 'lay' ? 'what you need, from a pool of ' + st.pool.lay : x.arg === 'half' ? 'up to a quarter of your full' : manyDice(p[0], Math.max(1, p[1] === 'SL' ? spellLevel(ch) : m.n))) + ' Health Points.' + (x.t === 'round' ? ' In a fight it is your round.' : ' In a fight it goes with your round.'); }
     const roll = (x.e === 'a' || x.roll) && beastOf(zone(st)) ? powerRoll(st, h) : null, first = roll ? 'Rolls ' + roll.name + ' ' + plus(Math.min(roll.spec[0].number, ceilingOf(ch))) + (roll.spec[0].plus ? ' ' + plus(roll.spec[0].plus) : '') + ' against its ' + roll.vs + '. ' : '';
     if (x.e === 'a') { const d = powerDice(st, h); return first + (x.arg === 'kill' ? 'If it lands, the beast falls.' : x.arg === 'lay' ? 'If it lands, it does what is left in Lay on Hands: ' + st.pool.lay + '.' : 'Damage: ' + d.expr + (d.add ? ' ' + plus(d.add) : '') + (x.arg === 'half' && !auto(ch).real ? ', halved' : x.arg === 'best' ? ', rolled twice, the higher kept' : '') + '.') + (k.drain ? ' What it takes comes back to you, up to what you tithed.' : '') + (st.phase === 'fight' ? '' : ' It begins the fight.'); }
     const s = saysOf(k, SAYS); return first + (roll ? 'If it works, ' + s : upperFirst(s)) + (x.span === 'fight' ? ', for the whole fight' : x.span === 'hit' ? ', until it hits you' : '') + '.' + (x.t === 'round' ? ' It is your round.' : ' It goes with your round.');
@@ -1080,7 +1080,7 @@ function make(dep) {
     put(st, 'num', sheetLine(st.char));
   }
   function beastLine(st, b) {
-    return b.kind + ', level ' + b.level + ': Attack ' + b.Attack + ', damage ' + foeHurts(st, b) + ', Absorb ' + b.Absorb + ', Evade ' + b.Evade + ', ' + b.HP + ' Hit Points, move ' + b.move + '.' + (lawOf(st) > 2 ? ' It wears ' + skinOf(b).word + '.' : '');
+    return b.kind + ', level ' + b.level + ': Attack ' + b.Attack + ', damage ' + foeHurts(st, b) + ', Absorb ' + b.Absorb + ', Evade ' + b.Evade + ', ' + b.HP + ' Health Points, move ' + b.move + '.' + (lawOf(st) > 2 ? ' It wears ' + skinOf(b).word + '.' : '');
   }
   function thread(st) {                           // what the last encounter left: told first in the next one
     const c = camp(st), last = st.results[st.results.length - 1], pz = c.zones[last.zone], pb = beastOf(pz), k = st.at;
@@ -1143,9 +1143,9 @@ function make(dep) {
   const breath = st => (st.rested ? 0 : 10 + (st.char.scores.Stamina || 0)), night = st => (st.char.curseId === 13 ? 0 : st.char.curseId === 5 ? st.hpMax : Math.ceil(st.hpMax / 2));
   function roadWays(st) {
     const back = Math.min(st.hpMax - st.hp, breath(st)), sleep = Math.min(st.hpMax - st.hp, night(st)), zi = zoneIx(st);
-    return [['go', 'Go on at once', 'No rest, and no tick', 'You go into ' + scene(st).zone + ' with ' + st.hp + ' of ' + st.hpMax + ' Hit Points.'],
-      ['breather', 'A short breather', 'Ten minutes: ' + (st.rested ? 'no Hit Points this time' : back + ' Hit Points back') + ', no tick', 'It gives back 10 + Stamina, once between two nights.'],
-      ['night', 'Rest for the night', st.char.curseId === 13 ? 'Your curse: a night alone gives you nothing. One tick' : sleep + ' Hit Points back, every pool full, one tick', 'Half your full Hit Points, rounded up. The clock of ' + scene(st).zone + ' stands at ' + st.clocks[zi] + ' of ' + ticksMax(zone(st)) + '.']]
+    return [['go', 'Go on at once', 'No rest, and no tick', 'You go into ' + scene(st).zone + ' with ' + st.hp + ' of ' + st.hpMax + ' Health Points.'],
+      ['breather', 'A short breather', 'Ten minutes: ' + (st.rested ? 'no Health Points this time' : back + ' Health Points back') + ', no tick', 'It gives back 10 + Stamina, once between two nights.'],
+      ['night', 'Rest for the night', st.char.curseId === 13 ? 'Your curse: a night alone gives you nothing. One tick' : sleep + ' Health Points back, every pool full, one tick', 'Half your full Health Points, rounded up. The clock of ' + scene(st).zone + ' stands at ' + st.clocks[zi] + ' of ' + ticksMax(zone(st)) + '.']]
       .map(w => ({ id: 'rest-' + w[0], go: { c: 'rest', r: w[0] }, name: w[1], score: '', bonus: 0, quiet: true, act: w[1], label: w[2], warn: '', detail: w[3], guide: null }));
   }
   function dawn(st) { st.winded = false; st.morning = st.char.curseId === 35; st.idle = !st.fought; st.fought = false; }      // what a new day changes for a curse
@@ -1154,12 +1154,12 @@ function make(dep) {
     rng = rng || RNGS.get(st) || Math.random; const had = st.hp, sn = scene(st), line = x => fill(pickOf(st, 'rest ' + x, T.rest[x], st.at), sn);
     st.steps.push({ c: 'rest', r: r, d: [] }); put(st, 'you', { go: 'Go on at once.', breather: 'Take a short breather.', night: 'Rest for the night.' }[r]);
     if (r === 'go') put(st, 'text', line('go'), { part: 'rest' });
-    else if (r === 'breather') { const b = breath(st); put(st, 'text', line(b ? 'breather' : 'again'), { part: 'rest' }); st.hp = Math.min(st.hpMax, st.hp + b); st.rested = true; if (st.winded) st.winded = false; put(st, 'num', 'Hit Points back: ' + (st.hp - had) + '. You: ' + st.hp + ' of ' + st.hpMax + '.'); }
+    else if (r === 'breather') { const b = breath(st); put(st, 'text', line(b ? 'breather' : 'again'), { part: 'rest' }); st.hp = Math.min(st.hpMax, st.hp + b); st.rested = true; if (st.winded) st.winded = false; put(st, 'num', 'Health Points back: ' + (st.hp - had) + '. You: ' + st.hp + ' of ' + st.hpMax + '.'); }
     else {
       put(st, 'text', line('night'), { part: 'rest' }); st.hp = Math.min(st.hpMax, st.hp + night(st)); if (st.char.curseId) dawn(st); if (st.char.curseId === 13) { put(st, 'num', 'The Common Fire: no ally is near, so the night gives you nothing.'); tick(st, 'rest'); arrive(st); return st; }
       st.rested = false; st.uses = {}; st.tithed = 0; fillPools(st, 'day'); fillPools(st, 'long');
       let coins = 0, back = 0; const most = poolMax(st.char, 'luck'); while (coins < 8 && (st.pool.luck || 0) < most) { coins++; if (die(st, rng, 2) === 2) { st.pool.luck++; back++; } }      // each hour a coin: on heads one spent die comes back
-      put(st, 'num', 'Hit Points back: ' + (st.hp - had) + '. You: ' + st.hp + ' of ' + st.hpMax + '. Every pool is full again.' + (coins ? ' Fortune Dice back: ' + back + ' (' + coins + (coins === 1 ? ' coin' : ' coins') + ', one an hour).' : ''));
+      put(st, 'num', 'Health Points back: ' + (st.hp - had) + '. You: ' + st.hp + ' of ' + st.hpMax + '. Every pool is full again.' + (coins ? ' Fortune Dice back: ' + back + ' (' + coins + (coins === 1 ? ' coin' : ' coins') + ', one an hour).' : ''));
       tick(st, 'rest');
     }
     arrive(st); return st;
@@ -1238,7 +1238,7 @@ function make(dep) {
       return WAYS.map(w => {
         const sc = wayScore(st, w), n = usesOf(st, sc.name) + 1, rep = X.repeat(n, false, false), fight = w === 'force' && !!b && !!st.beast, lent = lendFits(st, sc.name), edge = st.edge || !!lent;
         const bits = [];
-        if (fight) bits.push('a fight with the ' + b.kind + ': it has ' + hpOf() + ' Hit Points and strikes for ' + foeHurts(st, sb) + ', you have ' + st.hp + '; one tick for the noise');
+        if (fight) bits.push('a fight with the ' + b.kind + ': it has ' + hpOf() + ' Health Points and strikes for ' + foeHurts(st, sb) + ', you have ' + st.hp + '; one tick for the noise');
         else bits.push('against the ground: d20 ' + plus(ceiling(z.level)) + (w === 'force' ? ', one tick for the noise' : ''));
         if (rep.step) bits.push('used before here: ' + plus(rep.step) + (rep.dis ? ' and a disadvantage die' : ''));
         if (full) bits.push('the clock is full: a disadvantage die');
@@ -1434,7 +1434,7 @@ function make(dep) {
     if (win) { f.adv = true; st.fightOwn = { t: c.t, s: c.s }; return endRound(st); }
     return foeBlow(st, rng, false);
   }
-  function foeDown(st, clean) {                   // the beast is at 0 Hit Points
+  function foeDown(st, clean) {                   // the beast is at 0 Health Points
     const f = st.fight, a = auto(st.char);
     put(st, 'text', fightLine(st, 'foe_down') + ' ' + heldLine(st), { part: 'win' });
     if (clean) gfirst(st, 'clean', vars(st));
@@ -1442,7 +1442,7 @@ function make(dep) {
     st.fight = null; rumourCheck(st); won(st, 'force', clean);
     return st;
   }
-  const foeHp = (st, b) => ' The ' + b.kind + ': ' + st.beast.hp + ' of ' + st.beast.max + ' Hit Points.', shown = d => (d.length ? ' (dice: ' + d.join(', ') + ')' : '');
+  const foeHp = (st, b) => ' The ' + b.kind + ': ' + st.beast.hp + ' of ' + st.beast.max + ' Health Points.', shown = d => (d.length ? ' (dice: ' + d.join(', ') + ')' : '');
   function blowDone(st, rng, c, r) {
     const b = beastOf(zone(st)), f = st.fight, clean = r.at - r.dt >= OPEN;
     if (r.win) {
@@ -1480,12 +1480,12 @@ function make(dep) {
       const expr = lawOf(st) > 2 ? levelled(k.fs ? String(b.damage).replace(/\d*d\d+/, m => stepUp(m, -1)) : b.damage, b.level) : k.fs ? String(b.damage).replace(/\d*d\d+/, m => stepUp(m, -1)) : b.damage, d = rollExpr(st, rng, expr), full = Math.max(0, d.total), dmg = k.half ? Math.floor(full / 2) : full;
       st.hp = Math.max(0, st.hp - dmg);
       put(st, 'text', fightLine(st, 'foe_hit', { dmg: dmg }));
-      put(st, 'num', 'Damage: ' + expr + ' = ' + full + shown(d.dice) + (k.half ? ', halved: ' + dmg : '') + '. You: ' + st.hp + ' of ' + st.hpMax + ' Hit Points.');
+      put(st, 'num', 'Damage: ' + expr + ' = ' + full + shown(d.dice) + (k.half ? ', halved: ' + dmg : '') + '. You: ' + st.hp + ' of ' + st.hpMax + ' Health Points.');
       if (st.powers) {
         if (k.back && full > dmg) { const n = full - dmg; st.beast.hp = Math.max(0, st.beast.hp - n); put(st, 'text', sayUse(st, 'back', { say: st.fight.mods.find(m => m.k.back).nm }, { dmg: n }), { part: 'back' }); put(st, 'num', upperFirst(foeHp(st, b).trim())); }
-        if (st.hp <= 0) {                         // an ability that keeps you standing at 1 Hit Point
+        if (st.hp <= 0) {                         // an ability that keeps you standing at 1 Health Point
           const m = st.fight.mods.find(x => x.k.no1), h = m ? { say: m.nm } : held(st.char).find(x => x.x.k.save && !lacks(st, x));
-          if (h) { if (!m) pay(st, h); st.hp = 1; put(st, 'text', sayUse(st, 'save', h), { part: 'save' }); put(st, 'num', 'You: 1 of ' + st.hpMax + ' Hit Points.'); }
+          if (h) { if (!m) pay(st, h); st.hp = 1; put(st, 'text', sayUse(st, 'save', h), { part: 'save' }); put(st, 'num', 'You: 1 of ' + st.hpMax + ' Health Points.'); }
         }
         st.fight.mods = st.fight.mods.filter(m => m.span !== 'hit');
       }
@@ -1501,14 +1501,14 @@ function make(dep) {
   function endRound(st) {
     const f = st.fight, b = beastOf(zone(st)), a = auto(st.char);
     if (st.powers) {
-      const n = Math.max(0, st.char.scores.Stamina || 0) * (a.regen || 0); if (n && st.hp * 2 < st.hpMax) { st.hp = Math.min(st.hpMax, st.hp + n); put(st, 'num', 'Final Stand gives back ' + n + ' Hit Points. You: ' + st.hp + ' of ' + st.hpMax + '.'); }
+      const n = Math.max(0, st.char.scores.Stamina || 0) * (a.regen || 0); if (n && st.hp * 2 < st.hpMax) { st.hp = Math.min(st.hpMax, st.hp + n); put(st, 'num', 'Final Stand gives back ' + n + ' Health Points. You: ' + st.hp + ' of ' + st.hpMax + '.'); }
       if (a.breath && st.pool.Breath != null) st.pool.Breath = Math.min(poolMax(st.char, 'Breath'), st.pool.Breath + 1);
     }
     if (f.round >= ROUNDS) {
       const foeLost = f.foe0 - st.beast.hp, meLost = f.hp0 - st.hp;
-      const yields = foeLost * st.hpMax > meLost * st.beast.max;   // the larger share of its own Hit Points
+      const yields = foeLost * st.hpMax > meLost * st.beast.max;   // the larger share of its own Health Points
       put(st, 'text', fightLine(st, yields ? 'foe_yields' : 'you_yield') + (yields ? ' ' + heldLine(st) : ''), { part: yields ? 'win' : 'loss' });
-      put(st, 'num', 'After ' + ROUNDS + ' rounds: the ' + b.kind + ' lost ' + foeLost + ' of ' + st.beast.max + ' Hit Points, you lost ' + meLost + ' of ' + st.hpMax + '.');
+      put(st, 'num', 'After ' + ROUNDS + ' rounds: the ' + b.kind + ' lost ' + foeLost + ' of ' + st.beast.max + ' Health Points, you lost ' + meLost + ' of ' + st.hpMax + '.');
       st.fight = null; rumourCheck(st);
       if (yields) won(st, 'force', false); else { tick(st, 'tick'); lostTry(st); }
       return st;
@@ -1535,7 +1535,7 @@ function make(dep) {
       if (x.arg === 'lay') { n = Math.min(miss, st.pool.lay); st.pool.lay -= n; } else if (x.arg === 'wind') n = 10 + (ch.scores.Stamina || 0); else if (x.arg === 'half') { const g = Math.min(miss, Math.floor(st.hpMax / 2)); n = g - Math.floor(g / 2); }
       else { expr = manyDice(p[0], p[1] === 'SL' ? spellLevel(ch) : Math.max(1, m.n)); d = rollExpr(st, rng, expr); n = d.total; }
       pay(st, h); st.hp = Math.min(st.hpMax, st.hp + n);
-      put(st, 'text', sayUse(st, 'b', h), tag('b')); put(st, 'num', 'Hit Points back: ' + (d ? expr + ' = ' + n + shown(d.dice) : n) + '. You: ' + st.hp + ' of ' + st.hpMax + ' (' + (st.hp - had) + ' more).');
+      put(st, 'text', sayUse(st, 'b', h), tag('b')); put(st, 'num', 'Health Points back: ' + (d ? expr + ' = ' + n + shown(d.dice) : n) + '. You: ' + st.hp + ' of ' + st.hpMax + ' (' + (st.hp - had) + ' more).');
       if (st.phase === 'fight') { if (x.t === 'round') return foeBlow(st, rng, false); st.fight.helped = st.fight.round; }
       return st;
     }
@@ -1572,7 +1572,7 @@ function make(dep) {
     put(st, 'text', sayUse(st, 'a_win', h, { dmg: dmg }), { part: 'power', eff: 'a', win: true, nm: h.say });
     put(st, 'num', 'Damage: ' + line + ' = ' + dmg + shown(dice) + '.' + foeHp(st, b));
     lentLine(st, c.lent, true);
-    if (x.k.drain) { const n = Math.min(dmg, st.tithed, st.hpMax - st.hp); if (n > 0) { st.tithed -= n; st.hp += n; put(st, 'text', sayUse(st, 'drain', h), { part: 'drain' }); put(st, 'num', 'Hit Points back: ' + n + '. You: ' + st.hp + ' of ' + st.hpMax + '.'); } }
+    if (x.k.drain) { const n = Math.min(dmg, st.tithed, st.hpMax - st.hp); if (n > 0) { st.tithed -= n; st.hp += n; put(st, 'text', sayUse(st, 'drain', h), { part: 'drain' }); put(st, 'num', 'Health Points back: ' + n + '. You: ' + st.hp + ' of ' + st.hpMax + '.'); } }
     used(st, kind); if (a.openspell && clean && isCast(h)) f.mods.push({ id: 'open', nm: 'an opening', span: 'next', k: { ha: 1, spell: 1 } });
     return st.beast.hp <= 0 ? foeDown(st, clean) : foeBlow(st, rng, false);
   }
@@ -1648,7 +1648,7 @@ function make(dep) {
     const list = res.map((r, i) => (i + 1) + '. ' + r.objective + ' in ' + scene(st, i).zone + ': ' + (r.won ? 'held ' + (r.pow ? 'with ' + r.pow + ' (counted ' + WAY_NAME[r.way].toLowerCase() + ')' : r.own ? 'by your own move with ' + r.own.s + ' (counted ' + WAY_NAME[r.way].toLowerCase() + ')' : WAY_NAME[r.way].toLowerCase()) + (r.clean ? ', clean' : '') : r.fell ? 'you fell' : 'lost') + (r.fled ? ' (fled ' + times(r.fled) + ')' : '') + '.');
     const filled = c.zones.filter((z, i) => st.came[i]).map(z => z.name ? z.name.name : 'a zone');
     const sum = 'You held ' + wonN + ' of the ' + n + ' objectives' + (parts.length ? ' (' + parts.join(', ') + ')' : '') + '. ' + list.join(' ') +
-      (st.fled ? ' You fled ' + times(st.fled) + '.' : '') + ' Hit Points at the end: ' + st.hp + ' of ' + st.hpMax + '.' +
+      (st.fled ? ' You fled ' + times(st.fled) + '.' : '') + ' Health Points at the end: ' + st.hp + ' of ' + st.hpMax + '.' +
       (filled.length ? ' A clock filled in ' + filled.join(' and ') + '.' : '');
     st.end = { kind: kind, rule: rule, why: ENDING_RULES[rule - 1] };
     put(st, 'head', 'The ending: ' + kind);

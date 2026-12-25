@@ -401,7 +401,7 @@ function master() {
 
   // ---- a room of the dungeon, told to the World Master alone
   const foeList = i => (known && known.rooms[i] ? known.rooms[i].foes : []), setAlready = f => S.tokens.some(t => t.from === f.id), GROUPS = ['#8C3A22', '#5C6A2C', '#5B4B8A', '#8A6A1F'];
-  // the stones of a group: a name for each, its place in the room, its Hit Points, and its numbers where only the World Master reads them
+  // the stones of a group: a name for each, its place in the room, its Health Points, and its numbers where only the World Master reads them
   function stonesOf(i, foes) {
     const r = S.deep.rooms[i], list = []; for (const f of foes) { const n = f.numbers, bare = f.one.replace(/^(the|a|an)\s+/i, ''), name = cap(bare); for (let k = 1; k <= f.n; k++) list.push({ name: f.n > 1 ? name.slice(0, NAME_MAX - 3) + ' ' + k : name.slice(0, NAME_MAX), colour: f.leader ? '#7E1F45' : GROUPS[f.group % GROUPS.length], hp: n.hp, kind: f.person ? 'person' : 'beast', wide: n.wide, from: f.id, nums: numbersOf(f), note: [f.trick ? say('trick', { trick: f.trick.length > 40 ? '' : f.trick, text: cap(f.trickText) }) : '', f.weakness ? say('weakness', { text: f.weakness }) : ''].filter(Boolean).join(' ') }); }
     table.seats(r, list.map(q => q.wide)).forEach((q, k) => { list[k].x = q[0]; list[k].y = q[1]; }); return list;

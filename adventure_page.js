@@ -72,7 +72,7 @@
   function parts() {
     const S = root.SEED3MC, N = root.NAMES3MC, data = root.CAMPAIGN_DATA, rules = root.RULES3MC;
     W = root.WORLD3MC.make({ seed: S, names: N, campaign: root.CAMPAIGN3MC, data }); D = root.DELVE3MC.make({ seed: S, names: N, data, rules }); U = root.UNDERSTAND3MC;
-    const fight = root.PLAY3MC && root.PLAY3MC.duel; A = root.ADVENTURE3MC.make({ seed: S, W, D, U, duel: fight ? fight.plain || fight : null, roll: root.Roll3MC, rules, data, powers: root.PLAYPOWERS3MC, abilities: root.ABILITIES3MC, engine: root.Engine3MC ? root.Engine3MC.make(rules) : null });
+    const fight = root.PLAY3MC && root.PLAY3MC.duel; A = root.ADVENTURE3MC.make({ seed: S, W, D, U, duel: fight || null, roll: root.Roll3MC, rules, data, powers: root.PLAYPOWERS3MC, abilities: root.ABILITIES3MC, engine: root.Engine3MC ? root.Engine3MC.make(rules) : null });
   }
   const language = () => (root.LANG3MC && root.LANG3MC.lang ? root.LANG3MC.lang() : 'en');
   const teller = (seed, memory, salt) => { const t = root.ADVTEXT3MC.make({ lang: language(), seed: root.SEED3MC, game: salt ? seed + '\u001f' + salt : seed }); if (memory && t.memory) t.memory(memory); return t; };
@@ -172,6 +172,7 @@
     draw(true); tab.set('adventure3mc.open', G.id); try { root.history.replaceState(null, '', '#s=' + encodeURIComponent(G.seed)); } catch (e) { /* the address stays */ }
     if (fresh) { root.scrollTo(0, 0); if (!touch()) LINE.focus({ preventScroll: true }); } else toNew(true);
   }
+  if ($('makeOne')) $('makeOne').onclick = () => { root.location.href = 'creator.html?from=adventure#new'; };
   const firstFacts = () => (A.last ? A.last(G.S) : A.first ? A.first(G.S) : []);
   function look() { G.view = A.view(G.S); G.moves = A.moves(G.S) || []; G.says = {}; }
   const label = (m) => { if (G.says[m.id]) return G.says[m.id]; let s = ''; try { s = G.T.label(m, G.view); } catch (e) { /* the engine's own words stand */ } s = cap(s || m.label || m.id); for (const k in G.says) if (G.says[k] === s) { s = cap(m.label || m.id); break; } return (G.says[m.id] = s); };      // the words of a move come from the telling, once for each scene
@@ -200,7 +201,7 @@
     l.forEach((p) => { const r = p.roll && p.roll.me ? p.roll : null; let f = null; if (r) { f = rolls.find((x) => used.indexOf(x) < 0 && same(x.roll, r)) || rolls.find((x) => used.indexOf(x) < 0) || null; if (f) used.push(f); } t.parts.push({ s: p.text, tone: p.tone || 'plain', roll: r ? small(r, f) : null }); });
     rolls.forEach((f) => { if (used.indexOf(f) < 0) { const r = small(f.roll, f), at = t.parts.find((p) => !p.roll && !r.done); if (at && rolls.length === 1) at.roll = r; else t.parts.push({ s: null, roll: r }); } });
     if (!t.parts.some((p) => p.s)) { const w = facts.map((f) => { try { return f.text || G.T.plain(f, v); } catch (e) { return f.text; } }).filter((s) => s && !/^Something happens/.test(s)); if (w.length || !t.parts.length) t.parts.push({ s: w.slice(0, 3).join(' ') || 'Nothing comes of it.', tone: 'plain', roll: null }); }          // a move that the telling has no words for yet
-    const g = guide(facts); if (g) t.guide = g; return t;
+    const g = facts.some((f) => f.k === 'guide') ? null : guide(facts); if (g) t.guide = g; return t;
   }
   const same = (a, b) => a && b && a.mine === b.mine && a.theirs === b.theirs && a.score === b.score && String(a.me) === String(b.me);
   function small(r, f) { const n = f && f.names, foe = f && (f.whom || f.who), q = n && foe && n[foe] ? n[foe].said : null; const ids = {}; (r.why || []).forEach((w) => { if (w.id && n && n[w.id]) ids[w.id] = n[w.id].said; }); return Object.assign({}, r, { q: r.vs === 'world' ? null : q || null, out: f ? f.out : null, ids, score: r.score || (f && f.k === 'blow' && !f.who ? BLOW[f.verb] : null) || null, foe: !!(f && f.k === 'blow' && f.who), fight: !!(f && /^(blow|fight_say)$/.test(f.k)) }); }
@@ -213,7 +214,7 @@
     ['win10', (f) => f.k === 'try' && f.out === 'win10', 'A win by 10 or more brings one thing that nobody asked for.'], ['loss10', (f) => f.k === 'try' && f.out === 'loss10', 'A loss by 10 or more costs something that stays.'], ['tie', (f) => f.out === 'tie', 'A tie goes to the one who resists.'],
     ['two', (f) => f.roll && f.roll.adv, 'Two dice were rolled for you. With help the higher counts, against the odds the lower.'],
     ['job', (f) => f.k === 'thread_taken', 'A job can be done in any way you think of. Its days are counted, and Jobs shows them.'], ['heard', (f) => f.k === 'thread_heard', 'You may say no. The world goes on, and the job finds its own end.'],
-    ['down', (f, l) => f.k === 'down' && !l.some((x) => x.k === 'death'), 'At 0 Hit Points you are Down. Who stands over you decides what comes next, and you seldom wake with what you had.'], ['noise', (f) => f.k === 'noise', 'Noise is counted down here. At 4 everything knows where you are.'], ['marks', (f) => f.k === 'marks' && f.n > 0, 'What you carry to its end brings marks: more against bad odds, through a long chain, or at a real cost. Kills never count.'],
+    ['down', (f, l) => f.k === 'down' && !l.some((x) => x.k === 'death'), 'At 0 Health Points you are Down. Who stands over you decides what comes next, and you seldom wake with what you had.'], ['noise', (f) => f.k === 'noise', 'Noise is counted down here. At 4 everything knows where you are.'], ['marks', (f) => f.k === 'marks' && f.n > 0, 'What you carry to its end brings marks: more against bad odds, through a long chain, or at a real cost. Kills never count.'],
     ['level', (f) => f.k === 'level', 'Your points are spent in the creator: open Sheet.'], ['choice', (f) => f.k === 'choice', 'What happens to it now is yours to say, and nothing here is the right answer.']
   ];
   function guide(facts) { if (!SET.guide) return null; for (const [k, is, text] of RULES) if (!SET.told[k] && facts.some((f) => is(f, facts))) { SET.told[k] = 1; keepSet(); return text; } return null; }
@@ -232,7 +233,7 @@
   function turnOf(t) {
     const a = el('article', 'turn' + (t.at ? ' new' : ''), null, { 'data-n': G.tale.indexOf(t) + 1 }); if (t.you) a.append(el('p', 'you' + (t.typed ? ' typed' : ''), t.typed ? '\u201c' + t.you + '\u201d' : dot(t.you))); if (t.read) a.append(el('p', 'quiet read', t.read));
     if (t.at) a.append(el(t.at.room ? 'h4' : 'h3', 'at', [el('span', '', t.at.name), t.at.sub ? el('small', '', t.at.sub) : null])); const pic = t.pic ? drawn(t) : null; if (pic) a.append(pic);
-    t.parts.forEach((p) => { if (p.roll) a.append(rollOf(p.roll, t.odds)); if (p.s) a.append(el('p', 'say tone-' + (p.tone || 'plain'), p.s)); }); if (t.guide) a.append(el('p', 'guide', t.guide)); if (t.saved) a.append(el('p', 'saved', t.saved)); return a;
+    t.parts.forEach((p) => { if (p.roll) a.append(rollOf(p.roll, t.odds)); if (p.s) a.append(el('p', 'say tone-' + (p.tone || 'plain'), blood(p.s))); }); if (t.guide) a.append(el('p', 'guide', t.guide)); if (t.saved) a.append(el('p', 'saved', t.saved)); return a;
   }
   // the drawing of a place, 16 to 9, in a frame of stone; there is none as long as nobody draws. A phone shuts it after the first look; a tap on its name opens it again
   function drawn(t) {
@@ -272,7 +273,7 @@
   /* the thin line on top */
   function top() {
     const v = G.view, p = Math.max(0, Math.min(100, Math.round(100 * v.hp / (v.hpMax || 1)))); $('tName').textContent = v.room ? cap(v.room.name) : v.road ? 'On the road' : v.place ? v.place.name : ''; $('tWhen').textContent = 'Day ' + v.day + ', ' + v.part;
-    $('tHp').textContent = v.hp; $('tBar').firstElementChild.style.width = p + '%'; $('tBar').className = p <= 25 ? 'low' : p <= 50 ? 'half' : ''; $('tSelf').setAttribute('aria-label', 'Hit Points ' + v.hp + ' of ' + v.hpMax + ', ' + v.coins + ' ' + (v.coinWord || 'coins')); $('tCoins').textContent = v.coins + ' ' + (v.coins === 1 ? String(v.coinWord || 'coins').replace(/s$/, '') : v.coinWord || 'coins');
+    $('tHp').textContent = v.hp; { const b = $('tBar'), n = Math.max(v.hp > 0 ? 1 : 0, Math.round(p / 10)); if (b.childElementCount !== 10) { empty(b); for (let i = 0; i < 10; i++) b.append(el('u')); } [].forEach.call(b.children, (u, i) => u.classList.toggle('on', i < n)); b.className = (p <= 30 ? 'low' : p <= 60 ? 'half' : 'well') + (G.hpWas !== undefined && v.hp < G.hpWas ? ' hit' : ''); $('tHp').className = b.className; G.hpWas = v.hp; } $('tSelf').setAttribute('aria-label', 'Health Points ' + v.hp + ' of ' + v.hpMax + ', ' + v.coins + ' ' + (v.coinWord || 'coins')); $('tCoins').textContent = v.coins + ' ' + (v.coins === 1 ? String(v.coinWord || 'coins').replace(/s$/, '') : v.coinWord || 'coins');
   }
   const names = (l, n) => { const a = l.slice(0, n).map((p) => p.short || p.name); if (l.length > n) return a.join(', ') + ' and ' + (l.length - n) + ' more'; return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || ''; };
   const half = (n) => (n === 1 ? 'half a day' : n === 2 ? 'a day' : n / 2 + ' days');
@@ -284,7 +285,15 @@
     return v.people.length ? 'Here: ' + names(v.people, 4) + '.' : 'Nobody is here but you.';
   }
   function placeName(id) { try { const b = W.brief(G.seed, +id.slice(2).split(',')[0], +id.split(',')[1]); return b.said || b.name; } catch (e) { return ''; } }
-  function sceneLine() { const v = G.view, p = empty($('scene')), t = sceneText(v); const l = v.mode === 'fight' || v.mode === 'over' ? [] : v.marks || []; p.hidden = !t && !l.length; if (t) p.append(el('span', '', t)); l.forEach((m) => p.append(' ', el('span', 'mark', m))); const q = $('question'); q.hidden = !asked; q.textContent = asked ? asked.text : ''; }
+  // the one thing to do now, always in sight; a tap goes there
+  function blood(s) {                               // health is told by colour: 8 \u2665, red when it goes, green when it comes
+    const out = [], re = /(\d+) Health Points?/g; let at = 0, m; while ((m = re.exec(s))) { const before = s.slice(at, m.index), all = s.slice(Math.max(0, m.index - 60), m.index + 70); if (before) out.push(before); out.push(el('span', /\b(back|heals?|better|gain|return|mend|get)\b/i.test(all) && !/\b(costs?|gone|go with|poorer|less|lost|takes?)\b/i.test(all) ? 'hpGain' : 'hpLoss', m[1] + ' \u2665', { 'aria-label': m[0] })); at = m.index + m[0].length; }
+    if (!out.length) return s; if (at < s.length) out.push(s.slice(at)); return out;
+  }
+  function nowLine() {
+    const b = $('now'), n = G.view.now; if (!b) return; if (!n || !n.text || asked) { b.hidden = true; return; } empty(b); b.hidden = false; b.append(el('small', '', 'Chapter ' + n.chapter + ' \u00b7 ' + n.name), el('b', '', n.text)); const go = n.place && G.view.mode === 'place' ? goTo : null; b.disabled = !go; b.onclick = go ? () => go(n.place) : null; b.title = go ? 'Go there' : '';
+  }
+  function sceneLine() { nowLine(); const v = G.view, p = empty($('scene')), t = sceneText(v); const l = v.mode === 'fight' || v.mode === 'over' ? [] : v.marks || []; p.hidden = !t && !l.length; if (t) p.append(el('span', '', t)); l.forEach((m) => p.append(' ', el('span', 'mark', m))); const q = $('question'); q.hidden = !asked; q.textContent = asked ? asked.text : ''; }
 
   /* the offered moves: small, under the line to type in */
   const RISK = ['', 'a small risk', 'a real risk', 'a deadly risk'], GROUPS = ['Jobs', 'People', 'Things', 'Ways', 'Your abilities', 'Other ideas', 'Rest and time', 'The fight'];
@@ -441,7 +450,7 @@
   }
   const ASPECT = { Body: ['Agility', 'Stamina', 'Strength'], Mind: ['Awareness', 'Insight', 'Resilience'], Spirit: ['Charisma', 'Conviction', 'Fortune'] };
   function sheetPage(b) {
-    const s = A.sheet(G.S), c = s.char || {}, n = {}; (s.scores || []).forEach((x) => { n[x.name] = x.n; }); b.append(el('p', 'who', [el('b', '', s.name), ' ', 'level ' + s.level, c.people ? ', ' + String(c.people).replace(/\s*\(.*$/, '') : '', c.background ? ', ' + c.background : '']), el('p', '', ['Hit Points ' + s.hp + ' of ' + s.hpMax, s.marks && s.marks.length ? '. ' : '.', (s.marks || []).map((m) => el('span', 'mark', m)), s.tired ? ' You are tired.' : ''].reduce((a, x) => a.concat(x), [])));
+    const s = A.sheet(G.S), c = s.char || {}, n = {}; (s.scores || []).forEach((x) => { n[x.name] = x.n; }); b.append(el('p', 'who', [el('b', '', s.name), ' ', 'level ' + s.level, c.people ? ', ' + String(c.people).replace(/\s*\(.*$/, '') : '', c.background ? ', ' + c.background : '']), el('p', '', ['Health Points ' + s.hp + ' of ' + s.hpMax, s.marks && s.marks.length ? '. ' : '.', (s.marks || []).map((m) => el('span', 'mark', m)), s.tired ? ' You are tired.' : ''].reduce((a, x) => a.concat(x), [])));
     if (s.points > 0) b.append(el('button', 'door lit', [el('b', '', s.points === 1 ? 'Spend 1 point' : 'Spend ' + s.points + ' points'), el('small', '', 'In the creator. Come back here after, and go on.')], { onclick: toCreator })); if (s.next && s.next.need) b.append(el('div', 'grow', [el('span', '', 'Marks for the next level: ' + (s.next.have || 0) + ' of ' + s.next.need), el('i', 'life', el('u', '', null, { style: 'width:' + Math.min(100, Math.round(100 * (s.next.have || 0) / s.next.need)) + '%' }))]));
     b.append(el('div', 'aspects', Object.keys(ASPECT).map((a) => el('section', c.main === a ? 'main' : '', [el('h4', '', [a, c.aspects ? el('b', '', String(c.aspects[a] || 0)) : null]), el('dl', '', ASPECT[a].reduce((l, k) => l.concat([el('dt', '', k), el('dd', '', minus(n[k] || 0))]), []))]))));
     const bt = Object.keys(s.builds || {}).filter((k) => s.builds[k]); if (bt.length) b.append(el('h3', '', 'Build types'), el('p', '', bt.map((k) => k + ' ' + s.builds[k]).join(', ') + '.')); const gear = [c.weapon ? 'a ' + c.weapon + ' weapon' : null, c.armour && c.armour !== 'None' ? c.armour + ' armour' : null, c.shield ? 'a ' + c.shield + ' shield' : null].filter(Boolean); if (gear.length) b.append(el('h3', '', 'Trained in'), el('p', '', cap(gear.join(', ')) + '.'));

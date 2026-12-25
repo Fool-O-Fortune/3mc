@@ -73,7 +73,7 @@
     "word.unknown.move": ["go on"],
     "word.unknown.fact": ["Something happens ({kind})."],
     "word.cost.time": ["{time}"],
-    "word.cost.hp": ["{n} Hit Points"],
+    "word.cost.hp": ["{n} Health Points"],
     "word.cost.coins": ["{coins}"],
     "word.cost.thing": ["{thing}"],
     "word.cost.mark": ["the condition {mark}"],
@@ -7069,179 +7069,179 @@
       "There is still this: you could {instead}."
     ],
     "hurt.blow": [
-      "It costs you {num} {n:Hit Point|Hit Points}.",
-      "{who} {hits|hit} you, and {num} {n:Hit Point|Hit Points} {n:is|are} gone.",
-      "You take it on the shoulder, and it takes {num} {n:Hit Point|Hit Points} along.",
-      "You see it come, and it comes all the same: {num} {n:Hit Point|Hit Points} lost.",
-      "It lands. You are {num} {n:Hit Point|Hit Points} shorter, and wide awake.",
-      "For a moment there are two of everything. Then there is one again, and it hurts: {num} {n:Hit Point|Hit Points} lost.",
-      "{num} {n:Hit Point|Hit Points}, and a sound that you did not mean to make.",
-      "{who} {finds|find} the gap between two ribs, and {num} {n:Hit Point|Hit Points} {n:goes|go} out through it.",
+      "It costs you {num} {n:Health Point|Health Points}.",
+      "{who} {hits|hit} you, and {num} {n:Health Point|Health Points} {n:is|are} gone.",
+      "You take it on the shoulder, and it takes {num} {n:Health Point|Health Points} along.",
+      "You see it come, and it comes all the same: {num} {n:Health Point|Health Points} lost.",
+      "It lands. You are {num} {n:Health Point|Health Points} shorter, and wide awake.",
+      "For a moment there are two of everything. Then there is one again, and it hurts: {num} {n:Health Point|Health Points} lost.",
+      "{num} {n:Health Point|Health Points}, and a sound that you did not mean to make.",
+      "{who} {finds|find} the gap between two ribs, and {num} {n:Health Point|Health Points} {n:goes|go} out through it.",
       "[scratch] It is a scratch, and it has a number: {num}.",
-      "[scratch] It hardly breaks the skin. {num} {n:Hit Point|Hit Points}, and a hole in your sleeve.",
-      "[deep] Something in you goes quiet. That was {num} {n:Hit Point|Hit Points}, all at once.",
-      "[deep] It goes in deep, and the ground comes a good deal closer: {num} {n:Hit Point|Hit Points} lost.",
-      "[low] You are still standing, and that is all you are doing. {num} {n:Hit Point|Hit Points} less.",
-      "[low] You have {hp} {n:Hit Point|Hit Points} left, and you can feel each of them.",
+      "[scratch] It hardly breaks the skin. {num} {n:Health Point|Health Points}, and a hole in your sleeve.",
+      "[deep] Something in you goes quiet. That was {num} {n:Health Point|Health Points}, all at once.",
+      "[deep] It goes in deep, and the ground comes a good deal closer: {num} {n:Health Point|Health Points} lost.",
+      "[low] You are still standing, and that is all you are doing. {num} {n:Health Point|Health Points} less.",
+      "[low] You have {hp} {n:Health Point|Health Points} left, and you can feel each of them.",
       "[nothing nobody] You are hurt."
     ],
     "hurt.fall": [
-      "You fall, and the ground takes {num} {n:Hit Point|Hit Points}.",
-      "You come down on everything at once. {num} {n:Hit Point|Hit Points} lost.",
-      "It is not the fall, they say. It is the last bit of it, and it costs {num} {n:Hit Point|Hit Points}.",
-      "You land, and it is a while before you know which way up. {num} {n:Hit Point|Hit Points} lost.",
-      "You count your arms and legs. They are all there, and they all complain: {num} {n:Hit Point|Hit Points} lost.",
-      "On the way down you hit most of what there is to hit. {num} {n:Hit Point|Hit Points} lost.",
+      "You fall, and the ground takes {num} {n:Health Point|Health Points}.",
+      "You come down on everything at once. {num} {n:Health Point|Health Points} lost.",
+      "It is not the fall, they say. It is the last bit of it, and it costs {num} {n:Health Point|Health Points}.",
+      "You land, and it is a while before you know which way up. {num} {n:Health Point|Health Points} lost.",
+      "You count your arms and legs. They are all there, and they all complain: {num} {n:Health Point|Health Points} lost.",
+      "On the way down you hit most of what there is to hit. {num} {n:Health Point|Health Points} lost.",
       "[scratch] You sit down harder than you meant to, and it costs {num}.",
-      "[deep] The air goes out of you, and {num} {n:Hit Point|Hit Points} {n:goes|go} with it.",
-      "You had time to think of three better ways to do that. {num} {n:Hit Point|Hit Points} lost.",
-      "The ground comes up to meet you, and is in a hurry. {num} {n:Hit Point|Hit Points} lost.",
-      "You bounce once, which nobody would believe. {num} {n:Hit Point|Hit Points} lost.",
-      "You lie there, and look up at where you were. It was nice there. {num} {n:Hit Point|Hit Points} lost."
+      "[deep] The air goes out of you, and {num} {n:Health Point|Health Points} {n:goes|go} with it.",
+      "You had time to think of three better ways to do that. {num} {n:Health Point|Health Points} lost.",
+      "The ground comes up to meet you, and is in a hurry. {num} {n:Health Point|Health Points} lost.",
+      "You bounce once, which nobody would believe. {num} {n:Health Point|Health Points} lost.",
+      "You lie there, and look up at where you were. It was nice there. {num} {n:Health Point|Health Points} lost."
     ],
     "hurt.fire": [
-      "The fire takes {num} {n:Hit Point|Hit Points}.",
-      "You smell something burning, and it is you. {num} {n:Hit Point|Hit Points} lost.",
-      "It bites, and it does not let go until you roll. {num} {n:Hit Point|Hit Points} lost.",
-      "You beat out your sleeve. It costs you {num} {n:Hit Point|Hit Points} and some eyebrow.",
-      "The flame runs up your arm to see where it goes. {num} {n:Hit Point|Hit Points} lost.",
+      "The fire takes {num} {n:Health Point|Health Points}.",
+      "You smell something burning, and it is you. {num} {n:Health Point|Health Points} lost.",
+      "It bites, and it does not let go until you roll. {num} {n:Health Point|Health Points} lost.",
+      "You beat out your sleeve. It costs you {num} {n:Health Point|Health Points} and some eyebrow.",
+      "The flame runs up your arm to see where it goes. {num} {n:Health Point|Health Points} lost.",
       "[scratch] It licks at you, no more. {num}.",
-      "[deep] For a moment you are the brightest thing here. {num} {n:Hit Point|Hit Points} lost.",
-      "You run out of it with smoke coming out of your collar. {num} {n:Hit Point|Hit Points} lost.",
-      "Your coat has a new hole, and so has what was under it. {num} {n:Hit Point|Hit Points} lost.",
-      "You put your hand where one does not put one's hand. {num} {n:Hit Point|Hit Points} lost.",
-      "It is hot, then it is very hot, and then you jump. {num} {n:Hit Point|Hit Points} lost.",
-      "It has only touched you, and a touch is enough. {num} {n:Hit Point|Hit Points} lost."
+      "[deep] For a moment you are the brightest thing here. {num} {n:Health Point|Health Points} lost.",
+      "You run out of it with smoke coming out of your collar. {num} {n:Health Point|Health Points} lost.",
+      "Your coat has a new hole, and so has what was under it. {num} {n:Health Point|Health Points} lost.",
+      "You put your hand where one does not put one's hand. {num} {n:Health Point|Health Points} lost.",
+      "It is hot, then it is very hot, and then you jump. {num} {n:Health Point|Health Points} lost.",
+      "It has only touched you, and a touch is enough. {num} {n:Health Point|Health Points} lost."
     ],
     "hurt.cold": [
-      "The cold takes {num} {n:Hit Point|Hit Points}.",
-      "You cannot feel your fingers, and then you can, and that is worse: {num} {n:Hit Point|Hit Points} lost.",
-      "The cold has got in under the coat, and sits there. {num} {n:Hit Point|Hit Points} lost.",
-      "Your teeth have been talking for an hour, and you are {num} {n:Hit Point|Hit Points} weaker.",
-      "It is a slow way to be hurt, and a thorough one: {num} {n:Hit Point|Hit Points} lost.",
-      "You begin to feel warm. That is a bad sign, and you know it. {num} {n:Hit Point|Hit Points} lost.",
-      "You try to say something, and your mouth has other plans. {num} {n:Hit Point|Hit Points} lost.",
-      "There is ice in your eyebrows. {num} {n:Hit Point|Hit Points} lost.",
-      "You stamp your feet, and only one of them tells you about it. {num} {n:Hit Point|Hit Points} lost.",
-      "You have put on everything that you own, and it is not enough by {num} {n:Hit Point|Hit Points}.",
-      "The wind finds a button that you had forgotten. {num} {n:Hit Point|Hit Points} lost.",
-      "You blow into your hands, and your breath is not much warmer than they are. {num} {n:Hit Point|Hit Points} lost."
+      "The cold takes {num} {n:Health Point|Health Points}.",
+      "You cannot feel your fingers, and then you can, and that is worse: {num} {n:Health Point|Health Points} lost.",
+      "The cold has got in under the coat, and sits there. {num} {n:Health Point|Health Points} lost.",
+      "Your teeth have been talking for an hour, and you are {num} {n:Health Point|Health Points} weaker.",
+      "It is a slow way to be hurt, and a thorough one: {num} {n:Health Point|Health Points} lost.",
+      "You begin to feel warm. That is a bad sign, and you know it. {num} {n:Health Point|Health Points} lost.",
+      "You try to say something, and your mouth has other plans. {num} {n:Health Point|Health Points} lost.",
+      "There is ice in your eyebrows. {num} {n:Health Point|Health Points} lost.",
+      "You stamp your feet, and only one of them tells you about it. {num} {n:Health Point|Health Points} lost.",
+      "You have put on everything that you own, and it is not enough by {num} {n:Health Point|Health Points}.",
+      "The wind finds a button that you had forgotten. {num} {n:Health Point|Health Points} lost.",
+      "You blow into your hands, and your breath is not much warmer than they are. {num} {n:Health Point|Health Points} lost."
     ],
     "hurt.trap": [
-      "The trap costs you {num} {n:Hit Point|Hit Points}.",
-      "It does what it was built to do, and it does it to you: {num} {n:Hit Point|Hit Points} lost.",
-      "You get out of it, all but {num} {n:Hit Point|Hit Points}.",
-      "It shuts on you, and opens again, and in between go {num} {n:Hit Point|Hit Points}.",
-      "Somebody who has never met you has hurt you quite badly. {num} {n:Hit Point|Hit Points} lost.",
-      "You pull yourself loose, and leave some skin behind as a toll: {num} {n:Hit Point|Hit Points} lost.",
-      "[scratch] It was set for something bigger. {num} {n:Hit Point|Hit Points}, and a bad word.",
-      "[deep] Whoever set it had a bear in mind, and it makes no difference. {num} {n:Hit Point|Hit Points} lost.",
-      "You hear the click, and have just time enough to be annoyed. {num} {n:Hit Point|Hit Points} lost.",
-      "It has waited there for years, and today it has been worth it. {num} {n:Hit Point|Hit Points} lost.",
-      "You find out how it works, from the inside. {num} {n:Hit Point|Hit Points} lost.",
-      "It gets the boot, and it gets some of what was in the boot. {num} {n:Hit Point|Hit Points} lost."
+      "The trap costs you {num} {n:Health Point|Health Points}.",
+      "It does what it was built to do, and it does it to you: {num} {n:Health Point|Health Points} lost.",
+      "You get out of it, all but {num} {n:Health Point|Health Points}.",
+      "It shuts on you, and opens again, and in between go {num} {n:Health Point|Health Points}.",
+      "Somebody who has never met you has hurt you quite badly. {num} {n:Health Point|Health Points} lost.",
+      "You pull yourself loose, and leave some skin behind as a toll: {num} {n:Health Point|Health Points} lost.",
+      "[scratch] It was set for something bigger. {num} {n:Health Point|Health Points}, and a bad word.",
+      "[deep] Whoever set it had a bear in mind, and it makes no difference. {num} {n:Health Point|Health Points} lost.",
+      "You hear the click, and have just time enough to be annoyed. {num} {n:Health Point|Health Points} lost.",
+      "It has waited there for years, and today it has been worth it. {num} {n:Health Point|Health Points} lost.",
+      "You find out how it works, from the inside. {num} {n:Health Point|Health Points} lost.",
+      "It gets the boot, and it gets some of what was in the boot. {num} {n:Health Point|Health Points} lost."
     ],
     "hurt.poison": [
-      "The poison takes {num} {n:Hit Point|Hit Points}.",
-      "It goes round in you, and stops at every door. {num} {n:Hit Point|Hit Points} lost.",
-      "Your tongue is thick, the light is green, and {num} {n:Hit Point|Hit Points} {n:is|are} gone.",
-      "You sweat, you freeze, you sweat. {num} {n:Hit Point|Hit Points} lost.",
-      "It tasted of nothing. One should have thought of that: {num} {n:Hit Point|Hit Points} lost.",
-      "Your heart knocks as if it wanted to be let out. {num} {n:Hit Point|Hit Points} lost.",
-      "Your lips are asleep, and the rest of you would like to be. {num} {n:Hit Point|Hit Points} lost.",
-      "The room goes round once, bows, and goes round again. {num} {n:Hit Point|Hit Points} lost.",
-      "You drink a bucket of water, and it does not help. {num} {n:Hit Point|Hit Points} lost.",
-      "Your fingertips turn blue, one after another, quite neatly. {num} {n:Hit Point|Hit Points} lost.",
-      "You see two of everything, and trust neither. {num} {n:Hit Point|Hit Points} lost.",
-      "It comes in waves, and each of them takes something along. {num} {n:Hit Point|Hit Points} lost."
+      "The poison takes {num} {n:Health Point|Health Points}.",
+      "It goes round in you, and stops at every door. {num} {n:Health Point|Health Points} lost.",
+      "Your tongue is thick, the light is green, and {num} {n:Health Point|Health Points} {n:is|are} gone.",
+      "You sweat, you freeze, you sweat. {num} {n:Health Point|Health Points} lost.",
+      "It tasted of nothing. One should have thought of that: {num} {n:Health Point|Health Points} lost.",
+      "Your heart knocks as if it wanted to be let out. {num} {n:Health Point|Health Points} lost.",
+      "Your lips are asleep, and the rest of you would like to be. {num} {n:Health Point|Health Points} lost.",
+      "The room goes round once, bows, and goes round again. {num} {n:Health Point|Health Points} lost.",
+      "You drink a bucket of water, and it does not help. {num} {n:Health Point|Health Points} lost.",
+      "Your fingertips turn blue, one after another, quite neatly. {num} {n:Health Point|Health Points} lost.",
+      "You see two of everything, and trust neither. {num} {n:Health Point|Health Points} lost.",
+      "It comes in waves, and each of them takes something along. {num} {n:Health Point|Health Points} lost."
     ],
     "hurt.water": [
-      "The water takes {num} {n:Hit Point|Hit Points}, and gives you back.",
-      "You breathe in at the wrong moment, and it is not air. {num} {n:Hit Point|Hit Points} lost.",
-      "You come up, you go down, you come up. {num} {n:Hit Point|Hit Points} {n:stays|stay} down there.",
-      "The river has thrown you against everything it owns. {num} {n:Hit Point|Hit Points} lost.",
-      "You lie on the bank and give back what you have drunk. {num} {n:Hit Point|Hit Points} lost.",
-      "You have been under for longer than one should. {num} {n:Hit Point|Hit Points} lost.",
-      "You swim like somebody who has read about it. {num} {n:Hit Point|Hit Points} lost.",
-      "Your boots want to go down, and you want to go up. {num} {n:Hit Point|Hit Points} lost.",
-      "You get hold of a root, and the root gets hold of you. {num} {n:Hit Point|Hit Points} lost.",
-      "It lets you go in the end, a good deal further down. {num} {n:Hit Point|Hit Points} lost.",
-      "A fish looks at you with some surprise. {num} {n:Hit Point|Hit Points} lost.",
-      "You crawl out on all fours, like the first of your kind. {num} {n:Hit Point|Hit Points} lost."
+      "The water takes {num} {n:Health Point|Health Points}, and gives you back.",
+      "You breathe in at the wrong moment, and it is not air. {num} {n:Health Point|Health Points} lost.",
+      "You come up, you go down, you come up. {num} {n:Health Point|Health Points} {n:stays|stay} down there.",
+      "The river has thrown you against everything it owns. {num} {n:Health Point|Health Points} lost.",
+      "You lie on the bank and give back what you have drunk. {num} {n:Health Point|Health Points} lost.",
+      "You have been under for longer than one should. {num} {n:Health Point|Health Points} lost.",
+      "You swim like somebody who has read about it. {num} {n:Health Point|Health Points} lost.",
+      "Your boots want to go down, and you want to go up. {num} {n:Health Point|Health Points} lost.",
+      "You get hold of a root, and the root gets hold of you. {num} {n:Health Point|Health Points} lost.",
+      "It lets you go in the end, a good deal further down. {num} {n:Health Point|Health Points} lost.",
+      "A fish looks at you with some surprise. {num} {n:Health Point|Health Points} lost.",
+      "You crawl out on all fours, like the first of your kind. {num} {n:Health Point|Health Points} lost."
     ],
     "hurt.hunger": [
-      "Hunger takes {num} {n:Hit Point|Hit Points}.",
-      "You have not eaten, and your knees have noticed. {num} {n:Hit Point|Hit Points} lost.",
-      "You think of bread so hard that you can smell it. {num} {n:Hit Point|Hit Points} lost.",
-      "There is a hole in the middle of you, and {num} {n:Hit Point|Hit Points} {n:falls|fall} into it.",
-      "Your belt has run out of holes. {num} {n:Hit Point|Hit Points} lost.",
-      "You chew on a stalk, and the stalk wins. {num} {n:Hit Point|Hit Points} lost.",
-      "You look at your boots, and wonder about the leather. {num} {n:Hit Point|Hit Points} lost.",
-      "You sit down for a moment, and getting up is another matter. {num} {n:Hit Point|Hit Points} lost.",
-      "You dream of soup with your eyes open. {num} {n:Hit Point|Hit Points} lost.",
-      "Berries, bark and a good deal of hope: it is not a meal. {num} {n:Hit Point|Hit Points} lost.",
-      "Your stomach has stopped asking, and that is not a good sign. {num} {n:Hit Point|Hit Points} lost.",
-      "Everything smells of roast today, even the stones. {num} {n:Hit Point|Hit Points} lost."
+      "Hunger takes {num} {n:Health Point|Health Points}.",
+      "You have not eaten, and your knees have noticed. {num} {n:Health Point|Health Points} lost.",
+      "You think of bread so hard that you can smell it. {num} {n:Health Point|Health Points} lost.",
+      "There is a hole in the middle of you, and {num} {n:Health Point|Health Points} {n:falls|fall} into it.",
+      "Your belt has run out of holes. {num} {n:Health Point|Health Points} lost.",
+      "You chew on a stalk, and the stalk wins. {num} {n:Health Point|Health Points} lost.",
+      "You look at your boots, and wonder about the leather. {num} {n:Health Point|Health Points} lost.",
+      "You sit down for a moment, and getting up is another matter. {num} {n:Health Point|Health Points} lost.",
+      "You dream of soup with your eyes open. {num} {n:Health Point|Health Points} lost.",
+      "Berries, bark and a good deal of hope: it is not a meal. {num} {n:Health Point|Health Points} lost.",
+      "Your stomach has stopped asking, and that is not a good sign. {num} {n:Health Point|Health Points} lost.",
+      "Everything smells of roast today, even the stones. {num} {n:Health Point|Health Points} lost."
     ],
     "hurt.curse": [
-      "The curse takes {num} {n:Hit Point|Hit Points}.",
-      "There is no wound to look at. It hurts all the same: {num} {n:Hit Point|Hit Points} lost.",
-      "Something that is not here pulls at something that is. {num} {n:Hit Point|Hit Points} lost.",
-      "It comes on time, as it always does, and takes {num} {n:Hit Point|Hit Points}.",
-      "Your shadow stumbles, and you fall. {num} {n:Hit Point|Hit Points} lost.",
-      "You feel the old bargain draw tight. {num} {n:Hit Point|Hit Points} lost.",
-      "You hear your name said, quite close, and nobody is there. {num} {n:Hit Point|Hit Points} lost.",
-      "It knows you, and it knows where. {num} {n:Hit Point|Hit Points} lost.",
-      "All the milk within reach turns sour, and so do you. {num} {n:Hit Point|Hit Points} lost.",
-      "You had nearly forgotten it. It had not forgotten you. {num} {n:Hit Point|Hit Points} lost.",
-      "Something old collects what it is owed. {num} {n:Hit Point|Hit Points} lost.",
-      "A cold hand is laid on you, from the inside. {num} {n:Hit Point|Hit Points} lost."
+      "The curse takes {num} {n:Health Point|Health Points}.",
+      "There is no wound to look at. It hurts all the same: {num} {n:Health Point|Health Points} lost.",
+      "Something that is not here pulls at something that is. {num} {n:Health Point|Health Points} lost.",
+      "It comes on time, as it always does, and takes {num} {n:Health Point|Health Points}.",
+      "Your shadow stumbles, and you fall. {num} {n:Health Point|Health Points} lost.",
+      "You feel the old bargain draw tight. {num} {n:Health Point|Health Points} lost.",
+      "You hear your name said, quite close, and nobody is there. {num} {n:Health Point|Health Points} lost.",
+      "It knows you, and it knows where. {num} {n:Health Point|Health Points} lost.",
+      "All the milk within reach turns sour, and so do you. {num} {n:Health Point|Health Points} lost.",
+      "You had nearly forgotten it. It had not forgotten you. {num} {n:Health Point|Health Points} lost.",
+      "Something old collects what it is owed. {num} {n:Health Point|Health Points} lost.",
+      "A cold hand is laid on you, from the inside. {num} {n:Health Point|Health Points} lost."
     ],
     "heal.rest": [
-      "Rest gives you back {num} {n:Hit Point|Hit Points}.",
-      "[slept] You stretch, and fewer things crack than yesterday. {num} {n:Hit Point|Hit Points} back.",
-      "[slept] What hurt last night only aches now: {num} {n:Hit Point|Hit Points} back.",
-      "[slept] You have slept {num} {n:Hit Point|Hit Points} back into your bones.",
-      "You try the bad arm, and it is only an arm again. {num} {n:Hit Point|Hit Points} back.",
-      "[slept] Sleep has been over you with needle and thread. {num} {n:Hit Point|Hit Points} back.",
+      "Rest gives you back {num} {n:Health Point|Health Points}.",
+      "[slept] You stretch, and fewer things crack than yesterday. {num} {n:Health Point|Health Points} back.",
+      "[slept] What hurt last night only aches now: {num} {n:Health Point|Health Points} back.",
+      "[slept] You have slept {num} {n:Health Point|Health Points} back into your bones.",
+      "You try the bad arm, and it is only an arm again. {num} {n:Health Point|Health Points} back.",
+      "[slept] Sleep has been over you with needle and thread. {num} {n:Health Point|Health Points} back.",
       "[well] You are whole again, as far as one can see from outside.",
-      "You feel better, and the bread tastes of bread again. {num} {n:Hit Point|Hit Points} back.",
-      "[!slept] You tie up what can be tied up, and it holds: {num} {n:Hit Point|Hit Points} back.",
-      "[!slept] The breath comes easier, and the blood stays where it belongs. {num} {n:Hit Point|Hit Points} back.",
-      "[!slept] You look at the worst of it, wash it, and stop looking at it. {num} {n:Hit Point|Hit Points} back.",
-      "[!slept] An hour of doing nothing does more than one would think: {num} {n:Hit Point|Hit Points} back.",
-      "You move this and that, and it moves. {num} {n:Hit Point|Hit Points} back.",
-      "Some of you has come back to you: {num} {n:Hit Point|Hit Points} back.",
-      "[slept] In the night your body has been busy without asking you. {num} {n:Hit Point|Hit Points} back.",
-      "[slept] The bruise has gone from blue to green, which counts as progress. {num} {n:Hit Point|Hit Points} back.",
-      "[slept] You get up in one go, and are surprised at it. {num} {n:Hit Point|Hit Points} back.",
-      "[!slept] You sit until your hands are quiet. {num} {n:Hit Point|Hit Points} back."
+      "You feel better, and the bread tastes of bread again. {num} {n:Health Point|Health Points} back.",
+      "[!slept] You tie up what can be tied up, and it holds: {num} {n:Health Point|Health Points} back.",
+      "[!slept] The breath comes easier, and the blood stays where it belongs. {num} {n:Health Point|Health Points} back.",
+      "[!slept] You look at the worst of it, wash it, and stop looking at it. {num} {n:Health Point|Health Points} back.",
+      "[!slept] An hour of doing nothing does more than one would think: {num} {n:Health Point|Health Points} back.",
+      "You move this and that, and it moves. {num} {n:Health Point|Health Points} back.",
+      "Some of you has come back to you: {num} {n:Health Point|Health Points} back.",
+      "[slept] In the night your body has been busy without asking you. {num} {n:Health Point|Health Points} back.",
+      "[slept] The bruise has gone from blue to green, which counts as progress. {num} {n:Health Point|Health Points} back.",
+      "[slept] You get up in one go, and are surprised at it. {num} {n:Health Point|Health Points} back.",
+      "[!slept] You sit until your hands are quiet. {num} {n:Health Point|Health Points} back."
     ],
     "heal.potion": [
-      "It tastes of old nails and gives you {num} {n:Hit Point|Hit Points}.",
-      "It goes down cold, and comes up warm, and closes things on the way. {num} {n:Hit Point|Hit Points} back.",
-      "You watch your own skin make up its mind to be whole. {num} {n:Hit Point|Hit Points} back.",
-      "It is bitter, it is brown, and it is worth {num} {n:Hit Point|Hit Points}.",
-      "You shudder down to the heels, and then you stand up straighter. {num} {n:Hit Point|Hit Points} back.",
-      "It itches where it hurt, and then it neither hurts nor itches. {num} {n:Hit Point|Hit Points} back.",
+      "It tastes of old nails and gives you {num} {n:Health Point|Health Points}.",
+      "It goes down cold, and comes up warm, and closes things on the way. {num} {n:Health Point|Health Points} back.",
+      "You watch your own skin make up its mind to be whole. {num} {n:Health Point|Health Points} back.",
+      "It is bitter, it is brown, and it is worth {num} {n:Health Point|Health Points}.",
+      "You shudder down to the heels, and then you stand up straighter. {num} {n:Health Point|Health Points} back.",
+      "It itches where it hurt, and then it neither hurts nor itches. {num} {n:Health Point|Health Points} back.",
       "[well] There is nothing left to mend, and it goes on looking for a while."
     ],
     "heal.care": [
-      "Careful hands give you back {num} {n:Hit Point|Hit Points}.",
-      "{who} {washes|wash} it, {closes|close} it, and {tells|tell} you not to be a child. {num} {n:Hit Point|Hit Points} back.",
-      "{who} {pulls|pull} the bandage tight, and then a little tighter. {num} {n:Hit Point|Hit Points} back.",
-      "It is cleaned, it is bound, it stops. {num} {n:Hit Point|Hit Points} back.",
-      "You bite on a strap, and when you may stop it is done. {num} {n:Hit Point|Hit Points} back.",
-      "{who} {has|have} cold fingers and a sure hand. {num} {n:Hit Point|Hit Points} back.",
-      "Somebody knows what they are doing, and it is done to you. {num} {n:Hit Point|Hit Points} back."
+      "Careful hands give you back {num} {n:Health Point|Health Points}.",
+      "{who} {washes|wash} it, {closes|close} it, and {tells|tell} you not to be a child. {num} {n:Health Point|Health Points} back.",
+      "{who} {pulls|pull} the bandage tight, and then a little tighter. {num} {n:Health Point|Health Points} back.",
+      "It is cleaned, it is bound, it stops. {num} {n:Health Point|Health Points} back.",
+      "You bite on a strap, and when you may stop it is done. {num} {n:Health Point|Health Points} back.",
+      "{who} {has|have} cold fingers and a sure hand. {num} {n:Health Point|Health Points} back.",
+      "Somebody knows what they are doing, and it is done to you. {num} {n:Health Point|Health Points} back."
     ],
     "heal.power": [
-      "It closes the wound, and gives you {num} {n:Hit Point|Hit Points}.",
-      "The edges look for each other, and find each other. {num} {n:Hit Point|Hit Points} back.",
-      "A warmth goes through you from the crown down, and leaves {num} {n:Hit Point|Hit Points}.",
-      "It is as if the blow had thought better of it. {num} {n:Hit Point|Hit Points} back.",
-      "You feel it knit, stitch by stitch, without a needle. {num} {n:Hit Point|Hit Points} back.",
-      "There is a mark, then a line, and then there is only skin. {num} {n:Hit Point|Hit Points} back."
+      "It closes the wound, and gives you {num} {n:Health Point|Health Points}.",
+      "The edges look for each other, and find each other. {num} {n:Health Point|Health Points} back.",
+      "A warmth goes through you from the crown down, and leaves {num} {n:Health Point|Health Points}.",
+      "It is as if the blow had thought better of it. {num} {n:Health Point|Health Points} back.",
+      "You feel it knit, stitch by stitch, without a needle. {num} {n:Health Point|Health Points} back.",
+      "There is a mark, then a line, and then there is only skin. {num} {n:Health Point|Health Points} back."
     ],
     "rest.short": [
       "You sit down for a while.",
@@ -7325,7 +7325,7 @@
     "down": [
       "Your knees go first, and the rest of you follows.",
       "{who} {has|have} put you on the ground, and the ground holds you.",
-      "You have 0 Hit Points, and nothing more to say. The light goes away down a long passage.",
+      "You have 0 Health Points, and nothing more to say. The light goes away down a long passage.",
       "It gets quiet, and you hear your heart, and then you hear it less.",
       "You want to get up. It does not come to that.",
       "The sky moves off, or the ceiling does.",
@@ -7463,12 +7463,12 @@
     ],
     "level": [
       "You are level {level} now.",
-      "Something has settled in you. You are level {level}, with {hp} Hit Points.",
+      "Something has settled in you. You are level {level}, with {hp} Health Points.",
       "You wake up, and the pack is lighter, and nothing has been taken out of it. Level {level}.",
       "You did not notice it happen. Others did. Level {level}.",
       "What was hard last month is only work now. You are level {level}.",
       "You stand differently. It is level {level}, and it has reached your knees.",
-      "Your hands know more than they did. Level {level}, and {hp} Hit Points.",
+      "Your hands know more than they did. Level {level}, and {hp} Health Points.",
       "Level {level}. You try it out on the next stair, and take two at a time.",
       "You have grown, and your coat has not. Level {level}.",
       "From today on you are level {level}, and nobody beats a drum for it."
@@ -8460,7 +8460,7 @@
       "You have won, and your knees find out about it last.",
       "That was that. {foes} {has|have} stopped moving, and after a while so have you.",
       "You stand there and wait for the next one. There is no next one.",
-      "You have {hp} {n:Hit Point|Hit Points} left, and nobody left to spend them on.",
+      "You have {hp} {n:Health Point|Health Points} left, and nobody left to spend them on.",
       "It took longer than it will take to tell.",
       "You look at what you have done, and it looks smaller than it felt.",
       "[beast] {foes} {lies|lie} there, and {is|are} only an animal, and it was only hungry.",
@@ -9629,55 +9629,55 @@
       "{up:thing} {t:is|are} written down, wrapped up and carried off, and you sign for it."
     ],
     "heal.meal": [
-      "You eat, and it does more for you than a bandage. {num} {n:Hit Point|Hit Points} back.",
-      "There is something in you again, and it holds you up. {num} {n:Hit Point|Hit Points} back.",
-      "You wipe the bowl with the bread, and then you eat the bowl's share. {num} {n:Hit Point|Hit Points} back.",
-      "Warm in the belly, and the rest follows: {num} {n:Hit Point|Hit Points} back.",
-      "You had not known how hungry you were. {num} {n:Hit Point|Hit Points} back.",
-      "It was only soup, and still you sit up straighter. {num} {n:Hit Point|Hit Points} back.",
-      "You eat until the spoon hits wood. {num} {n:Hit Point|Hit Points} back."
+      "You eat, and it does more for you than a bandage. {num} {n:Health Point|Health Points} back.",
+      "There is something in you again, and it holds you up. {num} {n:Health Point|Health Points} back.",
+      "You wipe the bowl with the bread, and then you eat the bowl's share. {num} {n:Health Point|Health Points} back.",
+      "Warm in the belly, and the rest follows: {num} {n:Health Point|Health Points} back.",
+      "You had not known how hungry you were. {num} {n:Health Point|Health Points} back.",
+      "It was only soup, and still you sit up straighter. {num} {n:Health Point|Health Points} back.",
+      "You eat until the spoon hits wood. {num} {n:Health Point|Health Points} back."
     ],
     "hurt.hazard": [
-      "It gets you, and it is not even interested in you. {num} {n:Hit Point|Hit Points} lost.",
-      "You were in its way. It costs you {num} {n:Hit Point|Hit Points}.",
-      "It goes over you and on, and leaves you {num} {n:Hit Point|Hit Points} poorer.",
-      "You come out of it at the other end, and {num} {n:Hit Point|Hit Points} {n:does|do} not.",
-      "You hold on to the ground until there is some again. {num} {n:Hit Point|Hit Points} lost.",
-      "Nobody meant it, and it hurts just the same. {num} {n:Hit Point|Hit Points} lost.",
-      "You had two bad choices, and you got a piece of both. {num} {n:Hit Point|Hit Points} lost.",
-      "It throws you about like washing. {num} {n:Hit Point|Hit Points} lost.",
-      "You hold on, and what you hold on to does not. {num} {n:Hit Point|Hit Points} lost.",
-      "The land shrugs, and you were sitting on its shoulder. {num} {n:Hit Point|Hit Points} lost.",
-      "It is over as fast as it came, and it has not come for nothing. {num} {n:Hit Point|Hit Points} lost.",
-      "You stand in the wrong place, at the only moment when it matters. {num} {n:Hit Point|Hit Points} lost."
+      "It gets you, and it is not even interested in you. {num} {n:Health Point|Health Points} lost.",
+      "You were in its way. It costs you {num} {n:Health Point|Health Points}.",
+      "It goes over you and on, and leaves you {num} {n:Health Point|Health Points} poorer.",
+      "You come out of it at the other end, and {num} {n:Health Point|Health Points} {n:does|do} not.",
+      "You hold on to the ground until there is some again. {num} {n:Health Point|Health Points} lost.",
+      "Nobody meant it, and it hurts just the same. {num} {n:Health Point|Health Points} lost.",
+      "You had two bad choices, and you got a piece of both. {num} {n:Health Point|Health Points} lost.",
+      "It throws you about like washing. {num} {n:Health Point|Health Points} lost.",
+      "You hold on, and what you hold on to does not. {num} {n:Health Point|Health Points} lost.",
+      "The land shrugs, and you were sitting on its shoulder. {num} {n:Health Point|Health Points} lost.",
+      "It is over as fast as it came, and it has not come for nothing. {num} {n:Health Point|Health Points} lost.",
+      "You stand in the wrong place, at the only moment when it matters. {num} {n:Health Point|Health Points} lost."
     ],
     "hurt.strain": [
-      "You have asked too much of yourself, and get the bill: {num} {n:Hit Point|Hit Points} lost.",
-      "Something in your back gives way, with a small, clear sound. {num} {n:Hit Point|Hit Points} lost.",
-      "You pull, and what gives is you. {num} {n:Hit Point|Hit Points} lost.",
-      "It was heavier than you, and now you know by how much: {num} {n:Hit Point|Hit Points} lost.",
-      "Your shoulder says a word that you did not know it knew. {num} {n:Hit Point|Hit Points} lost.",
-      "You sit down and wait for the small lights to go away. {num} {n:Hit Point|Hit Points} lost.",
-      "You have found a muscle that you did not know, and it is cross. {num} {n:Hit Point|Hit Points} lost.",
-      "You wanted to do it in one go. Your knee would have liked two. {num} {n:Hit Point|Hit Points} lost.",
-      "There is a tearing sound, and it is not your coat. {num} {n:Hit Point|Hit Points} lost.",
-      "You go red, then white, and then you let go. {num} {n:Hit Point|Hit Points} lost.",
-      "You lift with your back, as one should not, and now you know why. {num} {n:Hit Point|Hit Points} lost.",
-      "Tomorrow you will feel it. You feel it already. {num} {n:Hit Point|Hit Points} lost."
+      "You have asked too much of yourself, and get the bill: {num} {n:Health Point|Health Points} lost.",
+      "Something in your back gives way, with a small, clear sound. {num} {n:Health Point|Health Points} lost.",
+      "You pull, and what gives is you. {num} {n:Health Point|Health Points} lost.",
+      "It was heavier than you, and now you know by how much: {num} {n:Health Point|Health Points} lost.",
+      "Your shoulder says a word that you did not know it knew. {num} {n:Health Point|Health Points} lost.",
+      "You sit down and wait for the small lights to go away. {num} {n:Health Point|Health Points} lost.",
+      "You have found a muscle that you did not know, and it is cross. {num} {n:Health Point|Health Points} lost.",
+      "You wanted to do it in one go. Your knee would have liked two. {num} {n:Health Point|Health Points} lost.",
+      "There is a tearing sound, and it is not your coat. {num} {n:Health Point|Health Points} lost.",
+      "You go red, then white, and then you let go. {num} {n:Health Point|Health Points} lost.",
+      "You lift with your back, as one should not, and now you know why. {num} {n:Health Point|Health Points} lost.",
+      "Tomorrow you will feel it. You feel it already. {num} {n:Health Point|Health Points} lost."
     ],
     "hurt.chaos": [
-      "It goes off in your hands, and through you. {num} {n:Hit Point|Hit Points} lost.",
-      "The words read you back. {num} {n:Hit Point|Hit Points} lost.",
-      "It was stronger than you, and it does not let go gently. {num} {n:Hit Point|Hit Points} lost.",
-      "For a moment you see everything from the wrong side. {num} {n:Hit Point|Hit Points} lost.",
-      "It was a good spell, and it had only one wrong word in it. {num} {n:Hit Point|Hit Points} lost.",
-      "Your shadow falls to the wrong side for a moment, and then it hurts. {num} {n:Hit Point|Hit Points} lost.",
-      "What you called has come, and so has its brother. {num} {n:Hit Point|Hit Points} lost.",
-      "You taste metal and hear colours, and neither is any good. {num} {n:Hit Point|Hit Points} lost.",
-      "You reach a little too far, and something reaches back. {num} {n:Hit Point|Hit Points} lost.",
-      "The light goes through you instead of round you. {num} {n:Hit Point|Hit Points} lost.",
-      "For one breath you are in two places, and both of them hurt. {num} {n:Hit Point|Hit Points} lost.",
-      "It was not meant for hands like yours, and it says so. {num} {n:Hit Point|Hit Points} lost."
+      "It goes off in your hands, and through you. {num} {n:Health Point|Health Points} lost.",
+      "The words read you back. {num} {n:Health Point|Health Points} lost.",
+      "It was stronger than you, and it does not let go gently. {num} {n:Health Point|Health Points} lost.",
+      "For a moment you see everything from the wrong side. {num} {n:Health Point|Health Points} lost.",
+      "It was a good spell, and it had only one wrong word in it. {num} {n:Health Point|Health Points} lost.",
+      "Your shadow falls to the wrong side for a moment, and then it hurts. {num} {n:Health Point|Health Points} lost.",
+      "What you called has come, and so has its brother. {num} {n:Health Point|Health Points} lost.",
+      "You taste metal and hear colours, and neither is any good. {num} {n:Health Point|Health Points} lost.",
+      "You reach a little too far, and something reaches back. {num} {n:Health Point|Health Points} lost.",
+      "The light goes through you instead of round you. {num} {n:Health Point|Health Points} lost.",
+      "For one breath you are in two places, and both of them hurt. {num} {n:Health Point|Health Points} lost.",
+      "It was not meant for hands like yours, and it says so. {num} {n:Health Point|Health Points} lost."
     ],
     "impossible.fallen": [
       "It has fallen in. Nobody goes down there any more.",
@@ -10410,20 +10410,20 @@
     ],
     "frame.harm_you": [
       "It costs you {num}.",
-      "That is {num} {n:Hit Point|Hit Points} gone.",
-      "{num} {n:Hit Point|Hit Points} go with it.",
+      "That is {num} {n:Health Point|Health Points} gone.",
+      "{num} {n:Health Point|Health Points} go with it.",
       "You pay {num} for that.",
-      "You are {num} {n:Hit Point|Hit Points} poorer, and you have {hp} left.",
+      "You are {num} {n:Health Point|Health Points} poorer, and you have {hp} left.",
       "It takes {num}, and leaves you {hp}.",
       "[deep] That was {num} at one blow.",
       "[low] {num} again, and there were not many left.",
       "You feel it in every step: {num}.",
-      "There go {num} {n:Hit Point|Hit Points}, and nobody gives them back.",
+      "There go {num} {n:Health Point|Health Points}, and nobody gives them back.",
       "You had more a moment ago. It was {num} more.",
       "It is {num} less for you, and {hp} are still there.",
       "{num}, says your body, which keeps good accounts.",
       "[scratch] Worse has been done to you by a door. It takes {num}.",
-      "[deep] You have to look for your feet. That was {num} {n:Hit Point|Hit Points}, all at once.",
+      "[deep] You have to look for your feet. That was {num} {n:Health Point|Health Points}, all at once.",
       "[low] That leaves {hp}, and they are all needed."
     ],
     "frame.harm_them": [
@@ -12897,14 +12897,14 @@
       "You think about your next step."
     ],
     "plain.hurt": [
-      "{who} {costs|cost} you {num} {n:Hit Point|Hit Points}<, at {place}><, and leaves a mark ({mark})>: {hp} of {max} left.",
-      "You lose {num} {n:Hit Point|Hit Points}<, at {place}><, and it leaves a mark ({mark})>: {hp} of {max} left.",
+      "{who} {costs|cost} you {num} {n:Health Point|Health Points}<, at {place}><, and leaves a mark ({mark})>: {hp} of {max} left.",
+      "You lose {num} {n:Health Point|Health Points}<, at {place}><, and it leaves a mark ({mark})>: {hp} of {max} left.",
       "You are hurt."
     ],
     "plain.heal": [
-      "{who} {gives|give} you back {num} {n:Hit Point|Hit Points}: {hp} of {max}.",
-      "You gain {num} {n:Hit Point|Hit Points}: {hp} of {max}.",
-      "You gain {num} {n:Hit Point|Hit Points}.",
+      "{who} {gives|give} you back {num} {n:Health Point|Health Points}: {hp} of {max}.",
+      "You gain {num} {n:Health Point|Health Points}: {hp} of {max}.",
+      "You gain {num} {n:Health Point|Health Points}.",
       "You are healed."
     ],
     "plain.rest.short": [
@@ -12925,8 +12925,8 @@
       "You dream."
     ],
     "plain.down": [
-      "{who} {brings|bring} you down to 0 Hit Points<, at {place}>.",
-      "You are down to 0 Hit Points<, at {place}>."
+      "{who} {brings|bring} you down to 0 Health Points<, at {place}>.",
+      "You are down to 0 Health Points<, at {place}>."
     ],
     "plain.count.good": [
       "You throw for your life and win: {num} of {of}.",
@@ -12937,23 +12937,23 @@
       "You throw for your life and lose."
     ],
     "plain.saved.nursed": [
-      "{who} {nurses|nurse} you at {place}<, for {time}>, and you owe {hm} for it: {hp} Hit Points left.",
+      "{who} {nurses|nurse} you at {place}<, for {time}>, and you owe {hm} for it: {hp} Health Points left.",
       "{who} {nurses|nurse} you at {place}."
     ],
     "plain.saved.robbed": [
-      "You wake at {place}<, after {time}>, robbed: {hp} Hit Points left.",
+      "You wake at {place}<, after {time}>, robbed: {hp} Health Points left.",
       "You wake at {place}, robbed."
     ],
     "plain.saved.owed": [
-      "{who} {saves|save} you at {place}<, and {time} {o:have|have} gone by>, and you owe {hm} for it: {hp} Hit Points left.",
+      "{who} {saves|save} you at {place}<, and {time} {o:have|have} gone by>, and you owe {hm} for it: {hp} Health Points left.",
       "{who} {saves|save} you at {place}, and you owe {hm} for it."
     ],
     "plain.saved.dragged": [
-      "{who} {drags|drag} you to {place}<, and {time} {o:have|have} gone by>: {hp} Hit Points left.",
+      "{who} {drags|drag} you to {place}<, and {time} {o:have|have} gone by>: {hp} Health Points left.",
       "{who} {drags|drag} you to {place}."
     ],
     "plain.saved": [
-      "You wake at {place}<, after {time}>: {hp} Hit Points left.",
+      "You wake at {place}<, after {time}>: {hp} Health Points left.",
       "You wake at {place}."
     ],
     "plain.captured.prison": [
@@ -12982,7 +12982,7 @@
       "You get {num} {n:mark|marks} for that."
     ],
     "plain.level": [
-      "You reach level {level}: {max} Hit Points<, points to spend: {points}>.",
+      "You reach level {level}: {max} Health Points<, points to spend: {points}>.",
       "You reach level {level}."
     ],
     "plain.sign": [
@@ -13275,40 +13275,40 @@
       "You try to get away from {whom}."
     ],
     "plain.blow.head": [
-      "You go for the head of {whom}, and take {num} {n:Hit Point|Hit Points}.",
+      "You go for the head of {whom}, and take {num} {n:Health Point|Health Points}.",
       "You go for the head of {whom}."
     ],
     "plain.blow.ability": [
-      "You use {name} on {whom}, and take {num} {n:Hit Point|Hit Points}.",
+      "You use {name} on {whom}, and take {num} {n:Health Point|Health Points}.",
       "You use {name} on {whom}."
     ],
     "plain.blow.thing": [
-      "You use {thing} against {whom}, and take {num} {n:Hit Point|Hit Points}.",
+      "You use {thing} against {whom}, and take {num} {n:Health Point|Health Points}.",
       "You use {thing} against {whom}."
     ],
     "plain.blow.mine": [
-      "[good !nul] You {act}, and take {num} {n:Hit Point|Hit Points}.",
+      "[good !nul] You {act}, and take {num} {n:Health Point|Health Points}.",
       "[good nul] You {act}, and it does no harm.",
       "You {act}, and miss."
     ],
     "plain.blow.theirs": [
-      "[!nul] {who} {hits|hit} you, and {takes|take} {num} {n:Hit Point|Hit Points}: {hp} left.",
-      "[!nul] {who} {hits|hit} you, and {takes|take} {num} {n:Hit Point|Hit Points}.",
+      "[!nul] {who} {hits|hit} you, and {takes|take} {num} {n:Health Point|Health Points}: {hp} left.",
+      "[!nul] {who} {hits|hit} you, and {takes|take} {num} {n:Health Point|Health Points}.",
       "{who} {misses|miss} you."
     ],
     "plain.fight_end.won": [
-      "You win against {foes}<, at {place}>, with {hp} Hit Points left.",
+      "You win against {foes}<, at {place}>, with {hp} Health Points left.",
       "You win the fight."
     ],
     "plain.fight_end.fled": [
-      "You get away from {foes}<, at {place}>, with {hp} Hit Points left.",
+      "You get away from {foes}<, at {place}>, with {hp} Health Points left.",
       "You get away."
     ],
     "plain.fight_end.yielded": [
       "{foes} {gives|give} up<, at {place}>."
     ],
     "plain.fight_end.driven": [
-      "You drive {foes} away<, at {place}>, with {hp} Hit Points left.",
+      "You drive {foes} away<, at {place}>, with {hp} Health Points left.",
       "You drive {foes} away."
     ],
     "plain.fight_end.lost": [
@@ -13664,9 +13664,11 @@
       const last = () => { if (!f.text || c.same) return; if (c.texted) { if (!c.mute) hear(f.text); } else { c.texted = true; if (SPOKEN.test(k + (how ? '.' + how : ''))) { const before = heard(f.text), t = quote(f.text); hear(f.text); if (before && opt.asked) opt.asked.push(t); keepAll(t); out.push({ t, main: null, land: true }); } else raw(f.text, { again: asked }); } };
       const step = (o) => { if (out.length) out[out.length - 1] = Object.assign(out[out.length - 1], o); return out; };
       switch (k) {
+        case 'chapter': { const p = { t: curl(f.text), main: null, land: true, tone: 'chapter', brk: true }; out.push(p); return out; }
+        case 'guide': { const p = { t: curl(f.text), main: null, land: true, tone: 'guide', brk: true }; out.push(p); return out; }
         case 'begin': {
           raw(f.text); if (f.speakText) { raw(f.speakText); if (f.speak) M.said[f.speak] = M.n; } if (f.grab) { const d = moment(Object.assign({}, f, { thing: f.grab }), c.view, { i: c.i, seed: c.seed, quiet: true }), p = piece(d, ['begin.grab']); if (p) out.push(p); }
-          if (f.goText) raw(f.goText); if (f.land) { const p = T('begin.land'); if (p) p.brk = true; } return out;
+          if (f.goText) raw(f.goText); if (f.gift) raw(f.gift); if (f.land) { const p = T('begin.land'); if (p) p.brk = true; } return out;
         }
         case 'arrive': {
           const room = c.flags.has('room'), first = f.first !== false; if (f.through && !room) { T('arrive.through'); return out; } T(room ? (first ? 'arrive.room' : far('room', 9) || !B['arrive.room_short'] ? 'arrive.room_again' : 'arrive.room_short') : first ? 'arrive.first' : 'arrive.again'); if (f.text && !raw(f.text, { again: false }) && first && !room && heard(f.text)) T('arrive.told'); if (room) return out;
@@ -13803,7 +13805,7 @@
       for (const k in M.tries) if (M.n - M.tries[k] > 40) delete M.tries[k];
       M.last = { mark, out: res }; return JSON.parse(JSON.stringify(res));
     }
-    const SOLO = { teller: 1, twist: 1, sign: 1, dream: 1, recall: 1, level: 1, end: 1, death: 1 };
+    const SOLO = { chapter: 1, guide: 1, teller: 1, twist: 1, sign: 1, dream: 1, recall: 1, level: 1, end: 1, death: 1 };
 
     /* ---- the dice, one plain sentence, the words on a choice, the whole tale ---- */
     function dice(r) {
@@ -13883,7 +13885,7 @@
           for (const s of (l.s.match(/\{[^{}]+\}/g) || [])) { const q = s.slice(1, -1); if (q.indexOf('|') >= 0) { if (!/^(?:[tnop]:)?[^|{}]*\|[^|{}]*$/.test(q)) bad.push(['slot', at, s]); continue; } if (q === 'a:coin') continue; if (/^(a|the):/.test(q) && B['word.era.' + q.replace(/^[a-z]+:/, '')]) continue; if (!SLOTS.has(q.replace(/^(a|up|low):/, ''))) bad.push(['slot', at, s]); }
           if (/^(label|plain|why)\./.test(k)) continue;
           const t = l.s.replace(/<|>/g, '').replace(/\{(?:text|does|words|landtext|weather|reward)\}/g, 'xtext.').replace(/\.\./g, '.').replace(/\{([^{}|]*)\|[^{}]*\}/g, (a, x) => x.replace(/^[tnop]:/, '')).replace(/\{[^{}]*\}/g, (a) => 'x' + a.replace(/[^a-z]/g, ''));
-          for (const z of sentences(t)) { const n = words(z).length; if (n > (/^teller\./.test(k) ? 45 : 26)) bad.push(['long', at, n]); if (lang === 'en' && / [A-Z][a-z]/.test(z.replace(/^[^A-Za-z]*[A-Z]/, '').replace(/[“"][A-Z]/g, '').replace(/ (?:Hit Points?|Ability Points?|Score|Fortune|Dice|I)\b/g, ' '))) bad.push(['capital', at]); }
+          for (const z of sentences(t)) { const n = words(z).length; if (n > (/^teller\./.test(k) ? 45 : 26)) bad.push(['long', at, n]); if (lang === 'en' && / [A-Z][a-z]/.test(z.replace(/^[^A-Za-z]*[A-Z]/, '').replace(/[“"][A-Z]/g, '').replace(/ (?:Health Points?|Ability Points?|Score|Fortune|Dice|I)\b/g, ' '))) bad.push(['capital', at]); }
           const h = words(l.s).slice(0, 3).join(' ').toLowerCase(), eq = [].concat.apply([], l.c.filter((c) => !c.not).map((c) => c.any)).filter((x) => /^[=~]/.test(x)), pos = l.c.filter((c) => !c.not && c.any.length === 1).map((c) => c.any[0]), neg = l.c.filter((c) => c.not && c.any.length === 1).map((c) => c.any[0]); for (const o of heads.get(h) || []) if (words(l.s).length > 3 && !(eq.length && o.eq.length && !eq.some((x) => o.eq.indexOf(x) >= 0)) && !pos.some((x) => o.neg.indexOf(x) >= 0 || (APART[x] && APART[x].some((y) => o.pos.indexOf(y) >= 0))) && !neg.some((x) => o.pos.indexOf(x) >= 0)) bad.push(['same start', at, o.line]); heads.set(h, (heads.get(h) || []).concat({ line, eq, pos, neg })); if (/  | [.,;:]|\.\.|^[a-z]/.test(l.s)) bad.push(['comma', at]);
           const w = l.s.toLowerCase().match(/[a-zà-ÿœ’']+/g) || []; for (let i = 0; i < w.length; i++) if (ban.has(hash(w[i])) || (i && ban.has(hash(w[i - 1] + ' ' + w[i])))) bad.push(['forbidden', at, w[i]]);
         }

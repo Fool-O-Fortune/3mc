@@ -12,12 +12,12 @@ const T = {
   turns: 'Turns', round: 'Round {n}', calm: 'No fight. Everybody is being very polite.', nobody: 'Nobody is here yet.', now: '{name}\'s turn', startFight: 'Start the fight', endFight: 'End the fight',
   turnsSay: 'When it ends: the highest d20 + Agility goes first. Tap a name to move it up or down.', earlier: 'Earlier', later: 'Later', isHidden: 'hidden', isCovered: 'behind a cover', isDown: 'down', isWaiting: 'does not act',
   // a stone on the board
-  hp: 'Hit Points', hpOf: '{hp} of {max}', less: 'Take away', give: 'Give back', by: 'How many', actions: 'Actions', actionUse: 'Spend an action', actionBack: 'Give an action back', fresh: 'All three again',
-  hide: 'Hide from the players', show: 'Show to the players', conds: 'Conditions', condsHint: 'Prone, Bleeding', condsAdd: 'Add one of the book\'s', note: 'A note that only you can read', numbers: 'Its numbers, for you alone', name: 'Name', kind: 'What it is', colour: 'Colour', max: 'Hit Points when whole', remove: 'Take it off the board',
-  kinds: { hero: 'Hero', beast: 'Beast', person: 'Person', thing: 'Thing' }, stone: '{name}, {kind}, {hp} of {max} Hit Points, {pips} actions left, column {x}, row {y}', stoneBare: '{name}, {kind}, column {x}, row {y}',
+  hp: 'Health Points', hpOf: '{hp} of {max}', less: 'Take away', give: 'Give back', by: 'How many', actions: 'Actions', actionUse: 'Spend an action', actionBack: 'Give an action back', fresh: 'All three again',
+  hide: 'Hide from the players', show: 'Show to the players', conds: 'Conditions', condsHint: 'Prone, Bleeding', condsAdd: 'Add one of the book\'s', note: 'A note that only you can read', numbers: 'Its numbers, for you alone', name: 'Name', kind: 'What it is', colour: 'Colour', max: 'Health Points when whole', remove: 'Take it off the board',
+  kinds: { hero: 'Hero', beast: 'Beast', person: 'Person', thing: 'Thing' }, stone: '{name}, {kind}, {hp} of {max} Health Points, {pips} actions left, column {x}, row {y}', stoneBare: '{name}, {kind}, column {x}, row {y}',
   condList: ['Frightened', 'Panicked', 'Stunned', 'Dazed', 'Silenced', 'Bound', 'Held', 'Prone', 'Open', 'Weakened', 'Winded', 'Spent', 'Cursed', 'Bleeding', 'Burning', 'Poisoned', 'Freezing', 'Choking', 'Crippled', 'Dismembered', 'Paralysed', 'Unconscious'],
   // putting somebody on the board
-  whoTitle: 'Put somebody on the board', yours: 'Your characters', yoursOne: '{name}, level {level}', yoursHp: '{hp} Hit Points', onBoard: 'on the board already', noneYet: 'No finished character in this browser yet.', makeOne: 'Make one', friendFile: 'A friend\'s character, from a file', badChar: 'There is no character in that file.', arrived: '{name} is here.',
+  whoTitle: 'Put somebody on the board', yours: 'Your characters', yoursOne: '{name}, level {level}', yoursHp: '{hp} Health Points', onBoard: 'on the board already', noneYet: 'No finished character in this browser yet.', makeOne: 'Make one', friendFile: 'A friend\'s character, from a file', badChar: 'There is no character in that file.', arrived: '{name} is here.',
   anyone: 'Anybody else', namePlace: 'A name', add: 'Put it on the board', stoneName: 'Somebody {n}',
   // the dungeon
   deepTitle: 'A dungeon from a seed', seed: 'Seed', seedHint: 'any word or number', draw: 'Draw it', deepSay: 'The same seed is always the same place, room for room: the one that a lone player walks into in the solo adventure. Leave the field empty, and be surprised.',
@@ -28,7 +28,7 @@ const T = {
   // a room, for the World Master
   light: ['It is dark here.', 'There is half a light.', 'It is lit.'], wayIn: 'This is the way in.', heart: 'This is the heart of the place.', openRoom: 'Open it for the players', coverRoom: 'Cover it again', isOpen: 'The players see this room.', isShut: 'The players do not see this room.',
   foesTitle: 'Who is here', nobodyHere: 'Nobody lives in this room.', setFoes: 'Put the foes in', foesSet: 'The foes are in', setOne: 'Put in', oneSet: 'Is in', friendly: 'They will not attack unless you do.', trick: 'Its trick: {trick}. {text}', weakness: 'Its weakness: {text}',
-  foeNumbers: 'Level {level} {kind}. Attack {attack}, damage {damage}. Absorb {absorb}, Evade {evade}, Stealth {stealth}, Sense {sense}, Nerve {nerve}. {hp} Hit Points. Moves {move}.', none: 'none',
+  foeNumbers: 'Level {level} {kind}. Attack {attack}, damage {damage}. Absorb {absorb}, Evade {evade}, Stealth {stealth}, Sense {sense}, Nerve {nerve}. {hp} Health Points. Moves {move}.', none: 'none',
   soulTitle: 'Somebody who should not be here', soulKnows: 'What they know: {text}',
   trapTitle: 'A trap', trapSign: 'The sign: {text}', trapHit: '{hit} It rolls {attack} and does {damage}, and leaves you {leaves}.', trapHitBare: '{hit} It rolls {attack} and does {damage}.', trapSpot: 'To see it: {score}, {difficulty}.', trapStop: 'To stop it: {score}, {difficulty}. {text}', trapTurn: 'To turn it on them: {score}, {difficulty}. {text}',
   secretTitle: 'Well hidden', secretAt: 'Look at the {at} ({score}, {difficulty}). {text} There lies {thing}.', secretBare: 'Look at the {at} ({score}, {difficulty}). {text}',
