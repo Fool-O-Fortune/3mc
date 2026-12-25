@@ -42,8 +42,9 @@
     function ctx(seed) {
       seed = String(seed); let c = worlds.get(seed); if (c) return c;
       if (worlds.size >= 4) worlds.delete(worlds.keys().next().value);
-      const era = S.pick(seed, 'era', ERAS);
-      c = { seed, a: S.draw(seed, 'world a', B32), b: S.draw(seed, 'world b', B32), era, ei: Math.max(0, ERAS.indexOf(era)), m: new Map(), g: {} };
+      const cut = seed.indexOf('\u001f'), base = cut < 0 ? seed : seed.slice(0, cut), era = S.pick(base, 'era', ERAS);
+      c = { seed: base, a: S.draw(base, 'world a', B32), b: S.draw(base, 'world b', B32), era, ei: Math.max(0, ERAS.indexOf(era)), m: new Map(), g: {} };
+      if (cut >= 0 && cut < seed.length - 1) c.ov = S.draw(seed.slice(cut + 1), 'how it opens', 1000000);
       worlds.set(seed, c); return c;
     }
     function memo(c, k, f) { let v = c.m.get(k); if (v !== undefined) return v; v = f(); if (c.m.size > 20000) c.m.clear(); c.m.set(k, v); return v; }
@@ -168,7 +169,7 @@
       for (const r of CLASH) { if (r.b === table && had[r.a] === r.ka) L = L.filter(k => !r.kb.includes(k)); if (r.a === table && had[r.b] !== undefined && r.kb.includes(had[r.b])) L = L.filter(k => k !== r.ka); }
       return L;
     }
-    function grandKeys(seed) { const had = {}; for (const t of GRAND_ORDER) had[t] = S.pick(seed, 'grand ' + t, allowed(t, had)); return had; }
+    function grandKeys(seed) { const had = {}; for (const t of GRAND_ORDER) had[t] = S.pick(ctx(seed).seed, 'grand ' + t, allowed(t, had)); return had; }
 
     // ------------------------------------------------------------------ CORE: the seats of the powers. Three to five round the start, then one in every field of 9 x 9 farther out
     const DIR16 = [[100, 0], [92, 38], [71, 71], [38, 92], [0, 100], [-38, 92], [-71, 71], [-92, 38], [-100, 0], [-92, -38], [-71, -71], [-38, -92], [0, -100], [38, -92], [71, -71], [92, -38]];
@@ -216,7 +217,7 @@
     }
 
     // ------------------------------------------------------------------ CORE: what kind of place it is, whether something deep lies there, and how hard it is
-    const opening = (c) => memo(c, 'opening', () => { const L = tab(c.ei, T.OPENINGS), row = L[draw(c, 'opening', L.length)], kinds = row[1].split(' ').filter(k => KIND[k] && !['islet', 'shoal', 'water'].includes(k)); return { row, i: T.OPENINGS.findIndex(r => r[0] === row[0]), kind: pick(c, 'opening kind', kinds) }; });
+    const opening = (c) => memo(c, 'opening', () => { const L = tab(c.ei, T.OPENINGS), row0 = L[draw(c, 'opening', L.length)], kinds = row0[1].split(' ').filter(k => KIND[k] && !['islet', 'shoal', 'water'].includes(k)), kind = pick(c, 'opening kind', kinds); let row = row0; if (c.ov !== undefined) { const fit = L.filter(r => r[1].split(' ').indexOf(kind) >= 0); if (fit.length) row = fit[c.ov % fit.length]; } return { row, i: T.OPENINGS.findIndex(r => r[0] === row[0]), kind }; });
     function kindAt(c, x, y) {
       return cell(c, 'K', x, y, () => {
         if (x === 0 && y === 0) return opening(c).kind; const s = seatAt(c, x, y); if (s) return s.kind;
@@ -665,9 +666,9 @@
     // ------------------------------------------------------------------ HEADER
     function header(seed) {
       const c = ctx(seed), N = near(c), op = opening(c), r = op.row, q = towns(c, 0, 0, 1)[0], d = deeps(c, 0, 0, 1)[0], A = core(c, nid(0, 0, 1)), v = Object.assign({ A: whoIs(c, A.id), P: said(c, d.x, d.y), Q: said(c, q.x, q.y), hm2: 'them', N: said(c, 0, 0) }, pron(A.she)), f = (s, k) => fill(c, s, v, 'opening ' + k), t = DATA.tables, F = DATA.peoples[c.era].peoples;
-      const lite = memo(c, 'camp', () => CAMP.campaign(seed, { eras: DATA.eras, peoples: DATA.peoples, tables: { campaign_tone: t.campaign_tone, start_area: t.start_area, plot_hook: t.plot_hook, chain: [], objectives: t.objectives, pressures: t.pressures, catalysts: t.catalysts, history_d20: t.history_d20, themes: t.themes, alignment: t.alignment, environment: t.environment } }));
-      const land = NAMES.placeName(seed, 'land name', DATA.names), hi = t.history_d20.findIndex(e => lite.history.roll >= e.from && lite.history.roll <= e.to), G = thing(c, 'i:0,0:7'), toP = r[5].includes('{P}');
-      return { seed: String(seed), era: c.era, tone: lite.tone.tone, dominant: lite.tone.dominant, look: lite.look, alignment: lite.alignment, weather: lite.ground.weather, peoples: landFolk(c).map(i => F[i].people), land: { name: land.name, meaning: land.meaning, text: fill(c, pickE(c, 'land', T.LANDS), { L: land.name }, 'land') },
+      const lite = memo(c, 'camp', () => CAMP.campaign(c.seed, { eras: DATA.eras, peoples: DATA.peoples, tables: { campaign_tone: t.campaign_tone, start_area: t.start_area, plot_hook: t.plot_hook, chain: [], objectives: t.objectives, pressures: t.pressures, catalysts: t.catalysts, history_d20: t.history_d20, themes: t.themes, alignment: t.alignment, environment: t.environment } }));
+      const land = NAMES.placeName(c.seed, 'land name', DATA.names), hi = t.history_d20.findIndex(e => lite.history.roll >= e.from && lite.history.roll <= e.to), G = thing(c, 'i:0,0:7'), toP = r[5].includes('{P}');
+      return { seed: c.seed, era: c.era, tone: lite.tone.tone, dominant: lite.tone.dominant, look: lite.look, alignment: lite.alignment, weather: lite.ground.weather, peoples: landFolk(c).map(i => F[i].people), land: { name: land.name, meaning: land.meaning, text: fill(c, pickE(c, 'land', T.LANDS), { L: land.name }, 'land') },
         history: { roll: lite.history.roll, what: lite.history.what, detail: lite.history.detail || null, text: fill(c, pick(c, 'history', T.HISTORY[hi]), { d: lite.history.detail || '' }, 'history') }, start: 'p:0,0',
         startScene: { key: r[0], area: op.i < 6 ? op.i + 1 : null, place: 'p:0,0', text: f(r[2], 'text'), grab: { id: G.id, name: G.name, words: G.words }, speak: { id: A.id, text: f(r[4], 'speak') }, go: { to: toP ? pid(d.x, d.y) : pid(q.x, q.y), also: toP ? pid(q.x, q.y) : pid(d.x, d.y), text: f(r[5], 'go') } }, powers: N.seats.map(s => fid(s.i)), grand: grandId(c), level: 1 };
     }

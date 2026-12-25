@@ -75,7 +75,7 @@
     const fight = root.PLAY3MC && root.PLAY3MC.duel; A = root.ADVENTURE3MC.make({ seed: S, W, D, U, duel: fight ? fight.plain || fight : null, roll: root.Roll3MC, rules, data, powers: root.PLAYPOWERS3MC, abilities: root.ABILITIES3MC, engine: root.Engine3MC ? root.Engine3MC.make(rules) : null });
   }
   const language = () => (root.LANG3MC && root.LANG3MC.lang ? root.LANG3MC.lang() : 'en');
-  const teller = (seed, memory) => { const t = root.ADVTEXT3MC.make({ lang: language(), seed: root.SEED3MC, game: seed }); if (memory && t.memory) t.memory(memory); return t; };
+  const teller = (seed, memory, salt) => { const t = root.ADVTEXT3MC.make({ lang: language(), seed: root.SEED3MC, game: salt ? seed + '\u001f' + salt : seed }); if (memory && t.memory) t.memory(memory); return t; };
 
   /* ---------- 4. the tales kept in this browser ---------- */
   const shelf = () => { const b = read(KEY.games, {}); return { order: Array.isArray(b.order) ? b.order.filter((x) => b.games && b.games[x]) : [], games: b.games && typeof b.games === 'object' ? b.games : {} }; };
@@ -101,7 +101,7 @@
     return open({ id, seed: b.seed, name: b.name, text, tale: t });
   }
   function open(o) {
-    const S = (o.quick && A.quickload ? A.quickload : A.load)(o.text), t = o.tale || {}; const g = { id: o.id || 'g' + Date.now().toString(36), seed: String(o.seed), name: o.name, S, text: o.text, T: teller(String(o.seed), t.memory), tale: Array.isArray(t.turns) ? t.turns : [], aim: t.aim || null, dots: t.dots || {}, char: t.char || null };
+    const S = (o.quick && A.quickload ? A.quickload : A.load)(o.text), t = o.tale || {}; const g = { id: o.id || 'g' + Date.now().toString(36), seed: String(o.seed), name: o.name, S, text: o.text, T: teller(String(o.seed), t.memory, S.salt), tale: Array.isArray(t.turns) ? t.turns : [], aim: t.aim || null, dots: t.dots || {}, char: t.char || null };
     return g;
   }
 
@@ -159,10 +159,10 @@
   }
   function start(seed, char) {
     let S = null; seed = String(seed).trim() || newSeed(); const name = char && String(char.name || '').trim() || 'The traveller', graves = read(KEY.graves, []);
-    try { S = A.begin({ seed, char: char ? JSON.parse(JSON.stringify(char)) : null, name, rng: die, graves: Array.isArray(graves) ? graves.filter((g) => g && g.seed === seed) : [] }); } catch (e) { note('This land could not be opened (' + e.message + ').'); return; }
+    try { S = A.begin({ seed, salt: Math.random().toString(36).slice(2, 10), char: char ? JSON.parse(JSON.stringify(char)) : null, name, rng: die, graves: Array.isArray(graves) ? graves.filter((g) => g && g.seed === seed) : [] }); } catch (e) { note('This land could not be opened (' + e.message + ').'); return; }
     play(tale0(S, seed, name, char), true);
   }
-  const tale0 = (S, seed, name, char) => ({ id: 'g' + Date.now().toString(36), seed, name, S, text: '', T: teller(seed), tale: [], aim: null, dots: {}, char: char || null });
+  const tale0 = (S, seed, name, char) => ({ id: 'g' + Date.now().toString(36), seed, name, S, text: '', T: teller(seed, null, S.salt), tale: [], aim: null, dots: {}, char: char || null });
 
   /* ---------- 7. the game on the page ---------- */
   let G = null, busy = false, still = 0, asked = null, moreOpen = false;
@@ -611,7 +611,7 @@
   $('say').onsubmit = (e) => { e.preventDefault(); const s = pickAt >= 0 ? shownHints[pickAt] : null; if (s && !whole(s)) fill(s); else say(s); }; LINE.oninput = () => { pastAt = past.length; typing(); }; LINE.onkeydown = lineKeys; LINE.onfocus = () => { if (LINE.value) typing(); if (touch()) $('game').classList.add('seated'); root.setTimeout(seat, 320); };
   LINE.onblur = () => root.setTimeout(() => { if (doc.activeElement !== LINE) { hints(null); $('game').classList.remove('seated'); } }, 160); if (root.visualViewport) root.visualViewport.addEventListener('resize', seat);
   doc.addEventListener('keydown', keys); root.addEventListener('popstate', () => { if (drawer) closeDrawer(true); }); root.addEventListener('resize', () => { if (G) room(); }); root.addEventListener('hashchange', () => { if (!G) beginScreen(); });
-  try { root.history.scrollRestoration = 'manual'; } catch (e) { /* no matter */ } if (root.LANG3MC && root.LANG3MC.on) root.LANG3MC.on(() => { if (G) { G.T = teller(G.seed, G.T.memory ? G.T.memory() : null); choices(); } });
+  try { root.history.scrollRestoration = 'manual'; } catch (e) { /* no matter */ } if (root.LANG3MC && root.LANG3MC.on) root.LANG3MC.on(() => { if (G) { G.T = teller(G.seed, G.T.memory ? G.T.memory() : null, G.S && G.S.salt); choices(); } });
   root.addEventListener('pageshow', (e) => { if (e.persisted && read(KEY.away, null) && A) fromCreator(); });
   // ---- for the first page: begin. It sends a player here with a wish: go on with a tale, or from its quicksave; an heir for a dead one; a hero to walk in with, or simply a walk; a tale from a file
   const wish = /^#(go|slot|heir|as|walk|file)\b=?([^&]*)/.exec(root.location.hash || ''); let wished = ''; try { wished = wish ? decodeURIComponent(wish[2]) : ''; } catch (e) { /* a broken address wishes for nothing */ }
