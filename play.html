@@ -137,7 +137,7 @@
   <h2>The seed</h2>
   <div class="row"><input id="seed" aria-label="seed" placeholder="type a seed" autocomplete="off"><button id="another" class="ghost" type="button">Another seed</button></div>
   <div class="card" id="where" aria-live="polite"></div>
-  <div class="ways"><a id="make" class="makeit" href="index.html">Make a character for this campaign</a></div>
+  <div class="ways"><a id="make" class="makeit" href="creator.html">Make a character for this campaign</a></div>
   <h2>The character</h2>
   <div class="card" id="who"></div>
   <details id="arms0" class="card" hidden><summary id="arms0Sum">Your weapon</summary><div id="arms0List"></div></details>
@@ -150,11 +150,11 @@
    <label><span>Second best</span><select id="cBest2"></select></label>
    <label><span>Third best</span><select id="cBest3"></select></label>
    <div class="ways"><button id="useQuick" type="button">Use this quick character</button></div>
-   <h3>A character built at the table</h3>
-   <p class="small">A character that the table keeps in this browser is used without asking. To bring another: at the table press “Download my character”, or on the sheet “Copy character data”, then give the file or the text here.</p>
+   <h3>A character built in the creator</h3>
+   <p class="small">A character that the creator keeps in this browser is used without asking. To bring another: in the creator press “Download my character”, or on the sheet “Copy character data”, then give the file or the text here.</p>
    <label><span>The file</span><input id="cFile" type="file" accept=".json,application/json"></label>
    <label><span>Or the text</span><textarea id="cPaste" spellcheck="false" aria-label="character data"></textarea></label>
-   <div class="ways"><button id="usePaste" type="button">Use this character</button><button id="useTable" class="ghost" type="button" hidden>Use the character made at the table</button><button id="useDefault" class="ghost" type="button">Use the plain default</button></div>
+   <div class="ways"><button id="usePaste" type="button">Use this character</button><button id="useTable" class="ghost" type="button" hidden>Use the character from the creator</button><button id="useDefault" class="ghost" type="button">Use the plain default</button></div>
   </details>
   <h2>The Guide</h2>
   <div class="row"><button id="gStart" class="ghost" type="button" aria-pressed="true">Guide: on</button><button id="nStart" class="ghost" type="button" aria-pressed="true">Numbers: on</button></div>
@@ -220,7 +220,7 @@
   <ol id="guideList"></ol>
  </details>
 
- <p class="small"><a href="index.html">Back to the table</a> · <a href="coop.html">Play with friends</a> · <a id="campLink" href="campaign.html">This campaign on paper</a></p>
+ <p class="small"><a href="index.html">Home</a> · <a href="creator.html">The creator</a> · <a href="coop.html">Play with friends</a> · <a id="campLink" href="campaign.html">This campaign on paper</a></p>
 </main>
 <script src="rules.js"></script>
 <script src="engine.js"></script>
@@ -277,8 +277,8 @@
   }
   function who() {
     var c = armNow(), how;
-    if (charSource === 'table') how = ', made at the table.';
-    else if (c.from === 'table') how = ', a character of the table that you gave to this page.';
+    if (charSource === 'table') how = ', from the creator.';
+    else if (c.from === 'table') how = ', a character of the creator that you gave to this page.';
     else if (c.from === 'quick') how = ', your quick character.';
     else how = charSource === 'page' ? ', the plain default, by your choice.' : ', the plain default: no character of yours was found in this browser.';
     $('who').innerHTML = 'Using <b>' + esc(c.name) + '</b>, level ' + c.level + how + '<br><span class="small">' + esc(P.sheetLine(c)) + (charSource === 'table' ? ' To play another, open “Change the character”.' : '') + '</span>';
@@ -286,7 +286,7 @@
     where();
   }
   function useChar(input, say) { set(KEYC, JSON.stringify(input || { plain: true })); pick(); who(); note(say || ''); $('change').open = false; }
-  $('useTable').onclick = function () { del(KEYC); pick(); who(); note('The character made at the table is ready.'); $('change').open = false; };
+  $('useTable').onclick = function () { del(KEYC); pick(); who(); note('The character from the creator is ready.'); $('change').open = false; };
   ['cBest1', 'cBest2', 'cBest3'].forEach(function (id, i) {
     $(id).innerHTML = P.SCORES.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('');
     $(id).value = ['Strength', 'Awareness', 'Charisma'][i];
@@ -298,8 +298,8 @@
   function takeText(t) {
     var d; try { d = JSON.parse(t); } catch (e) { note('That text is not character data.'); return; }
     var c = d && d.character && typeof d.character === 'object' ? d.character : d;
-    if (!c || typeof c !== 'object' || !c.scores || typeof c.scores !== 'object') { note('That text is not character data from the table.'); return; }
-    useChar(P.character(d), 'Your character from the table is ready.');
+    if (!c || typeof c !== 'object' || !c.scores || typeof c.scores !== 'object') { note('That text is not character data from the creator.'); return; }
+    useChar(P.character(d), 'Your character from the creator is ready.');
   }
   $('usePaste').onclick = function () { takeText($('cPaste').value); };
   $('cFile').onchange = function (e) {
@@ -473,7 +473,13 @@
     $('campLink').href = 'campaign.html?seed=' + encodeURIComponent(st.seed); $('campLink').textContent = 'This campaign on paper' + (P.tonguesOf(st) === P.TONGUES ? '' : ' (its places have newer names there)');
     try { if (all) (tale.lastElementChild || tale).scrollIntoView({ block: 'center' }); else if (first) { first.style.scrollMarginTop = inFight() ? ($('status').parentNode.offsetHeight + 6) + 'px' : ''; first.scrollIntoView({ block: 'start', behavior: 'smooth' }); } } catch (e) {}
   }
-  function keep() { if (!set(KEY, P.save(st))) note('This browser refused to keep the game: use Export to keep it yourself.'); }
+  // ---- for the first page: begin. Who plays, how far, how it ended: a short line beside the kept game, so that no other page has to load the game
+  function forHome() {
+    var s = P.status(st), was = null, c = charIn && (charIn.character || charIn), n = st.char.name; try { was = JSON.parse(get('play3mc.about.v1')); } catch (e) { was = null; }
+    set('play3mc.about.v1', JSON.stringify({ at: Date.now(), seed: st.seed, name: n, level: st.char.level, encounter: s.encounter, of: s.of, zone: s.zone, end: st.end ? st.end.kind : null, char: c && c.name === n && c.classes ? c : was && was.char && was.char.name === n && was.char.classes ? was.char : st.char }));
+  }
+  // ---- for the first page: end
+  function keep() { forHome(); if (!set(KEY, P.save(st))) note('This browser refused to keep the game: use Export to keep it yourself.'); }
   function go(id) {
     note('');
     try { P.act(st, id); settle(); } catch (e) { note('That step did not work (' + e.message + '). The game is unchanged.'); return false; }
@@ -494,7 +500,7 @@
     h = 'This seed draws <b>' + esc(c.era) + '</b>. Who lives there: ' + esc(c.people ? c.people.people : 'many peoples') + '. It starts in ' + esc(c.start_name ? c.start_name.name : 'a place without a name') + '.';
     if (mine.era && mine.era !== c.era) h += '<br><span class="small">' + esc(mine.name) + ' comes from another era (' + esc(mine.era) + '). You can still play: a traveller from elsewhere may be a wonder there.</span>';
     $('where').innerHTML = h;
-    $('make').href = 'index.html?era=' + encodeURIComponent(c.era) + '&seed=' + encodeURIComponent(v) + '&from=solo';
+    $('make').href = 'creator.html?era=' + encodeURIComponent(c.era) + '&seed=' + encodeURIComponent(v) + '&from=solo';
   }
   function saved() { var t = get(KEY); if (!t) return null; try { return P.load(t); } catch (e) { return null; } }
   function startScreen() {
@@ -523,8 +529,8 @@
     takeGame(g); note('The game is back, die for die.'); keep(); view(true); render(true);
   };
   $('forget').onclick = function () {
-    del(KEY); del(KEYC); del(KEYG); del(KEYN); del(KEYF); del(KEYA); del(KEYW); st = null; guideOn = true; numbersOn = true; fullOn = P.playsFull; autoOn = phone(); port(); $('tale').innerHTML = ''; shown = 0; startScreen();
-    note('Forgotten: this page keeps no game and no choice now.' + (tableThere ? ' The character kept by the table stays with the table.' : ''));
+    del(KEY); del('play3mc.about.v1'); del(KEYC); del(KEYG); del(KEYN); del(KEYF); del(KEYA); del(KEYW); st = null; guideOn = true; numbersOn = true; fullOn = P.playsFull; autoOn = phone(); port(); $('tale').innerHTML = ''; shown = 0; startScreen();
+    note('Forgotten: this page keeps no game and no choice now.' + (tableThere ? ' The character kept by the creator stays there.' : ''));
   };
   $('simpList').innerHTML = P.SIMPLIFIES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
   var pc = P.powerCount(); $('powCount').textContent = pc.all ? 'The ' + pc.all + ' abilities of the rulebook, by effect: ' + pc.a + ' strikes and spells with their own dice, ' + pc.b + ' that heal, ' + pc.c + ' shields, stances and bonuses, ' + pc.d + ' sure things, ' + pc.e + ' edges, ' + pc.f + ' not played.' : '';
@@ -541,6 +547,23 @@
   fullOn = P.playsFull && get(KEYF) !== '0'; autoOn = get(KEYA) === null ? phone() : get(KEYA) === '1';      // new games are full until you say otherwise; on a phone the game answers for you
   $('seed').value = q !== null && q !== '' ? q : fresh();
   startScreen();
+  // ---- for the first page: begin. It sends a player back into the kept game, or into a new one with the hero that was chosen there, or with a game from a file
+  function guest(ref) {
+    function rd(k) { try { return JSON.parse(window.localStorage.getItem(k)); } catch (e) { return null; } }
+    if (ref === 'now') return rd('3mc.character.v1'); var l = rd('3mc.characters.v1'), i, b, x, c; if (Array.isArray(l)) for (i = 0; i < l.length; i++) if (l[i] && l[i].id === ref) { try { return JSON.parse(l[i].text); } catch (e) { return null; } }
+    b = rd('adventure3mc.games.v1'); x = b && b.games && b.games[ref]; if (!x) return null; c = x.char && x.char.scores ? x.char : (rd('adventure3mc.tale.v1.' + ref) || {}).char; return c && c.scores ? Object.assign({}, c, { name: c.name || x.name, level: x.level || c.level }) : null;
+  }
+  function traveller() {                         // nobody was chosen: one of the ready-made travellers of the era plays
+    var s = document.createElement('script'), go = function () { var c = null, l = window.ADVFOLK3MC || []; try { var e = P.campaignOf(P.newGame($('seed').value, null, null, { guide: false })).era, m = l.filter(function (f) { return f.char.era === e; }); if (m.length) l = m; c = l[Math.floor(Math.random() * l.length)].char; } catch (e) { c = null; } charIn = c; charSource = 'page'; who(); $('new').click(); };
+    s.src = 'adventure_folk.js'; s.onload = s.onerror = go; document.head.appendChild(s);
+  }
+  (function () {
+    var m = /^#(go|with|file)\b=?([^&]*)/.exec(location.hash), x = null, t = null; if (!m) return; if (m[1] === 'go') { if (!$('cont').hidden) $('cont').click(); return; }
+    if (m[1] === 'file') { try { t = sessionStorage.getItem('3mc.file'); sessionStorage.removeItem('3mc.file'); } catch (e) { t = null; } if (t) { $('xIn').value = t; $('xImport').click(); try { history.replaceState(null, '', location.pathname); } catch (e) {} } return; }
+    if (!m[2]) { traveller(); return; } try { x = guest(decodeURIComponent(m[2])); } catch (e) { x = null; } if (!x) return;
+    if (m[2] === 'now') del(KEYC); else set(KEYC, JSON.stringify(x)); pick(); charIn = x; who(); $('new').click();
+  })();
+  // ---- for the first page: end
 })();
 </script>
 <footer style="text-align:center;font-size:12px;letter-spacing:.08em;opacity:.7;margin:28px 0 18px"><em>By the Fool’s law, all rights reversed: take it, twist it, keep it free.</em><br>Æ Starlyt Manifestation</footer>

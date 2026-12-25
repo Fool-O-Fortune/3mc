@@ -20,8 +20,15 @@
   // ---- the games kept in this browser: the packed game, who plays here, and how often each turn was opened here
   function kept() { if (books) return books; try { books = JSON.parse(get(KEY)); } catch (e) {} if (!books || typeof books !== 'object' || !Array.isArray(books.order) || !books.games || typeof books.games !== 'object') books = { order: [], games: {} }; return books; }
   function record(k) { var b = kept().games[k]; return b && typeof b.t === 'string' ? b : null; }
+  // ---- for the first page: begin. How far the tale is, whose turn it is, who else plays, and the whole character of the one who plays here
+  function forHome(was) {
+    var s = st ? C.status(st) : null, c = charIn && (charIn.character || charIn), mine = me.length && g.c[me[0]] ? g.c[me[0]][0] : '', mates = []; was = was || {};
+    g.c.forEach(function (a, i) { if (!a || i === me[0]) return; try { var x = C.uncut(a); mates.push({ name: x.name, level: x.level, people: x.people || '', weapon: x.weapon, scores: x.scores }); } catch (e) { /* that one stays without a picture */ } });
+    return { n: s ? s.encounter : 0, of: s ? s.of : 0, turn: s && st.phase !== 'end' ? g.n[s.turn] : '', mine: !!s && me.indexOf(s.turn) >= 0, end: st && st.phase === 'end' ? st.end.kind : '', mates: mates, char: c && c.classes && c.name === mine ? c : was.char && was.char.name === mine ? was.char : null };
+  }
+  // ---- for the first page: end
   function keep() {
-    var k = C.key(g), b = kept(), r = b.games[k] || (b.games[k] = { open: {} }); r.t = C.pack(g); r.me = me.slice(); if (!r.open) r.open = {};
+    var k = C.key(g), b = kept(), r = b.games[k] || (b.games[k] = { open: {} }); r.t = C.pack(g); r.me = me.slice(); r.at = Date.now(); r.about = forHome(r.about); if (!r.open) r.open = {};
     b.order = [k].concat(b.order.filter(function (x) { return x !== k; })); b.order.splice(KEPT).forEach(function (x) { delete b.games[x]; });
     if (!set(KEY, JSON.stringify(b))) note('This browser refused to keep the game. Copy the link to keep it yourself.');
     return r;
@@ -37,13 +44,13 @@
   // ---- the character: chosen on this page, else the one the table keeps in this browser, else the plain default
   function pickChar() { var k = P.pickCharacter(get(KEYC), get(KEYT)); charIn = k.input; charSource = k.source; if ($('useTable')) $('useTable').hidden = !(k.table && charSource !== 'table'); }
   function who() {
-    var c = P.character(charIn), box = $('who'), how = charSource === 'table' ? ', made at the table.' : c.from === 'quick' ? ', your quick character.' : c.from === 'table' ? ', the character you gave to this page.' : ', the plain default.';
+    var c = P.character(charIn), box = $('who'), how = charSource === 'table' ? ', from the creator.' : c.from === 'quick' ? ', your quick character.' : c.from === 'table' ? ', the character you gave to this page.' : ', the plain default.';
     box.textContent = ''; var p = el('div'); p.append('You bring ', el('b', '', c.name), ', level ' + c.level + how); box.append(p, el('span', 'small', P.sheetLine(c) + ' ' + C.blowLine(c)));
   }
   function useChar(input, say) { set(KEYC, JSON.stringify(input || { plain: true })); pickChar(); who(); $('change').open = false; note(''); $('who').append(el('div', 'small', say)); }
   function takeText(t) {
     var d = null; try { d = JSON.parse(t); } catch (e) {} var c = d && d.character && typeof d.character === 'object' ? d.character : d;
-    if (!c || typeof c !== 'object' || !c.scores || typeof c.scores !== 'object') { note('That text is not character data from the table.'); return; } useChar(P.character(d), 'Ready.');
+    if (!c || typeof c !== 'object' || !c.scores || typeof c.scores !== 'object') { note('That text is not character data from the creator.'); return; } useChar(P.character(d), 'Ready.');
   }
   function charBox(slot) {                        // the one box for the character, moved to where it is needed
     if (!$('who')) {
@@ -65,7 +72,7 @@
   function where() {
     var v = $('seed').value, a = about(v || '0'), box = $('where'); box.textContent = '';
     box.append('This seed draws ', el('b', '', a.era), '. Who lives there: ' + a.people + '. It starts in ' + a.start + '.');
-    if ($('makeOne')) $('makeOne').href = 'index.html?era=' + encodeURIComponent(a.era) + '&seed=' + encodeURIComponent(v);
+    if ($('makeOne')) $('makeOne').href = 'creator.html?era=' + encodeURIComponent(a.era) + '&seed=' + encodeURIComponent(v);
   }
   function nameFields() {
     var old = [].map.call($('names').querySelectorAll('input'), function (i) { return i.value; }); $('names').textContent = '';
@@ -163,7 +170,7 @@
       if (g.c[i]) { var c = C.uncut(g.c[i]); box.append(el('div', 'small', '\u2713 ' + n + ' is in' + (c.name === n ? '' : ', with ' + c.name) + ', level ' + c.level + '.')); return; }
       var b = el('button', 'name', 'I am ' + n); b.type = 'button'; b.setAttribute('data-name', i); b.setAttribute('aria-pressed', String(picked === i)); b.onclick = function () { picked = i; lobby(); }; box.append(b);
     });
-    $('lobWhere').textContent = 'The campaign of the seed \u201c' + g.s + '\u201d: ' + a.era + '. Who lives there: ' + a.people + '. It starts in ' + a.start + '.'; if (!on) charBox('slotLobby'); if ($('makeOne')) $('makeOne').href = 'index.html?era=' + encodeURIComponent(a.era) + '&seed=' + encodeURIComponent(g.s);
+    $('lobWhere').textContent = 'The campaign of the seed \u201c' + g.s + '\u201d: ' + a.era + '. Who lives there: ' + a.people + '. It starts in ' + a.start + '.'; if (!on) charBox('slotLobby'); if ($('makeOne')) $('makeOne').href = 'creator.html?era=' + encodeURIComponent(a.era) + '&seed=' + encodeURIComponent(g.s);
     $('join').textContent = picked >= 0 ? 'Join as ' + g.n[picked] : 'Join'; hands();
   }
   $('joinHere').onclick = function () { joining = true; picked = -1; lobby(); };
@@ -244,7 +251,20 @@
     fn: { home: home, enter: enter, open: open, arrive: arrive, lobby: lobby, draw: draw, hands: hands, go: go, makeLink: makeLink, forget: forget, keep: keep } });
   if (LV) { home = LV.home; enter = LV.enter; open = LV.open; arrive = LV.arrive; lobby = LV.lobby; draw = LV.draw; hands = LV.hands; go = LV.go; makeLink = LV.makeLink; forget = LV.forget; keep = LV.keep; $('toHome').onclick = home; }
   // ---- live play: end
-  function arrive(reload) { var m = /^#g=(.*)$/.exec(location.hash); if (m) open(m[1], reload); else home(); }
+  // ---- for the first page: begin. #my= a game that this browser keeps; #with= a new tale with one hero; #table= the open tables, with one hero. Nothing goes live by itself: that is a button of this page
+  function guest(ref) {
+    function rd(k) { try { return JSON.parse(window.localStorage.getItem(k)); } catch (e) { return null; } }
+    if (ref === 'now') return rd('3mc.character.v1'); var l = rd('3mc.characters.v1'), i, b, x, c; if (Array.isArray(l)) for (i = 0; i < l.length; i++) if (l[i] && l[i].id === ref) { try { return JSON.parse(l[i].text); } catch (e) { return null; } }
+    b = rd('adventure3mc.games.v1'); x = b && b.games && b.games[ref]; if (!x) return null; c = x.char && x.char.scores ? x.char : (rd('adventure3mc.tale.v1.' + ref) || {}).char; return c && c.scores ? Object.assign({}, c, { name: c.name || x.name, level: x.level || c.level }) : null;
+  }
+  function sent() {
+    var m = /^#(my|with|table)\b=?([^&]*)/.exec(location.hash), w = /[#&]s=([^&]*)/.exec(location.hash), r = null, x = null, ref = '', word = '', e = null; if (!m) return false; try { ref = decodeURIComponent(m[2]); word = w ? decodeURIComponent(w[1]) : ''; } catch (z) { /* a broken address asks for nobody */ }
+    if (m[1] === 'my') { try { r = record(ref); x = r && C.unpack(r.t); } catch (z) { x = null; } if (!x) return false; enter(x, r.me || [], true); try { var l = JSON.parse(get('coop3mc.live.v1')) || {}, live = Object.keys(l).some(function (k) { return l[k] && l[k].g === ref && l[k].m === 'live'; }); if (live && $('liveOffer')) $('liveOffer').open = true; } catch (z) { /* it goes on by links */ } return true; }
+    x = ref ? guest(ref) : null; if (ref === 'now') { try { window.localStorage.removeItem(KEYC); } catch (z) {} } else if (x) set(KEYC, JSON.stringify(x)); home(); if (word) { $('seed').value = word; where(); }
+    e = m[1] === 'table' ? $('tables') : $('names').previousElementSibling.previousElementSibling; if (e) setTimeout(function () { try { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -10); } catch (z) {} }, 60); return true;
+  }
+  // ---- for the first page: end
+  function arrive(reload) { var m = /^#g=(.*)$/.exec(location.hash); if (m) open(m[1], reload); else if (!sent()) home(); }
   window.addEventListener('hashchange', function () { arrive(false); });
   var nav = null; try { nav = performance.getEntriesByType('navigation')[0].type; } catch (e) {}
   arrive(nav === 'reload');

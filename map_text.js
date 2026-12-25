@@ -48,7 +48,7 @@ const T = {
   // dice
   diceTitle: 'Dice', diceWait: 'Looking for the dice...', diceFail: 'The dice did not load. Close this, and open it again.',
   // the foot of the tools
-  links: [['door.html', 'The door'], ['index.html', 'The character table'], ['adventure.html', 'Adventure'], ['coop.html', 'Play with friends'], ['play.html', 'Play solo']],
+  links: [['index.html', 'Home'], ['creator.html', 'The creator'], ['adventure.html', 'Adventure'], ['coop.html', 'Play with friends'], ['play.html', 'Play solo']],
   law: 'By the Fool\u2019s law, all rights reversed: take it, twist it, keep it free.', mark: '\u00C6 Starlyt Manifestation',
   // the players' window
   playersName: 'The table', playersEmpty: 'Nothing is open yet. The World Master is still lighting the lamps.', linkNote: 'This is the table as it stood when the link was made. It does not move by itself.', linkBad: 'This link is cut or changed. Ask for a new one.'

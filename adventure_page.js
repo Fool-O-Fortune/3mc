@@ -81,9 +81,15 @@
   const shelf = () => { const b = read(KEY.games, {}); return { order: Array.isArray(b.order) ? b.order.filter((x) => b.games && b.games[x]) : [], games: b.games && typeof b.games === 'object' ? b.games : {} }; };
   const lineOf = (b) => [b.where, 'day ' + b.day + (b.part ? ', ' + b.part : ''), b.name + ', level ' + b.level].filter(Boolean).join(' \u00b7 ');
   function drop(id) { const b = shelf(); delete b.games[id]; b.order = b.order.filter((x) => x !== id); del(KEY.save + id); del(KEY.tale + id); del(KEY.quick + id); put(KEY.games, JSON.stringify(b)); }
+  // ---- for the first page: begin. Who walks, how far, what is open, how it ended: a short line beside each kept tale, so that no other page has to load the game
+  function forHome(v) {
+    const said = (G.tale.length ? G.tale[G.tale.length - 1].parts : []).filter((p) => p.s), c = Object.assign({}, G.char && G.char.scores ? G.char : null, A.toCreator ? A.toCreator(G.S).character : null); c.name = c.name || G.name;
+    return { at: Date.now(), mode: v.mode, how: v.over ? v.over.how : null, jobs: (v.threads || []).filter((x) => /^(taken|tried)$/.test(x.state)).length, points: v.points || 0, road: v.road ? (v.road.words || 'the road') + (v.road.said ? ' to ' + v.road.said : '') : null, deep: v.room ? v.room.place : null, last: v.mode === 'over' && said.length ? said[said.length - 1].s : null, char: c };
+  }
+  // ---- for the first page: end
   function keep() {
     if (!G) return; const v = G.view, b = shelf(), text = A.save(G.S);
-    b.games[G.id] = { seed: G.seed, name: G.name, level: v.level || 1, where: v.place ? v.place.name : '', day: v.day, part: v.part, over: v.mode === 'over' }; b.order = [G.id].concat(b.order.filter((x) => x !== G.id)); G.text = text;
+    b.games[G.id] = { seed: G.seed, name: G.name, level: v.level || 1, where: v.place ? v.place.name : '', day: v.day, part: v.part, over: v.mode === 'over' }; Object.assign(b.games[G.id], forHome(v)); b.order = [G.id].concat(b.order.filter((x) => x !== G.id)); G.text = text;
     for (const id of b.order.splice(KEPT)) { delete b.games[id]; del(KEY.save + id); del(KEY.tale + id); del(KEY.quick + id); }
     let ok = put(KEY.save + G.id, text) && put(KEY.games, JSON.stringify(b));
     while (!ok && b.order.length > 1) { drop(b.order.pop()); ok = put(KEY.save + G.id, text) && put(KEY.games, JSON.stringify(b)); }          // no room: the oldest tale makes place
@@ -147,9 +153,9 @@
   }
   function enterLine() { $('enterAs').textContent = who ? 'As ' + who.name : ''; }
   function landLine() {
-    const v = $('seed').value.trim(), p = empty($('land')); $('maker').href = 'index.html'; if (!v) return; if (!A) { p.append('The land is being drawn\u2026'); fetchAll().then(landLine, () => {}); return; }
+    const v = $('seed').value.trim(), p = empty($('land')); $('maker').href = 'creator.html'; if (!v) return; if (!A) { p.append('The land is being drawn\u2026'); fetchAll().then(landLine, () => {}); return; }
     let h = null; try { h = W.header(v); } catch (e) { return; } p.append(el('b', '', h.land.name), ' ', el('span', 'quiet', '\u201c' + h.land.meaning + '\u201d. ' + h.era + '.'), ' ', h.land.text);
-    if (landOf !== h.era) { landOf = h.era; if (who && who.ready) who = null; folkList(); } $('maker').href = 'index.html?era=' + encodeURIComponent(h.era) + '&seed=' + encodeURIComponent(v) + '&from=adventure';
+    if (landOf !== h.era) { landOf = h.era; if (who && who.ready) who = null; folkList(); } $('maker').href = 'creator.html?era=' + encodeURIComponent(h.era) + '&seed=' + encodeURIComponent(v) + '&from=adventure';
   }
   function start(seed, char) {
     let S = null; seed = String(seed).trim() || newSeed(); const name = char && String(char.name || '').trim() || 'The traveller', graves = read(KEY.graves, []);
@@ -307,7 +313,7 @@
     const dead = !!(G.view.over && G.view.over.how === 'dead'), q = quickOf(G), way = (name, go, lit, more) => box.append(el('button', 'way' + (lit ? ' lit' : ''), el('span', 'act', [name, more ? el('small', '', more) : null]), { onclick: go })); box.className = 'ended';
     if (q) way('Load your last save', quickLoad, true, cap(quickAt(q)) + '.');
     if (dead) way('Let it stand: another hero, the same world', anotherHero); way('Tell my tale', () => openDrawer('tale'), !q); if (!dead) way('Another hero, the same world', anotherHero);
-    way('Another land', () => { gift = null; try { root.history.replaceState(null, '', root.location.pathname + root.location.search); } catch (e) { /* the address stays */ } walk(); }); way('Back to the first page', beginScreen); if (dead) bury(true);
+    way('Another land', () => { gift = null; try { root.history.replaceState(null, '', root.location.pathname + root.location.search); } catch (e) { /* the address stays */ } walk(); }); way('Home', () => { root.location.href = 'index.html'; }); if (dead) bury(true);
   }
   function anotherHero() {
     const l = readyMade(eraOf(G.seed)).filter((x) => x.name !== G.name), c = l.length ? JSON.parse(JSON.stringify(one(l).char)) : null; if (!c || !A.heir || !G.view.over || G.view.over.how !== 'dead') { start(G.seed, c); return; }
@@ -553,7 +559,7 @@
   function toggle(name, on, go) { return el('button', 'plain switch', [el('span', '', name), el('b', '', on ? 'on' : 'off')], { 'aria-pressed': String(on), onclick: go }); }
   function setPage(b) {
     const again = () => { empty(b); setPage(b); }, sizes = ['Small', 'Middle', 'Large'], V = SET.voice; b.append(toggle('Guide', SET.guide, () => { SET.guide = !SET.guide; keepSet(); dress(); choices(); again(); b.querySelector('.switch').focus(); }), el('p', 'quiet', 'Shows the chance of each choice in per cent, and says each rule once, the first time it matters. It never changes a die.'));
-    b.append(el('h3', '', 'Size of the words'), el('div', 'seg', sizes.map((s, i) => el('button', '', s, { 'aria-pressed': String(SET.size === i + 1), onclick: () => { SET.size = i + 1; keepSet(); dress(); again(); b.querySelectorAll('.seg button')[i].focus(); } })))); const q = quickOf(G); b.append(el('h3', '', 'This tale'), el('p', 'quiet', (q ? 'Quicksave: ' + quickAt(q) + '. ' : 'No quicksave yet. ') + 'The two stones on top save and load.' + (touch() ? '' : ' Keys, outside the line: S and L.')), el('div', 'ways', [act('Tell my tale', () => openDrawer('tale')), act('Save to a file', toFile), act('Load a tale from a file', () => $('gameFile').click()), act('Another traveller, another land', () => beginScreen())]));
+    b.append(el('h3', '', 'Size of the words'), el('div', 'seg', sizes.map((s, i) => el('button', '', s, { 'aria-pressed': String(SET.size === i + 1), onclick: () => { SET.size = i + 1; keepSet(); dress(); again(); b.querySelectorAll('.seg button')[i].focus(); } })))); const q = quickOf(G); b.append(el('h3', '', 'This tale'), el('p', 'quiet', (q ? 'Quicksave: ' + quickAt(q) + '. ' : 'No quicksave yet. ') + 'The two stones on top save and load.' + (touch() ? '' : ' Keys, outside the line: S and L.')), el('div', 'ways', [act('Tell my tale', () => openDrawer('tale')), act('Save to a file', toFile), act('Load a tale from a file', () => $('gameFile').click()), act('Another traveller, another land', () => beginScreen()), act('Home', () => { root.location.href = 'index.html'; })]));
     const end = G.moves.find((m) => /^(tale:end|end:stop)$/.test(m.id)); if (end) b.lastChild.append(act('Let the tale end here', () => step(end.id)));
     if (VOICED) b.append(el('details', '', [el('summary', '', 'A voice on this computer'), el('p', 'quiet', 'Off by default. If a small language model runs on this computer, it may read what you type when the game is not sure, and say the facts of a move in its own words. It decides nothing. A name or a number that is not in the facts is thrown away, and the words of the game stand. Only this computer is asked.'), toggle('Voice', V.on, () => { V.on = !V.on; keepSet(); if (V.on) needVoice(); again(); }), el('label', '', ['Address', el('input', '', null, { type: 'url', value: V.url, autocomplete: 'off', spellcheck: 'false', onchange: (e) => { V.url = e.target.value.trim(); keepSet(); } })]), el('label', '', ['Name of the model', el('input', '', null, { type: 'text', value: V.model, autocomplete: 'off', spellcheck: 'false', onchange: (e) => { V.model = e.target.value.trim(); keepSet(); } })]), el('p', 'pair', act('Try it', (e) => tryVoice(e.currentTarget))), el('p', 'quiet', '', { id: 'voiceSays', role: 'status' })], { open: V.on || null }));
     b.append(el('p', 'quiet', G.refused ? 'This browser does not keep the tale. Save it to a file. Nothing is sent anywhere.' : 'Everything is kept in this browser only. Nothing is sent anywhere.'));
@@ -565,7 +571,7 @@
   function toCreator() {
     const whole1 = A.toCreator ? A.toCreator(G.S) : { character: (A.sheet(G.S) || {}).char }, c = Object.assign(JSON.parse(JSON.stringify((G.char && G.char.scores ? G.char : null) || {})), whole1.character || whole1); c.name = c.name || G.name; const now = readChar(get(KEY.char)), text = JSON.stringify({ game: '3MC \u00c6viternus Edition', version: 1, character: c }, null, 1);
     if (now && !blank(now) && now.name !== c.name) { let l = read(KEY.chars, []); if (!Array.isArray(l)) l = []; const t = get(KEY.char); if (!l.some((x) => x && x.text === t)) { let n = 1; l.forEach((x) => { n = Math.max(n, (parseInt(String(x && x.id).slice(1), 10) || 0) + 1); }); l.push({ id: 'c' + n, name: now.name || 'Unnamed', text: t }); put(KEY.chars, JSON.stringify(l)); } }
-    keep(); if (!put(KEY.char, text) || !put(KEY.away, JSON.stringify({ id: G.id, name: c.name, level: c.level }))) { note('This browser keeps nothing, so the creator cannot take your character.'); return; } root.location.href = 'index.html?from=adventure';
+    keep(); if (!put(KEY.char, text) || !put(KEY.away, JSON.stringify({ id: G.id, name: c.name, level: c.level }))) { note('This browser keeps nothing, so the creator cannot take your character.'); return; } root.location.href = 'creator.html?from=adventure';
   }
   function fromCreator() {
     const a = read(KEY.away, null); if (!a || !a.id) return false; const c = readChar(get(KEY.char)); del(KEY.away); let g = null; try { g = take(a.id); } catch (e) { g = null; } if (!g) return false; let changed = false; const set = A.fromCreator || A.setChar;
@@ -605,8 +611,20 @@
   doc.addEventListener('keydown', keys); root.addEventListener('popstate', () => { if (drawer) closeDrawer(true); }); root.addEventListener('resize', () => { if (G) room(); }); root.addEventListener('hashchange', () => { if (!G) beginScreen(); });
   try { root.history.scrollRestoration = 'manual'; } catch (e) { /* no matter */ } if (root.LANG3MC && root.LANG3MC.on) root.LANG3MC.on(() => { if (G) { G.T = teller(G.seed, G.T.memory ? G.T.memory() : null); choices(); } });
   root.addEventListener('pageshow', (e) => { if (e.persisted && read(KEY.away, null) && A) fromCreator(); });
+  // ---- for the first page: begin. It sends a player here with a wish: go on with a tale, or from its quicksave; an heir for a dead one; a hero to walk in with, or simply a walk; a tale from a file
+  const wish = /^#(go|slot|heir|as|walk|file)\b=?([^&]*)/.exec(root.location.hash || ''); let wished = ''; try { wished = wish ? decodeURIComponent(wish[2]) : ''; } catch (e) { /* a broken address wishes for nothing */ }
+  const goesOn = !!wish && /^(go|slot)$/.test(wish[1]);
+  function grant() {
+    const w = wish[1]; if (w === 'go' || w === 'heir') { goOn(wished); if (w === 'heir' && G && G.view.mode === 'over') anotherHero(); return; }
+    if (w === 'slot') { goOn(wished.replace(/^\w+\./, '')); if (G && /^quick\./.test(wished)) quickLoad(); return; }
+    if (w === 'file') { const t = tab.get('3mc.file'); tab.set('3mc.file', null); if (t) loadTale(t); else note('No file came with you. Give it here once more.'); return; }
+    const l = read(KEY.chars, []), x = Array.isArray(l) ? l.find((y) => y && y.id === wished) : null, g = shelf().games[wished], c = w === 'as' ? readChar(wished === 'now' ? get(KEY.char) : x ? x.text : g ? g.char || read(KEY.tale + wished, {}).char : null) : null; if (!c) return walk();
+    let s = gift || newSeed(); for (let i = 0; !gift && i < 60 && c.era && eraOf(s) !== c.era; i++) s = newSeed(); start(s, c);
+  }
+  // ---- for the first page: end
   const openNow = tab.get('adventure3mc.open'); beginScreen(); const back = read(KEY.away, null), here = back && back.id ? back.id : openNow;
   // the same tab comes back (a reload, or the way home from the creator): straight on, without a tap
-  if (here && shelf().games[here] && (!gift || gift === shelf().games[here].seed)) { $('begin').classList.add('coming'); fetchAll().then(() => { if (!fromCreator()) goOn(here); }, () => {}).then(() => $('begin').classList.remove('coming')); }
+  if (wish && !(back && back.id === wished && wish[1] === 'go')) wait(goesOn && shelf().order.length ? $('goOn') : $('walk'), grant);
+  else if (here && shelf().games[here] && (!gift || gift === shelf().games[here].seed)) { $('begin').classList.add('coming'); fetchAll().then(() => { if (!fromCreator()) goOn(here); }, () => {}).then(() => $('begin').classList.remove('coming')); }
   else { const later = () => fetchAll().catch(() => {}); if (root.requestIdleCallback) root.requestIdleCallback(later, { timeout: 900 }); else root.setTimeout(later, 300); }
 })();

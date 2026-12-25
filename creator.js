@@ -1186,7 +1186,7 @@ function pageKeep() {
   h += head('Keep it', 'Nothing is sent anywhere. Your character is kept in this browser only, until you remove it; a downloaded file is yours to move.');
   h += '<div class="cr-chips">' + btn('See it on the sheet', OK, () => { if (root.onCharacterReady) root.onCharacterReady(L.sheet(c)); }, 'cr-go', ' id="cr-sheet"') +
     btn('Save as a new character', OK, saveNew, '', ' id="cr-save"') + btn('Download my character', OK, download, '', ' id="cr-download"') +
-    '<a class="cr-b cr-a" id="cr-play" href="play.html">Play solo with this character</a>' +
+    '<a class="cr-b cr-a cr-go" id="cr-world" href="adventure.html#as=now">Walk into the world</a><a class="cr-b cr-a" id="cr-play" href="play.html">Play a campaign from a seed</a>' +
     '<a class="cr-b cr-a" id="cr-coop" href="coop.html">Play with friends</a>' +
     (solo && solo.seed ? (v.length ? btn('Play this campaign', { ok: false, why: 'Fix what the check lists first: then your character is done, and the campaign opens.' }, () => {}, '', ' id="cr-campaign"')
       : '<a class="cr-b cr-a cr-on" id="cr-campaign" href="play.html?seed=' + encodeURIComponent(solo.seed) + '">Play this campaign</a>') : '') + '</div>';
