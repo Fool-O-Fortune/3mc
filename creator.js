@@ -934,9 +934,32 @@ function choiceControl(cls, ab) {
   } else h += '<input class="cr-in" maxlength="40" autocomplete="off" data-pick="' + esc(ab.name) + '" value="' + esc(cur) + '" data-c="' + on(v => apply(L.pick(c, cls, ab.name, v))) + '">';
   return h + '</label>';
 }
+// the tree of abilities, the piece of one class: where it leads or how it ends, its four leaves, what it stands on, where it grows from
+const TREE_K4 = [['Combat', 'In a fight'], ['Social', 'Among people'], ['Environment', 'In the world'], ['Tier 2', 'Behind the first door']], TREE_COL = { Body: '#D5462B', Mind: '#4E9E8C', Spirit: '#C9A227' };
+const treeShort = n => { const i = n.indexOf('. '); let s = i > 0 ? n.slice(0, i) : n; const j = s.indexOf(', chosen'); return cap(j > 0 ? s.slice(0, j) : s); };
+const treeList = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1];
+const treeTag = t => t.tag ? (/^(Body|Mind|Spirit)$/.test(t.tag) ? 'toward the ' + t.tag : t.tag) : 'its own';
+function treePiece(k, st) {
+  const T = R.trees || [], has = ab => { try { return !!L.abilityState(c, k.name, ab, st).have; } catch (e) { return false; } };
+  const cell = (label, ab) => { const y = ab && has(ab); return '<div class="cr-leaf' + (y ? ' cr-held' : '') + '" data-leaf="' + esc(label) + '"><small>' + esc(label) + '</small><b>' + (ab ? esc(treeShort(ab.name)) : '\u2014') + '</b>' + (y ? '<i aria-label="yours">\u2713</i>' : '') + '</div>'; };
+  let top = '', leaves = '', foot = '';
+  if (k.step === 'apex') {
+    const from = T.filter(t => t.apex === k.name);
+    top = '<div class="cr-tree-h">The end of a road</div>';
+    foot = '<p class="cr-tree-l" data-from="' + from.length + '">' + (from.length ? 'It ends the road of ' + treeList(from.map(t => '<b>' + esc(t.advanced) + '</b> <small>(' + esc(t.tag ? treeTag(t) : 'its own end') + ')</small>')) + '.' : 'It stands outside the three trees.') + '</p>';
+  } else {
+    const root = k.abilities.filter(a => !TREE_K4.some(x => x[0] === a.kind)), lines = T.filter(t => t.advanced === k.name);
+    if (k.step === 'advanced') top = '<div class="cr-tree-h">The crown \u00B7 its three ends</div><div class="cr-tree-ends" data-ends="' + lines.length + '">' + lines.map(t => '<span><b>' + esc(t.apex) + '</b> <small>' + esc(treeTag(t)) + '</small></span>').join('') + '</div>';
+    else { const to = []; for (const t of T) if (t.usual_bases.indexOf(k.name) >= 0 && to.indexOf(t.advanced) < 0) to.push(t.advanced); top = '<div class="cr-tree-h">The crown \u00B7 where it leads</div><div class="cr-tree-ends" data-leads="' + to.length + '">' + to.map(n => '<span><b>' + esc(n) + '</b></span>').join('') + '</div>'; }
+    leaves = '<div class="cr-leaves">' + TREE_K4.map(x => cell(x[1], k.abilities.filter(a => a.kind === x[0])[0])).join('') + '</div>';
+    foot = '<div class="cr-tree-h">The root \u00B7 what it stands on</div><div class="cr-tree-ends" data-root="' + root.length + '">' + root.map(a => { const y = has(a); return '<span' + (y ? ' class="cr-held"' : '') + '>' + (a.kind && a.kind.toLowerCase() !== treeShort(a.name).toLowerCase() ? '<small>' + esc(a.kind) + '</small> ' : '') + '<b>' + esc(treeShort(a.name)) + '</b>' + (y ? ' \u2713' : '') + '</span>'; }).join('') + '</div>' +
+      '<p class="cr-tree-l">' + (k.step === 'advanced' && lines.length ? 'It grows from ' + treeList(lines[0].usual_bases.map(n => '<b>' + esc(n) + '</b>')) + '.' : 'A base class of the ' + esc(k.aspect) + '.') + '</p>';
+  }
+  return '<div class="cr-tree" role="group" aria-label="' + esc('The tree of abilities: ' + k.name) + '" data-tree="' + esc(k.name) + '" style="--ta:' + (TREE_COL[k.aspect] || 'currentColor') + '">' + top + leaves + foot + '</div>';
+}
 function panel(key, k, st) {
   const name = k.name, v = L.voice(name);
-  let h = '<div class="cr-panel" data-panel="' + esc(name) + '">' + (v ? '<p class="cr-quote">\u201C' + esc(v) + '\u201D</p>' : '') + '<p class="cr-state st-' + st.state + '">' + esc(st.text) + '</p><div class="cr-chips">';
+  let h = '<div class="cr-panel" data-panel="' + esc(name) + '">' + (v ? '<p class="cr-quote">\u201C' + esc(v) + '\u201D</p>' : '') + '<p class="cr-state st-' + st.state + '">' + esc(st.text) + '</p>' + treePiece(k, st) + '<div class="cr-chips">';
   h += btn(E.SCORES.some(s => c.scores[s]) || E.ASPECTS.some(a => c.aspects[a]) ? 'Choose for me, and move my points' : 'Choose for me', L.chainsFor(name).length ? OK : { ok: false, why: st.text }, () => apply(L.chooseForMe(c, name)), 'cr-go', ' data-cfm="' + esc(name) + '"');
   if (k.step === 'apex' && st.state !== 'blocked') h += btn(c.apexDoor ? 'Door met: the World Master said so' : 'Door not met yet', L.can(L.setDoor(c, !c.apexDoor)), () => apply(L.setDoor(c, !c.apexDoor)), c.apexDoor ? 'cr-on' : '', ' data-door="1" aria-pressed="' + !!c.apexDoor + '"');
   if (st.state === 'in') h += btn('Leave the ' + esc(name), L.can(L.leave(c, k.step)), () => apply(L.leave(c, k.step), 'You left the ' + name + ': its abilities were handed back.'), '', ' data-leave="1"');
