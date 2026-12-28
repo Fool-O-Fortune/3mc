@@ -1,6 +1,6 @@
 /* 3MC - the look of every page: a tower by night, stone in the light of a fire. Laid over the pages' own styles; screen only, so paper stays white.
    Stone: img/README.txt. */
-@media print { .t3-tower { display: none !important; } }
+@media print { .t3-tower, .t3-back { display: none !important; } }
 @media screen {
 :root:root:root {
   color-scheme: dark; background: #0b0705;
@@ -36,6 +36,14 @@ body.t3::after { background:
 .t3-tower { position: absolute; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; }
 .t3-fire { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -3; background: radial-gradient(ellipse 62% 58% at 50% 92%, rgba(255,140,52,.20), rgba(255,120,40,.07) 55%, rgba(255,110,30,0) 100%); animation: t3-fire 9s ease-in-out infinite; }
 @keyframes t3-fire { 0%,100% { opacity: .62 } 11% { opacity: .78 } 19% { opacity: .66 } 34% { opacity: .92 } 47% { opacity: .74 } 58% { opacity: 1 } 71% { opacity: .72 } 83% { opacity: .86 } }
+
+/* ---- the way back to the door ---- */
+.t3 a.t3-back { position: absolute; z-index: 25; left: 12px; top: 10px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 0 14px 0 10px; border-radius: 2px; text-decoration: none; font: 600 15px/1 Cinzel, 'Times New Roman', serif; letter-spacing: .03em; color: var(--t3-ivory); background: var(--t3-raised), var(--t3-slab); background-size: auto, var(--t3-size); box-shadow: var(--t3-cut); text-shadow: var(--t3-carve); }
+.t3 a.t3-back svg { width: 24px; height: 24px; fill: none; stroke: var(--t3-gold); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.t3 a.t3-back:focus-visible { outline: 2px solid var(--t3-torch); outline-offset: 2px; }
+@media (hover: hover) { .t3 a.t3-back:hover { filter: brightness(1.22); } }
+@media (min-width: 1100px) { .t3 a.t3-back { position: fixed; } }
+@media (max-width: 1099.98px) { .t3-map a.t3-back { left: 6px; top: 4px; padding: 0 9px; } .t3-map a.t3-back span { display: none; } .t3-map h1 { padding-left: 48px !important; } }
 
 /* ---- the windows ---- */
 .t3-view, .t3-frame, .t3-light, .t3-glow { position: absolute; }

@@ -40,6 +40,7 @@
   const wobble = (id) => { let h = 2166136261; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000) / 1000; }; };
 
   const ICON = {
+    door: 'M5 21V10.5a7 7 0 0 1 14 0V21M12 3.6V21M3 21h18M9.6 13.2v1.4M14.4 13.2v1.4',
     map: 'M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20', people: 'M9 11.4a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4zM2.6 20c.2-3.7 2.8-6 6.4-6s6.2 2.3 6.4 6M15.6 4.6a3.4 3.4 0 0 1 0 6.4M17.6 14.6c2.3.7 3.7 2.6 3.8 5.4',
     jobs: 'M6.5 3.5h11v17l-2.8-2-2.7 2-2.7-2-2.8 2zM9.3 8h5.4M9.3 11.5h5.4M9.3 15h3', pack: 'M8 8V6.6a4 4 0 0 1 8 0V8M5.4 8h13.2l1.1 12.2H4.3zM9.4 12.6h5.2v3.4H9.4z', sheet: 'M12 3.2 5 5.6v5.9c0 4.6 3 7.7 7 9.3 4-1.6 7-4.7 7-9.3V5.6zM12 3.2v17.6M5.2 11.2h13.6',
     gear: 'M4 7.5h9M17.4 7.5H20M4 16.5h2.6M11 16.5h9M15.2 5.3a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM8.8 14.3a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z', send: 'M4 12h14.5M12.5 5.5 19 12l-6.5 6.5', close: 'M6 6l12 12M18 6 6 18', save: 'M5 4.5h11.2L19.5 8v11.5h-15zM8 4.8v4.7h7.2V4.8M8 19.3v-6h8v6', load: 'M6.2 8.6A7.4 7.4 0 1 1 4.6 13M6.4 4.2v4.6h4.6', fill: 'M17 17 7 7M7 14.5V7h7.5', plus: 'M12 5v14M5 12h14', less: 'M5 12h14', here: 'M12 8.2a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6zM12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3'
@@ -391,8 +392,8 @@
   const DRAWERS = { map: ['Map', mapPage], people: ['People', peoplePage], jobs: ['Jobs', jobsPage], pack: ['Pack', packPage], sheet: ['Sheet', sheetPage], set: ['Settings', setPage], tale: ['The tale so far', talePage], peek: ['', peekPage] }, BAR = ['map', 'people', 'jobs', 'pack', 'sheet'];
   let drawer = null, opener = null;
   function bar() {
-    const b = $('bar'); if (!b.firstChild) BAR.forEach((k) => b.append(el('button', 'tab', [icon(k), el('span', '', DRAWERS[k][0])], { 'data-tab': k, 'aria-expanded': 'false', 'aria-controls': 'drawer', onclick: () => openDrawer(k) })));
-    [].forEach.call(b.children, (t) => { const k = t.getAttribute('data-tab'); t.setAttribute('aria-expanded', String(drawer === k)); t.classList.toggle('lit', !!(G && G.dots[k]) && drawer !== k); });
+    const b = $('bar'); if (!b.firstChild) { b.append(el('a', 'tab', [icon('door'), el('span', '', 'Home')], { href: 'index.html', title: 'Home: your tale waits' })); } if (b.children.length < 2) BAR.forEach((k) => b.append(el('button', 'tab', [icon(k), el('span', '', DRAWERS[k][0])], { 'data-tab': k, 'aria-expanded': 'false', 'aria-controls': 'drawer', onclick: () => openDrawer(k) })));
+    [].forEach.call(b.querySelectorAll('[data-tab]'), (t) => { const k = t.getAttribute('data-tab'); t.setAttribute('aria-expanded', String(drawer === k)); t.classList.toggle('lit', !!(G && G.dots[k]) && drawer !== k); });
   }
   function openDrawer(name, arg) {
     if (!G) return; if (drawer === name && arg === undefined) { closeDrawer(); return; } const was = drawer; if (!was) { opener = doc.activeElement; try { root.history.pushState({ drawer: 1 }, ''); } catch (e) { /* no history */ } }

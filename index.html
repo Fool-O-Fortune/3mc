@@ -7,12 +7,12 @@
 <title>3MC: Æviternus Edition</title>
 <meta name="description" content="A tabletop role-playing game that is free to all: walk alone into an open world, play a short tale with friends, make a hero, read the rules. It runs in your browser, and nothing is sent anywhere until you choose to play live.">
 <script>
-/* The creator, the sheet and the dice live in creator.html: an old address goes there, whole. The very first visit goes there too, for there is nobody yet to go on with. After that, this page is the first one. */
+/* This page is the door, and it is the first one for everybody, the first visit included. The creator, the sheet and the dice live in creator.html: an old address goes there, whole. */
 (function (l) {
   var s, i, here = false;
   if (/[?&](seed|era|from)=/.test(l.search) || /^#(create|sheet|roll|change)\b/.test(l.hash)) { l.replace('creator.html' + l.search + l.hash); return; }
-  try { s = localStorage; for (i = 0; i < s.length; i++) if (s.key(i).indexOf('3mc') >= 0) here = true; if (!here) s.setItem('3mc.home.v1', '{}'); } catch (e) { return; }          // a browser that keeps nothing cannot say whether it was here before: it gets this page
-  if (here) document.documentElement.className = 'coming'; else if (l.hash.length < 2) l.replace('creator.html');
+  try { s = localStorage; for (i = 0; i < s.length; i++) if (s.key(i).indexOf('3mc') >= 0) here = true; if (!here) s.setItem('3mc.home.v1', '{}'); } catch (e) { return; }
+  if (here) document.documentElement.className = 'coming';
 })(location);
 </script>
 <link rel="stylesheet" href="fonts/fonts.css">

@@ -16,7 +16,14 @@
   function load() { if (window.SKY3MC) return join(); var s = document.createElement('script'); s.src = base + 'sky.js'; s.async = true; s.onload = join; document.head.appendChild(s); }
   // the height of a bar that stays at the top while the tale scrolls under it
   function bar() { var b = document.querySelector('.status, .strip'); if (!b || !window.ResizeObserver) return; new ResizeObserver(function () { var h = b.offsetHeight; if (h) root.style.setProperty('--t3-bar', h + 'px'); }).observe(b); }
-  function go() { build(); bar(); if (!window.SKY3MC) load(); }
+  // the way back to the door, in the same corner of every page (the door itself and the creator have their own)
+  function home() {
+    if (document.body.classList.contains('t3-home') || document.querySelector('.tohome')) return;
+    var a = document.createElement('a'); a.className = 't3-back'; a.href = base + 'index.html'; a.title = 'Home';
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V10.5a7 7 0 0 1 14 0V21M12 3.6V21M3 21h18M9.6 13.2v1.4M14.4 13.2v1.4"/></svg><span>Home</span>';
+    document.body.insertBefore(a, document.body.firstChild);
+  }
+  function go() { build(); bar(); home(); if (!window.SKY3MC) load(); }
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
   if (wide.addEventListener) wide.addEventListener('change', build); else if (wide.addListener) wide.addListener(build);
 })();
